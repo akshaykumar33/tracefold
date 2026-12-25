@@ -11,6 +11,7 @@
 | [0007](adr/0007-tenancy-from-the-start.md)       | Tenant isolation is enforced by the database          |
 | [0008](adr/0008-accounts-in-our-database.md)     | Accounts live in our database, through Better Auth    |
 | [0009](adr/0009-usage-counted-with-the-job.md)   | Usage is counted in the job's own transaction         |
+| [0010](adr/0010-api-keys-act-for-a-member.md)    | An API key acts for the member who made it            |
 
 Smaller choices:
 

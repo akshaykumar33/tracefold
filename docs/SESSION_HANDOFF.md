@@ -12,13 +12,16 @@ Phases 0 and 1 are complete locally, and so is Phase 2 except for the parts list
 Phase 3 is on `feat/plans-and-usage`, stacked on those. Plans, usage and seat limits, the pricing page
 and the owner's `pnpm plan:set` command work. Payments wait for a provider. See [BILLING](BILLING.md).
 
+API keys and the guide at `/docs/api` are on `feat/api-keys`, stacked on that. See
+[ACCESS](ACCESS.md#api-keys).
+
 ## Next
 
 1. **Owner:** create the GitHub repository, then push and open the pull requests in order. That runs
    CI for the first time.
 2. **Owner:** confirm prices, trial length and trial limits, and choose a payment provider.
 3. **Owner:** choose a mail provider. Until then, messages are only written to files.
-4. Work that needs none of these: API keys, custom roles, a command palette and an API guide page.
+4. Work that needs none of these: custom roles and a command palette.
 
 ## Worth knowing
 

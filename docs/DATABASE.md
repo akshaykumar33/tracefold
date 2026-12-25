@@ -22,6 +22,7 @@ erDiagram
   workspaces ||--o{ workspace_members : has
   workspaces ||--o{ invitations : sends
   workspaces ||--o{ audit_events : records
+  workspace_members ||--o{ api_keys : makes
   workspaces ||--o| subscriptions : "may pay with"
   workspaces ||--o{ usage_counters : "counts work in"
 ```
@@ -37,8 +38,10 @@ holds pending confirmations and resets.
 - A workspace keeps at least one owner.
 - Work whose job fails, is cancelled or expires is given back to the plan, once.
 - The web server can read subscriptions and never write them.
-- `workspaces_of()` and `workspace_of_resource()` are the only ways to look across workspaces, and
-  both answer only for the member asked about.
+- An API key belongs to a membership and is deleted with it. The web server cannot change one.
+- `workspaces_of()`, `workspace_of_resource()` and `use_api_key()` are the only ways to look across
+  workspaces. The first two answer only for the member asked about, and the last only to the hash of a
+  valid key.
 - Each role can change only the columns it needs. See [ACCESS](ACCESS.md#database-roles).
 
 ## Maintenance

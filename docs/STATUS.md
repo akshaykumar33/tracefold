@@ -41,7 +41,8 @@ verified, Blocked.
 | Setting a plan by command                        | Locally tested             |
 | Email through an SMTP server                     | Implemented, never run     |
 | OAuth sign-in                                    | Blocked: needs credentials |
-| Custom roles, single sign-on, API keys           | Planned                    |
+| API keys and the API guide                       | Integration tested         |
+| Custom roles, single sign-on                     | Planned                    |
 | Payments and invoices                            | Blocked: needs a provider  |
 | Integrations, admin, deployment                  | Planned                    |
 
@@ -51,9 +52,9 @@ Run on Windows 11, Node 24.14, Python 3.13 and PostgreSQL 18.
 
 | Check                              | Result                                       |
 | ---------------------------------- | -------------------------------------------- |
-| Contracts, database and API suites | 25, 40 and 87 passed                         |
+| Contracts, database and API suites | 25, 44 and 95 passed                         |
 | Worker: ruff, mypy, pytest         | Passed                                       |
-| End to end in Chromium             | 66 passed, including axe in two themes       |
+| End to end in Chromium             | 70 passed, including axe in two themes       |
 | Production build                   | Passed                                       |
 | Dependency audit                   | No known vulnerabilities after two overrides |
 

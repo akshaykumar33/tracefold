@@ -68,9 +68,9 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
               Pricing
             </Link>
             {', '}
-            <a className="link" href="/api/v1/openapi.json">
-              OpenAPI document
-            </a>
+            <Link className="link" href="/docs/api">
+              API guide
+            </Link>
           </p>
           <ThemeSelect initial={theme} />
         </div>

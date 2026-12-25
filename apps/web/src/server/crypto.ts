@@ -38,6 +38,6 @@ export function decryptSource(nonce: Buffer, ciphertext: Buffer, ref: ArtifactRe
 
 /** Keyed, so values with little entropy cannot be recovered by guessing. */
 export const keyedHash = (
-  purpose: 'session' | 'address' | 'request' | 'auth' | 'limit' | 'invitation',
+  purpose: 'session' | 'address' | 'request' | 'auth' | 'limit' | 'invitation' | 'api_key',
   value: string,
 ): Buffer => createHmac('sha256', env().SESSION_SECRET).update(`${purpose}\0${value}`).digest();

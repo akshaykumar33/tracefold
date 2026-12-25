@@ -25,6 +25,7 @@ end-to-end worker would take jobs that the API tests queue.
 | A metric or finding               | `services/analysis/tests/test_analysis.py`                 |
 | A transformation                  | `services/analysis/tests/test_refactoring.py`              |
 | Queue behaviour                   | `services/analysis/tests/test_worker.py`                   |
+| API keys                          | `apps/web/src/server/api-keys.test.ts`, on a real database |
 | Something only a browser can show | `apps/web/e2e`                                             |
 
 Property tests use Hypothesis to generate programs, run both versions and compare them.

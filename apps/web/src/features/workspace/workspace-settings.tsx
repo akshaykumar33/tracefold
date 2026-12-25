@@ -12,6 +12,7 @@ import { PlanUsage } from '@/features/plans/usage';
 import { api } from '@/lib/api-client';
 import { leaveTo } from '@/lib/next-path';
 import { Activity } from './activity';
+import { ApiKeys } from './api-keys';
 import { Invitations } from './invitations';
 import { Members } from './members';
 
@@ -70,6 +71,7 @@ function Settings({ workspace, me }: { workspace: Workspace; me: SignedInMe }) {
           <Invitations workspace={workspace} />
         </Section>
       )}
+      <ApiKeys workspace={workspace} />
       {can(workspace, 'audit:read') && (
         <Section title="Activity" description="Changes to members, settings and source code.">
           <Activity workspaceId={workspace.id} />

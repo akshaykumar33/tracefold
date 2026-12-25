@@ -3,6 +3,7 @@ import type { WorkspaceRole } from '@tracefold/contracts';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
+  apiKeys,
   auditEvents,
   createDatabase,
   invitations,
@@ -91,6 +92,67 @@ describe('account isolation', () => {
     await createOrganization([[two, 'owner']]);
     const { rows } = await app.execute(sql`select id, role from workspaces_of(${one})`);
     expect(rows).toEqual([{ id, role: 'owner' }]);
+  });
+});
+
+describe('API keys', () => {
+  const useKey = async (database: typeof app, hash: Buffer) =>
+    (await database.execute(sql`select * from use_api_key(${hash})`)).rows;
+
+  async function createKey(expiresAt = later()) {
+    const [boss, user] = [await createUser(), await createUser()];
+    const workspaceId = await createOrganization([
+      [boss, 'owner'],
+      [user, 'developer'],
+    ]);
+    const tokenHash = randomBytes(32);
+    const values = { name: 'Key', access: 'write' as const, tokenHash, hint: 'abcd', expiresAt };
+    await withWorkspace(app, workspaceId, (tx) =>
+      tx.insert(apiKeys).values({ workspaceId, userId: user, ...values }),
+    );
+    return { workspaceId, user, tokenHash };
+  }
+
+  it('are visible only in their workspace, or to whoever holds one', async () => {
+    const [mine, theirs] = [await createKey(), await createKey()];
+    const visible = await withWorkspace(app, mine.workspaceId, (tx) => tx.select().from(apiKeys));
+    expect(visible.map(({ userId }) => userId)).toEqual([mine.user]);
+    expect(await app.select().from(apiKeys)).toEqual([]);
+    expect(await useKey(app, theirs.tokenHash)).toEqual([
+      {
+        ...{ workspace_id: theirs.workspaceId, user_id: theirs.user },
+        ...{ access: 'write', role: 'developer' },
+      },
+    ]);
+    expect(await useKey(app, randomBytes(32))).toEqual([]);
+  });
+
+  it('cannot be used once expired, nor extended by the web role', async () => {
+    const { workspaceId, tokenHash } = await createKey(new Date(Date.now() - 1_000));
+    expect(await useKey(app, tokenHash)).toEqual([]);
+    const extend = withWorkspace(app, workspaceId, (tx) =>
+      tx.update(apiKeys).set({ expiresAt: later() }),
+    );
+    expect(await failure(extend)).toContain('permission denied');
+  });
+
+  it('belong to a member, and go when they leave', async () => {
+    const { workspaceId, user, tokenHash } = await createKey();
+    await leave(workspaceId, user);
+    expect(await useKey(app, tokenHash)).toEqual([]);
+    const stranger = withWorkspace(app, workspaceId, (tx) =>
+      tx.insert(apiKeys).values({
+        ...{ workspaceId, userId: user, name: 'Key', access: 'read' },
+        ...{ tokenHash: randomBytes(32), hint: 'abcd', expiresAt: later() },
+      }),
+    );
+    expect(await failure(stranger)).toContain('api_keys_member_fk');
+  });
+
+  it('are out of reach for the worker', async () => {
+    const { tokenHash } = await createKey();
+    expect(await failure(useKey(worker, tokenHash))).toContain('permission denied');
+    expect(await failure(worker.select().from(apiKeys))).toContain('permission denied');
   });
 });
 

@@ -11,6 +11,7 @@
   first sign-in after signing up does that.
 - An email address cannot be changed.
 - Roles are fixed. Custom roles are not built.
+- API keys belong to a person. There are no service accounts, so a key stops when its maker leaves.
 - Nothing can be bought. The owner sets paid plans with a command. See [BILLING](BILLING.md).
 - Clearing cookies gives a visitor a new allowance, and each new organization starts a new trial.
 - The billing manager role has nothing to manage until payments exist.
@@ -23,6 +24,7 @@
 - There is no key rotation procedure.
 - Email has only been written to files. No SMTP server has been tried, and a message that fails to
   send is not retried.
+- Changing `SESSION_SECRET` signs everyone out and invalidates every invitation and API key.
 - Session tokens are stored readable. See [ADR 0008](adr/0008-accounts-in-our-database.md).
 - Deleting a workspace deletes its audit log.
 - `robots.txt` and the sitemap take `APP_URL` at build time.
