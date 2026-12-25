@@ -10,7 +10,6 @@ import {
   languages,
   MAX_DECLARED_RANGES,
   MAX_SOURCE_BYTES,
-  rolePermissions,
 } from '@tracefold/contracts';
 import { FileUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -19,7 +18,7 @@ import { Button } from '@/components/button';
 import type { CodeEditorHandle } from '@/components/code-editor';
 import { CodeEditor } from '@/components/editors';
 import { Notice } from '@/components/notice';
-import { useActiveWorkspace } from '@/features/account/queries';
+import { can, useActiveWorkspace } from '@/features/account/queries';
 import { AnalysesLeft, SeePlans } from '@/features/plans/usage';
 import { api } from '@/lib/api-client';
 import { useIsCompact } from '@/lib/browser-state';
@@ -78,8 +77,8 @@ export function AnalyzeForm() {
   const size = byteLength(source);
   const lineError = declarationProblem(kind, lines, source);
   const isBusy = submission.isPending || submission.isSuccess;
-  const role = useActiveWorkspace()?.role;
-  const mayNotSubmit = role !== undefined && !rolePermissions[role].includes('analysis:create');
+  const workspace = useActiveWorkspace();
+  const mayNotSubmit = workspace !== undefined && !can(workspace, 'analysis:create');
 
   function submit() {
     setShowsLineError(true);

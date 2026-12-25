@@ -5,7 +5,7 @@ import { idParam, parseBody, readJson, route } from '@/server/route';
 import { changeRole, removeMember } from '@/server/workspaces';
 
 export const PATCH = route('PATCH /workspaces/{id}/members/{userId}', async (request, params) => {
-  const { role } = parseBody(changeRoleSchema, await readJson(request));
+  const role = parseBody(changeRoleSchema, await readJson(request));
   const userId = idParam(params, 'userId');
   const { user, workspace } = await requireMember(request, 'member:manage', idParam(params));
   await changeRole({ workspace, actorId: user.id, userId }, role);

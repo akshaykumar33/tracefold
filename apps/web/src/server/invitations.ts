@@ -7,6 +7,7 @@ import type {
   Workspace,
 } from '@tracefold/contracts';
 import {
+  customRoles,
   invitations,
   type Transaction,
   users,
@@ -21,6 +22,7 @@ import { database } from './database';
 import { env } from './env';
 import { ApiError, notFound } from './errors';
 import { invitationEmail, sendMail } from './mail';
+import { describeRole, resolveRole } from './roles';
 import { lockWorkspace, requireSeat } from './usage';
 
 const LIFETIME_MS = 7 * 24 * 3_600_000;
@@ -39,13 +41,22 @@ function workspaceIn(token: string): string {
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
 }
 
-const toInvitation = (row: typeof invitations.$inferSelect): Invitation => ({
+const toInvitation = (
+  row: typeof invitations.$inferSelect,
+  custom: typeof customRoles.$inferSelect | null,
+): Invitation => ({
   id: row.id,
   email: row.email,
   role: row.role,
+  role_name: describeRole(row.role, custom).role_name,
   created_at: row.createdAt.toISOString(),
   expires_at: row.expiresAt.toISOString(),
 });
+
+const hasCustomRole = and(
+  eq(customRoles.workspaceId, invitations.workspaceId),
+  eq(customRoles.id, invitations.customRoleId),
+);
 
 const isPending = (workspaceId: string) =>
   and(
@@ -59,9 +70,10 @@ export function listInvitations(workspaceId: string): Promise<Invitation[]> {
     const rows = await tx
       .select()
       .from(invitations)
+      .leftJoin(customRoles, hasCustomRole)
       .where(isPending(workspaceId))
       .orderBy(desc(invitations.createdAt));
-    return rows.map(toInvitation);
+    return rows.map(({ invitations: row, custom_roles: custom }) => toInvitation(row, custom));
   });
 }
 
@@ -69,7 +81,7 @@ export function listInvitations(workspaceId: string): Promise<Invitation[]> {
 export async function createInvitation(
   workspace: Workspace,
   actorId: string,
-  { email, role }: CreateInvitation,
+  { email, ...wanted }: CreateInvitation,
 ): Promise<Invitation> {
   if (workspace.kind === 'personal') {
     throw new ApiError('conflict', 'Create an organization to work with other people.');
@@ -83,9 +95,10 @@ export async function createInvitation(
       .innerJoin(users, eq(users.id, workspaceMembers.userId))
       .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(users.email, email)));
     if (member) throw new ApiError('conflict', 'This person is already a member.');
+    const { columns, name, custom } = await resolveRole(tx, workspace, wanted);
     await requireSeat(tx, workspaceId, email);
     const values = {
-      role,
+      ...columns,
       tokenHash: keyedHash('invitation', token),
       invitedBy: actorId,
       createdAt: new Date(),
@@ -101,9 +114,9 @@ export async function createInvitation(
       })
       .returning();
     if (!row) throw new Error('The invitation was not stored.');
-    const details = { email, role };
+    const details = { email, role: name };
     await recordEvent(tx, { workspaceId, actorId, action: 'invitation.created', details });
-    return toInvitation(row);
+    return toInvitation(row, custom);
   });
   sendMail(invitationEmail(email, workspace.name, `${env().APP_URL}/invitation#${token}`));
   return invitation;
@@ -127,18 +140,26 @@ async function selectByToken(tx: Transaction, token: string) {
     .select()
     .from(invitations)
     .innerJoin(workspaces, eq(workspaces.id, invitations.workspaceId))
+    .leftJoin(customRoles, hasCustomRole)
     .where(and(isThisToken, isPending(workspaceIn(token))))
     .for('update', { of: invitations });
   if (!row) {
     throw new ApiError('not_found', 'This invitation was used, withdrawn or has expired.');
   }
-  return { invitation: row.invitations, name: row.workspaces.name ?? '' };
+  return {
+    invitation: row.invitations,
+    name: row.workspaces.name ?? '',
+    role: describeRole(row.invitations.role, row.custom_roles),
+  };
 }
 
 export function previewInvitation(token: string): Promise<InvitationPreview> {
   return withWorkspace(database(), workspaceIn(token), async (tx) => {
-    const { invitation, name } = await selectByToken(tx, token);
-    return { workspace_name: name, email: invitation.email, role: invitation.role };
+    const { invitation, name, role } = await selectByToken(tx, token);
+    return {
+      ...{ workspace_name: name, email: invitation.email, role: invitation.role },
+      ...{ role_name: role.role_name, permissions: role.permissions },
+    };
   });
 }
 
@@ -150,16 +171,16 @@ export function acceptInvitation(
   const workspaceId = workspaceIn(token);
   return withWorkspace(database(), workspaceId, async (tx) => {
     await lockWorkspace(tx, workspaceId);
-    const { invitation } = await selectByToken(tx, token);
+    const { invitation, role: held } = await selectByToken(tx, token);
     if (invitation.email !== user.email) {
       throw new ApiError('forbidden', `This invitation is for ${invitation.email}.`);
     }
     // The invitation held a seat, but the plan may have shrunk since.
     await requireSeat(tx, workspaceId, invitation.email);
-    const { role } = invitation;
+    const { role, customRoleId } = invitation;
     const joined = await tx
       .insert(workspaceMembers)
-      .values({ workspaceId, userId: user.id, role })
+      .values({ workspaceId, userId: user.id, role, customRoleId })
       .onConflictDoNothing()
       .returning();
     await tx
@@ -167,7 +188,7 @@ export function acceptInvitation(
       .set({ acceptedAt: new Date() })
       .where(eq(invitations.id, invitation.id));
     if (joined.length > 0) {
-      const details = { member: user.name, role };
+      const details = { member: user.name, role: role === 'custom' ? held.role_name : role };
       await recordEvent(tx, { workspaceId, actorId: user.id, action: 'member.joined', details });
     }
     return { workspace_id: workspaceId };

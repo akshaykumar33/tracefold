@@ -1,26 +1,12 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  type Member,
-  roles,
-  type Workspace,
-  type WorkspaceRole,
-  workspaceRoleSchema,
-} from '@tracefold/contracts';
+import { covers, type Member, type Workspace } from '@tracefold/contracts';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { can } from '@/features/account/queries';
 import { api } from '@/lib/api-client';
 import { leaveTo } from '@/lib/next-path';
-
-export const RoleOptions = ({ includeOwner }: { includeOwner: boolean }) =>
-  workspaceRoleSchema.options
-    .filter((role) => includeOwner || role !== 'owner')
-    .map((role) => (
-      <option key={role} value={role}>
-        {roles[role].label}
-      </option>
-    ));
+import { roleFrom, RoleOptions, roleValue } from './role-select';
 
 interface RowProps {
   workspace: Workspace;
@@ -32,16 +18,20 @@ function MemberRow({ workspace, member, isSelf }: RowProps) {
   const queryClient = useQueryClient();
   const refresh = () =>
     Promise.all(
-      [['members', workspace.id], ['audit', workspace.id], ['usage', workspace.id], ['me']].map(
-        (queryKey) => queryClient.invalidateQueries({ queryKey }),
-      ),
+      [
+        ['members', workspace.id],
+        ['audit', workspace.id],
+        ['usage', workspace.id],
+        ['roles', workspace.id],
+        ['me'],
+      ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     );
   const change = useMutation({
-    mutationFn: (role: WorkspaceRole) => api.changeRole(workspace.id, member.user_id, role),
+    mutationFn: (value: string) => api.changeRole(workspace.id, member.user_id, roleFrom(value)),
     onSettled: refresh,
   });
-  const isOwner = workspace.role === 'owner';
-  const mayEdit = can(workspace, 'member:manage') && (isOwner || member.role !== 'owner');
+  const mayEdit =
+    can(workspace, 'member:manage') && covers(workspace.permissions, member.permissions);
   const isOrganization = workspace.kind === 'organization';
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line py-4 first:pt-0 last:border-0">
@@ -60,15 +50,15 @@ function MemberRow({ workspace, member, isSelf }: RowProps) {
       {mayEdit && isOrganization ? (
         <select
           aria-label={`Role of ${member.name}`}
-          value={change.isPending ? change.variables : member.role}
+          value={change.isPending ? change.variables : roleValue(member)}
           disabled={change.isPending}
-          onChange={(event) => change.mutate(event.target.value as WorkspaceRole)}
+          onChange={(event) => change.mutate(event.target.value)}
           className="min-h-11 rounded-md border border-line-strong bg-surface px-2 text-sm"
         >
-          <RoleOptions includeOwner={isOwner} />
+          <RoleOptions workspace={workspace} includeOwner />
         </select>
       ) : (
-        <p className="text-sm">{roles[member.role].label}</p>
+        <p className="text-sm">{member.role_name}</p>
       )}
       {isOrganization && (isSelf || mayEdit) && (
         <ConfirmDialog

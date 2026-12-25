@@ -3,7 +3,6 @@ import {
   type Analysis,
   guestPermissions,
   type Permission,
-  rolePermissions,
   type Workspace,
 } from '@tracefold/contracts';
 import { sql } from 'drizzle-orm';
@@ -62,7 +61,7 @@ export async function workspacesFor(request: NextRequest, userId: string) {
 }
 
 function check(workspace: Workspace, permission: Permission): void {
-  if (rolePermissions[workspace.role].includes(permission)) return;
+  if (workspace.permissions.includes(permission)) return;
   throw new ApiError('forbidden', 'Your role in this workspace does not allow this.');
 }
 
@@ -104,7 +103,7 @@ export async function findAccess(
       return {
         workspaceId: workspace.id,
         userId: user.id,
-        permissions: rolePermissions[workspace.role],
+        permissions: workspace.permissions,
       };
     }
   }

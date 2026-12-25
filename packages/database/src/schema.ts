@@ -3,6 +3,7 @@ import type {
   ApiKeyAccess,
   AuditAction,
   Declaration,
+  GrantablePermission,
   JobError,
   JobStatus,
   LanguageId,
@@ -164,20 +165,51 @@ const workspaceId = () =>
     .notNull()
     .references(() => workspaces.id, { onDelete: 'cascade' });
 
+/** Roles that a workspace defined itself. */
+export const customRoles = pgTable(
+  'custom_roles',
+  {
+    id: generatedId(),
+    workspaceId: workspaceId(),
+    name: text('name').notNull(),
+    permissions: text('permissions').array().$type<GrantablePermission[]>().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    unique('custom_roles_workspace_id_id_key').on(table.workspaceId, table.id),
+    uniqueIndex('custom_roles_name_key').on(table.workspaceId, sql`lower(${table.name})`),
+    check(
+      'custom_roles_permissions_check',
+      sql`not (${table.permissions} && array['workspace:delete', 'role:manage'])`,
+    ),
+  ],
+);
+
 export const workspaceMembers = pgTable(
   'workspace_members',
   {
     workspaceId: workspaceId(),
     userId: userId(),
     role: text('role').$type<WorkspaceRole>().notNull(),
+    customRoleId: uuid('custom_role_id'),
     createdAt: createdAt(),
   },
   (table) => [
+    foreignKey({
+      name: 'workspace_members_custom_role_fk',
+      columns: [table.workspaceId, table.customRoleId],
+      foreignColumns: [customRoles.workspaceId, customRoles.id],
+    }),
+    index('workspace_members_custom_role_idx').on(table.workspaceId, table.customRoleId),
+    check(
+      'workspace_members_custom_role_check',
+      sql`(${table.role} = 'custom') = (${table.customRoleId} is not null)`,
+    ),
     primaryKey({ columns: [table.workspaceId, table.userId] }),
     index('workspace_members_user_idx').on(table.userId),
     check(
       'workspace_members_role_check',
-      sql`${table.role} in ('owner', 'admin', 'billing_manager', 'developer', 'reviewer', 'viewer')`,
+      sql`${table.role} in ('owner', 'admin', 'billing_manager', 'developer', 'reviewer', 'viewer', 'custom')`,
     ),
   ],
 );
@@ -190,6 +222,7 @@ export const invitations = pgTable(
     workspaceId: workspaceId(),
     email: text('email').notNull(),
     role: text('role').$type<Exclude<WorkspaceRole, 'owner'>>().notNull(),
+    customRoleId: uuid('custom_role_id'),
     tokenHash: bytea('token_hash').notNull().unique(),
     invitedBy: uuid('invited_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
@@ -200,11 +233,21 @@ export const invitations = pgTable(
     uniqueIndex('invitations_pending_key')
       .on(table.workspaceId, table.email)
       .where(sql`${table.acceptedAt} is null`),
+    foreignKey({
+      name: 'invitations_custom_role_fk',
+      columns: [table.workspaceId, table.customRoleId],
+      foreignColumns: [customRoles.workspaceId, customRoles.id],
+    }).onDelete('cascade'),
+    index('invitations_custom_role_idx').on(table.workspaceId, table.customRoleId),
+    check(
+      'invitations_custom_role_check',
+      sql`(${table.role} = 'custom') = (${table.customRoleId} is not null)`,
+    ),
     index('invitations_expires_at_idx').on(table.expiresAt),
     index('invitations_invited_by_idx').on(table.invitedBy),
     check(
       'invitations_role_check',
-      sql`${table.role} in ('admin', 'billing_manager', 'developer', 'reviewer', 'viewer')`,
+      sql`${table.role} in ('admin', 'billing_manager', 'developer', 'reviewer', 'viewer', 'custom')`,
     ),
     check('invitations_email_check', sql`${table.email} = lower(${table.email})`),
   ],

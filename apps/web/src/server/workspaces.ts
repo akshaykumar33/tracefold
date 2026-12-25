@@ -1,7 +1,14 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import type { Member, Workspace, WorkspaceRole } from '@tracefold/contracts';
+import type {
+  ChangeRole,
+  Member,
+  Permission,
+  Workspace,
+  WorkspaceRole,
+} from '@tracefold/contracts';
 import {
+  customRoles,
   guestSessions,
   type Transaction,
   users,
@@ -13,10 +20,29 @@ import { and, eq, sql } from 'drizzle-orm';
 import { recordEvent } from './audit';
 import { database } from './database';
 import { ApiError, databaseError, notFound } from './errors';
+import { describeRole, permissionsOf, requireCover, resolveRole } from './roles';
+
+interface WorkspaceRow extends Record<string, unknown> {
+  id: string;
+  name: string;
+  kind: Workspace['kind'];
+  role: WorkspaceRole;
+  custom_role_id: string | null;
+  custom_name: string | null;
+  custom_permissions: Permission[] | null;
+}
 
 export async function listWorkspaces(userId: string): Promise<Workspace[]> {
-  const { rows } = await database().execute(sql`select * from workspaces_of(${userId})`);
-  return rows as unknown as Workspace[];
+  const { rows } = await database().execute<WorkspaceRow>(
+    sql`select * from workspaces_of(${userId})`,
+  );
+  return rows.map(({ id, name, kind, role, custom_role_id, custom_name, custom_permissions }) => {
+    const custom = custom_role_id && {
+      ...{ id: custom_role_id, name: custom_name ?? '' },
+      permissions: custom_permissions ?? [],
+    };
+    return { id, name, kind, role, ...describeRole(role, custom || null) };
+  });
 }
 
 const isDuplicate = (error: unknown) => databaseError(error)?.code === '23505';
@@ -65,7 +91,7 @@ export async function createOrganization(userId: string, name: string): Promise<
       details,
     });
   });
-  return { id, name, kind: 'organization', role: 'owner' };
+  return { id, name, kind: 'organization', role: 'owner', ...describeRole('owner', null) };
 }
 
 export async function renameWorkspace(
@@ -92,19 +118,26 @@ export async function deleteWorkspace(workspace: Workspace): Promise<void> {
   );
 }
 
+const hasCustomRole = and(
+  eq(customRoles.workspaceId, workspaceMembers.workspaceId),
+  eq(customRoles.id, workspaceMembers.customRoleId),
+);
+
 export function listMembers(workspaceId: string): Promise<Member[]> {
   return withWorkspace(database(), workspaceId, async (tx) => {
     const rows = await tx
       .select()
       .from(workspaceMembers)
       .innerJoin(users, eq(users.id, workspaceMembers.userId))
+      .leftJoin(customRoles, hasCustomRole)
       .where(eq(workspaceMembers.workspaceId, workspaceId))
       .orderBy(workspaceMembers.createdAt, workspaceMembers.userId);
-    return rows.map(({ workspace_members: member, users: user }) => ({
+    return rows.map(({ workspace_members: member, users: user, custom_roles: custom }) => ({
       user_id: user.id,
       name: user.name,
       email: user.email,
       role: member.role,
+      ...describeRole(member.role, custom),
       joined_at: member.createdAt.toISOString(),
     }));
   });
@@ -134,20 +167,19 @@ interface MemberChange {
 
 async function selectMember(tx: Transaction, workspaceId: string, userId: string) {
   const [row] = await tx
-    .select({ role: workspaceMembers.role, name: users.name })
+    .select({ role: workspaceMembers.role, name: users.name, custom: customRoles })
     .from(workspaceMembers)
     .innerJoin(users, eq(users.id, workspaceMembers.userId))
+    .leftJoin(customRoles, hasCustomRole)
     .where(isMember(workspaceId, userId))
     .for('update', { of: workspaceMembers });
   if (!row) throw notFound();
-  return row;
-}
-
-/** Only an owner can make, change or remove an owner. */
-function checkOwnership(actor: WorkspaceRole, ...affected: WorkspaceRole[]): void {
-  if (actor !== 'owner' && affected.includes('owner')) {
-    throw new ApiError('forbidden', 'Only an owner can change who the owners are.');
-  }
+  const { role, name, custom } = row;
+  return {
+    ...{ role, name, customRoleId: custom?.id ?? null },
+    roleName: custom?.name ?? role,
+    permissions: permissionsOf(role, custom?.permissions),
+  };
 }
 
 /** The database refuses to lose the last owner, even in a race. */
@@ -162,16 +194,17 @@ async function keepingAnOwner<T>(work: Promise<T>): Promise<T> {
 
 export function changeRole(
   { workspace, actorId, userId }: MemberChange,
-  role: WorkspaceRole,
+  wanted: ChangeRole,
 ): Promise<void> {
   const workspaceId = workspace.id;
   return keepingAnOwner(
     withWorkspace(database(), workspaceId, async (tx) => {
       const member = await selectMember(tx, workspaceId, userId);
-      checkOwnership(workspace.role, member.role, role);
-      if (member.role === role) return;
-      await tx.update(workspaceMembers).set({ role }).where(isMember(workspaceId, userId));
-      const details = { member: member.name, from: member.role, to: role };
+      requireCover(workspace, member.permissions);
+      const { columns, name } = await resolveRole(tx, workspace, wanted);
+      if (member.role === columns.role && member.customRoleId === columns.customRoleId) return;
+      await tx.update(workspaceMembers).set(columns).where(isMember(workspaceId, userId));
+      const details = { member: member.name, from: member.roleName, to: name };
       await recordEvent(tx, { workspaceId, actorId, action: 'member.role_changed', details });
     }),
   );
@@ -183,7 +216,7 @@ export function removeMember({ workspace, actorId, userId }: MemberChange): Prom
   return keepingAnOwner(
     withWorkspace(database(), workspaceId, async (tx) => {
       const member = await selectMember(tx, workspaceId, userId);
-      if (!isLeaving) checkOwnership(workspace.role, member.role);
+      if (!isLeaving) requireCover(workspace, member.permissions);
       await tx.delete(workspaceMembers).where(isMember(workspaceId, userId));
       const action = isLeaving ? 'member.left' : 'member.removed';
       const details = { member: member.name };
