@@ -8,16 +8,17 @@ Everything on this page is implemented unless it is marked **planned**.
 flowchart LR
   browser[Browser] -->|HTTPS, JSON| web[Next.js<br/>pages and API]
   web -->|tracefold_app role| db[(PostgreSQL)]
+  web -->|SMTP| mail[Mail server]
   worker[Python worker] -->|tracefold_worker role| db
   worker -->|pipe, no credentials| child[Isolated parser process]
 ```
 
-| Part                 | Responsibility                                                       |
-| -------------------- | -------------------------------------------------------------------- |
-| `apps/web`           | Pages, HTTP API, sessions, rate limits, encryption of new source     |
-| `services/analysis`  | Queue worker, parsers, metrics, refactoring and its verifier         |
-| `packages/contracts` | Shapes shared by every part, and the JSON Schema and OpenAPI outputs |
-| `packages/database`  | Schema, migrations, row-level security, tenant-scoped access         |
+| Part                 | Responsibility                                                                 |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `apps/web`           | Pages, HTTP API, accounts, roles, rate limits, email, encryption of new source |
+| `services/analysis`  | Queue worker, parsers, metrics, refactoring and its verifier                   |
+| `packages/contracts` | Shapes shared by every part, and the JSON Schema and OpenAPI outputs           |
+| `packages/database`  | Schema, migrations, row-level security, tenant-scoped access                   |
 
 It is a modular monolith plus one worker. The worker is separate because Python has the best tools
 for analysing Python, and because parsing hostile input should not share a process with sessions.
@@ -84,11 +85,12 @@ A database trigger rejects any other change.
 | Parser hangs                    | The child is killed and replaced, and the job fails without a retry |
 | Parser crashes                  | The child is replaced and the job retried, at most three attempts   |
 | Database is unavailable         | API answers 503; the worker reconnects                              |
+| Mail server is unavailable      | The message is lost and logged. The person can ask for it again     |
 | Worker is stopped               | Submissions wait, then expire                                       |
 | Reply to a submission is lost   | The client retries with the same idempotency key and gets the first |
 | User erases during a job        | The job is cancelled first, so it cannot store a copy afterwards    |
 
 ## Planned
 
-Accounts and organizations, billing, a detection model, repository integrations and an admin
+Billing, a detection model, repository integrations and an admin
 application. None of them has code. Order and blockers are in [ROADMAP](ROADMAP.md).

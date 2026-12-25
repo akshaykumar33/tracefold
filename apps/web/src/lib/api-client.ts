@@ -1,10 +1,19 @@
 import {
   type Analysis,
+  type AnalysisList,
+  type AuditEventList,
   type CreateAnalysis,
   type ErrorCode,
+  type CreateInvitation,
   errorResponseSchema,
+  type Invitation,
+  type InvitationPreview,
+  type Me,
+  type Member,
   type Refactoring,
   type RefactoringMode,
+  type Workspace,
+  type WorkspaceRole,
 } from '@tracefold/contracts';
 
 export class RequestError extends Error {
@@ -40,6 +49,10 @@ async function send(method: string, path: string, body?: unknown, key?: string):
   throw new RequestError(code, issues?.[0]?.message ?? message);
 }
 
+const ok = async (response: Promise<Response>): Promise<void> => {
+  await response;
+};
+
 const json = async <T>(response: Promise<Response>): Promise<T> =>
   (await (await response).json()) as T;
 
@@ -51,12 +64,39 @@ export const api = {
   cancelAnalysis: (id: string) => json<Analysis>(send('POST', `/analyses/${id}/cancel`)),
   source: async (id: string) =>
     (await json<{ source: string }>(send('GET', `/analyses/${id}/source`))).source,
-  eraseSource: async (id: string) => {
-    await send('DELETE', `/analyses/${id}/source`);
-  },
+  eraseSource: (id: string) => ok(send('DELETE', `/analyses/${id}/source`)),
   createRefactoring: (analysisId: string, mode: RefactoringMode) =>
     json<Refactoring>(send('POST', `/analyses/${analysisId}/refactorings`, { mode })),
   refactoring: (id: string) => json<Refactoring>(send('GET', `/refactorings/${id}`)),
   decide: (id: string, decision: 'accepted' | 'rejected') =>
     json<Refactoring>(send('POST', `/refactorings/${id}/decision`, { decision })),
+
+  analyses: (cursor: string | null) =>
+    json<AnalysisList>(send('GET', `/analyses${cursor ? `?cursor=${cursor}` : ''}`)),
+  me: () => json<Me>(send('GET', '/me')),
+  createWorkspace: (name: string) => json<Workspace>(send('POST', '/workspaces', { name })),
+  renameWorkspace: (id: string, name: string) =>
+    json<Workspace>(send('PATCH', `/workspaces/${id}`, { name })),
+  deleteWorkspace: (id: string) => ok(send('DELETE', `/workspaces/${id}`)),
+  selectWorkspace: (id: string) => ok(send('POST', `/workspaces/${id}/select`)),
+  members: async (id: string) =>
+    (await json<{ data: Member[] }>(send('GET', `/workspaces/${id}/members`))).data,
+  changeRole: (id: string, userId: string, role: WorkspaceRole) =>
+    ok(send('PATCH', `/workspaces/${id}/members/${userId}`, { role })),
+  removeMember: (id: string, userId: string) =>
+    ok(send('DELETE', `/workspaces/${id}/members/${userId}`)),
+  invitations: async (id: string) =>
+    (await json<{ data: Invitation[] }>(send('GET', `/workspaces/${id}/invitations`))).data,
+  invite: (id: string, invitation: CreateInvitation) =>
+    json<Invitation>(send('POST', `/workspaces/${id}/invitations`, invitation)),
+  revokeInvitation: (id: string, invitationId: string) =>
+    ok(send('DELETE', `/workspaces/${id}/invitations/${invitationId}`)),
+  auditEvents: (id: string, cursor: string | null) =>
+    json<AuditEventList>(
+      send('GET', `/workspaces/${id}/audit-events${cursor ? `?cursor=${cursor}` : ''}`),
+    ),
+  previewInvitation: (token: string) =>
+    json<InvitationPreview>(send('POST', '/invitations/preview', { token })),
+  acceptInvitation: (token: string) =>
+    json<{ workspace_id: string }>(send('POST', '/invitations/accept', { token })),
 };

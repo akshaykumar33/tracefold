@@ -15,3 +15,6 @@ overrides:
   'monaco-editor>dompurify': 3.5.2
   # drizzle-kit's loader pins an esbuild whose dev server is open to any site.
   '@esbuild-kit/core-utils>esbuild': ^0.25.0
+  # An unused optional peer. With it, Better Auth's kysely makes pnpm install a
+  # second copy of drizzle-orm whose types do not match the first.
+  'drizzle-orm>kysely': '-'

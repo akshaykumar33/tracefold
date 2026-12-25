@@ -1,5 +1,6 @@
 import { testDatabaseUrls } from '@tracefold/database/testing-urls';
 import { defineConfig } from '@playwright/test';
+import { ADDRESS_HEADER, OUTBOX } from './e2e/people';
 
 const port = 3101;
 const baseURL = `http://localhost:${port}`;
@@ -16,6 +17,8 @@ const env = {
   SESSION_SECRET: Buffer.alloc(32, 1).toString('base64'),
   SOURCE_TTL_MINUTES: '60',
   SUBMISSIONS_PER_HOUR: '10000',
+  CLIENT_IP_HEADER: ADDRESS_HEADER,
+  EMAIL_OUTBOX: OUTBOX,
 };
 
 /** Runs the built app and the real worker against the test database. */

@@ -22,10 +22,22 @@ const schema = z
      * itself could be forged.
      */
     CLIENT_IP_HEADER: z.string().min(1).optional(),
+    /** smtp:// or smtps:// address of the mail server, with its credentials. */
+    SMTP_URL: z
+      .string()
+      .regex(/^smtps?:\/\//, 'must start with smtp:// or smtps://')
+      .optional(),
+    EMAIL_FROM: z.string().min(3).default('Tracefold <no-reply@localhost>'),
+    /** Without a mail server, messages are written here instead of sent. */
+    EMAIL_OUTBOX: z.string().min(1).default('../../.data/outbox'),
   })
   .refine((env) => env.APP_ENV !== 'production' || env.CLIENT_IP_HEADER, {
     path: ['CLIENT_IP_HEADER'],
     message: 'is required in production',
+  })
+  .refine((env) => ['local', 'test'].includes(env.APP_ENV) || env.SMTP_URL, {
+    path: ['SMTP_URL'],
+    message: 'is required outside local and test',
   })
   .refine((env) => env.APP_ENV !== 'production' || env.APP_URL.startsWith('https://'), {
     path: ['APP_URL'],

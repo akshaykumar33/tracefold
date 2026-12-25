@@ -1,15 +1,18 @@
 import type {
   AnalysisReport,
+  AuditAction,
   Declaration,
   JobError,
   JobStatus,
   LanguageId,
   RefactoringMode,
   RefactoringResult,
+  WorkspaceRole,
 } from '@tracefold/contracts';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
+  boolean,
   check,
   customType,
   foreignKey,
@@ -21,12 +24,114 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 const moment = (name: string) => timestamp(name, { withTimezone: true });
 const createdAt = () => moment('created_at').notNull().defaultNow();
+const updatedAt = () => moment('updated_at').notNull().defaultNow();
+const generatedId = () => uuid('id').primaryKey().defaultRandom();
+
+/**
+ * People and how they sign in. Better Auth writes these five tables, so their
+ * property names are its field names. They belong to a person, not a tenant.
+ */
+export const users = pgTable(
+  'users',
+  {
+    id: generatedId(),
+    name: text('name').notNull(),
+    email: text('email').notNull().unique(),
+    emailVerified: boolean('email_verified').notNull().default(false),
+    image: text('image'),
+    twoFactorEnabled: boolean('two_factor_enabled').notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [check('users_email_check', sql`${table.email} = lower(${table.email})`)],
+);
+
+const userId = () =>
+  uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' });
+
+/** The cookie also carries a signature, so a copied token alone is useless. */
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: generatedId(),
+    userId: userId(),
+    token: text('token').notNull().unique(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    expiresAt: moment('expires_at').notNull(),
+  },
+  (table) => [
+    index('sessions_user_idx').on(table.userId),
+    index('sessions_expires_at_idx').on(table.expiresAt),
+  ],
+);
+
+/** One row per way to sign in. A password is stored as a scrypt hash. */
+export const identities = pgTable(
+  'identities',
+  {
+    id: generatedId(),
+    userId: userId(),
+    providerId: text('provider_id').notNull(),
+    accountId: text('account_id').notNull(),
+    password: text('password'),
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    accessTokenExpiresAt: moment('access_token_expires_at'),
+    refreshTokenExpiresAt: moment('refresh_token_expires_at'),
+    scope: text('scope'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (table) => [
+    unique('identities_provider_account_key').on(table.providerId, table.accountId),
+    index('identities_user_idx').on(table.userId),
+  ],
+);
+
+/** Short-lived secrets for password resets and two-factor sign-in. */
+export const verifications = pgTable(
+  'verifications',
+  {
+    id: generatedId(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    expiresAt: moment('expires_at').notNull(),
+  },
+  (table) => [
+    index('verifications_identifier_idx').on(table.identifier),
+    index('verifications_expires_at_idx').on(table.expiresAt),
+  ],
+);
+
+/** Secrets and backup codes are encrypted by Better Auth before they arrive. */
+export const twoFactors = pgTable(
+  'two_factors',
+  {
+    id: generatedId(),
+    userId: userId(),
+    secret: text('secret').notNull(),
+    backupCodes: text('backup_codes').notNull(),
+    verified: boolean('verified').default(true),
+    failedVerificationCount: integer('failed_verification_count').default(0),
+    lockedUntil: moment('locked_until'),
+  },
+  (table) => [index('two_factors_user_idx').on(table.userId)],
+);
 
 /** The tenant. Every customer-owned row points at one. */
 export const workspaces = pgTable(
@@ -34,10 +139,20 @@ export const workspaces = pgTable(
   {
     id: uuid('id').primaryKey(),
     kind: text('kind').$type<'guest' | 'personal' | 'organization'>().notNull(),
+    name: text('name'),
+    /** Set on a personal workspace, which is deleted with its user. */
+    personalUserId: uuid('personal_user_id')
+      .unique()
+      .references(() => users.id, { onDelete: 'cascade' }),
     createdAt: createdAt(),
   },
   (table) => [
     check('workspaces_kind_check', sql`${table.kind} in ('guest', 'personal', 'organization')`),
+    check('workspaces_name_check', sql`(${table.kind} = 'guest') = (${table.name} is null)`),
+    check(
+      'workspaces_personal_check',
+      sql`(${table.kind} = 'personal') = (${table.personalUserId} is not null)`,
+    ),
   ],
 );
 
@@ -45,6 +160,74 @@ const workspaceId = () =>
   uuid('workspace_id')
     .notNull()
     .references(() => workspaces.id, { onDelete: 'cascade' });
+
+export const workspaceMembers = pgTable(
+  'workspace_members',
+  {
+    workspaceId: workspaceId(),
+    userId: userId(),
+    role: text('role').$type<WorkspaceRole>().notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.userId] }),
+    index('workspace_members_user_idx').on(table.userId),
+    check(
+      'workspace_members_role_check',
+      sql`${table.role} in ('owner', 'admin', 'billing_manager', 'developer', 'reviewer', 'viewer')`,
+    ),
+  ],
+);
+
+/** Pending until accepted. Only a hash of the emailed token is stored. */
+export const invitations = pgTable(
+  'invitations',
+  {
+    id: generatedId(),
+    workspaceId: workspaceId(),
+    email: text('email').notNull(),
+    role: text('role').$type<Exclude<WorkspaceRole, 'owner'>>().notNull(),
+    tokenHash: bytea('token_hash').notNull().unique(),
+    invitedBy: uuid('invited_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+    expiresAt: moment('expires_at').notNull(),
+    acceptedAt: moment('accepted_at'),
+  },
+  (table) => [
+    uniqueIndex('invitations_pending_key')
+      .on(table.workspaceId, table.email)
+      .where(sql`${table.acceptedAt} is null`),
+    index('invitations_expires_at_idx').on(table.expiresAt),
+    index('invitations_invited_by_idx').on(table.invitedBy),
+    check(
+      'invitations_role_check',
+      sql`${table.role} in ('admin', 'billing_manager', 'developer', 'reviewer', 'viewer')`,
+    ),
+    check('invitations_email_check', sql`${table.email} = lower(${table.email})`),
+  ],
+);
+
+/** What happened in a workspace. The service roles can add rows, not change them. */
+export const auditEvents = pgTable(
+  'audit_events',
+  {
+    id: generatedId(),
+    workspaceId: workspaceId(),
+    actorId: uuid('actor_id').references(() => users.id, { onDelete: 'set null' }),
+    action: text('action').$type<AuditAction>().notNull(),
+    /** Names and roles at the time. Never source code. */
+    details: jsonb('details').$type<Record<string, string>>().notNull().default({}),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('audit_events_history_idx').on(
+      table.workspaceId,
+      table.createdAt.desc(),
+      table.id.desc(),
+    ),
+    index('audit_events_actor_idx').on(table.actorId),
+  ],
+);
 
 /** Anonymous sessions. Only an HMAC of the cookie value is stored. */
 export const guestSessions = pgTable(

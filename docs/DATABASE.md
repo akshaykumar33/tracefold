@@ -1,7 +1,7 @@
 # Database
 
 PostgreSQL 17 or later. The schema is `packages/database/src/schema.ts`; policies, grants, triggers
-and `run_maintenance()` are in `migrations/0001_security.sql`.
+and `run_maintenance()` are in the `*_security.sql` migrations.
 
 ```mermaid
 erDiagram
@@ -14,22 +14,34 @@ erDiagram
   source_artifacts ||--o{ analyses : "is analysed by"
   analyses ||--o{ refactorings : "is basis of"
   workspaces ||--o{ idempotency_keys : owns
+  users ||--o{ sessions : "signs in with"
+  users ||--o{ identities : "proves who they are with"
+  users ||--o| two_factors : "may add"
+  users |o--o| workspaces : "has a personal"
+  users ||--o{ workspace_members : is
+  workspaces ||--o{ workspace_members : has
+  workspaces ||--o{ invitations : sends
+  workspaces ||--o{ audit_events : records
 ```
 
-`rate_limits` stands alone, keyed by a hash of the client address.
+`rate_limits` stands alone, keyed by a hash of what is being limited. So does `verifications`, which
+holds pending confirmations and resets.
 
 ## Rules the database enforces
 
 - Rows in tenant tables are visible only when `app.workspace_id` matches.
 - Jobs start as `QUEUED` and follow the state machine in [ARCHITECTURE](ARCHITECTURE.md#job-states).
 - Stored source can be erased, never replaced.
+- A workspace keeps at least one owner.
+- `workspaces_of()` and `workspace_of_resource()` are the only ways to look across workspaces, and
+  both answer only for the member asked about.
 - Each role can change only the columns it needs. See [ACCESS](ACCESS.md#database-roles).
 
 ## Maintenance
 
 The worker calls `run_maintenance()` every 30 seconds. It expires overdue jobs, requeues jobs whose
-lease lapsed, erases expired source, and deletes expired guest workspaces, idempotency keys and rate
-limit windows.
+lease lapsed, erases expired source, and deletes expired guest workspaces, sessions, confirmations,
+invitations, idempotency keys and rate limit windows.
 
 ## Changing the schema
 

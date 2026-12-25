@@ -1,11 +1,17 @@
-import { createAnalysisSchema, languageIdSchema, MAX_SOURCE_BYTES } from '@tracefold/contracts';
+import {
+  createAnalysisSchema,
+  languageIdSchema,
+  MAX_SOURCE_BYTES,
+  pageQuerySchema,
+} from '@tracefold/contracts';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createAnalysis } from '@/server/analyses';
+import { findAccess, withActions } from '@/server/access';
+import { createAnalysis, listAnalyses } from '@/server/analyses';
 import { ApiError } from '@/server/errors';
 import { limitSubmissions } from '@/server/rate-limit';
-import { idempotencyKey, parseBody, readJson, route } from '@/server/route';
-import { findWorkspace, newGuest, setSessionCookie } from '@/server/session';
+import { idempotencyKey, parseBody, parseQuery, readJson, route } from '@/server/route';
+import { newGuest, setSessionCookie } from '@/server/session';
 
 const claimsSchema = z.object({ language: z.string(), source: z.string() });
 
@@ -29,14 +35,23 @@ export const POST = route('POST /analyses', async (request) => {
   const body = await readJson(request);
   checkCommonMistakes(body);
   const submission = parseBody(createAnalysisSchema, body);
+  const access = await findAccess(request, 'analysis:create');
   await limitSubmissions(request);
 
-  const owner = (await findWorkspace(request)) ?? newGuest();
+  const owner = access?.workspaceId ?? newGuest();
   const analysis = await createAnalysis(owner, submission, key);
-  const response = NextResponse.json(analysis, {
+  const response = NextResponse.json(withActions(analysis, access), {
     status: 202,
     headers: { Location: `/api/v1/analyses/${analysis.id}` },
   });
   if (typeof owner !== 'string') setSessionCookie(response, owner);
   return response;
+});
+
+export const GET = route('GET /analyses', async (request) => {
+  const page = parseQuery(pageQuerySchema, request);
+  const access = await findAccess(request, 'analysis:read');
+  return NextResponse.json(
+    access ? await listAnalyses(access.workspaceId, page) : { data: [], next_cursor: null },
+  );
 });

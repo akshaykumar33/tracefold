@@ -8,6 +8,7 @@ which parts its author says AI helped with, and how it could be simplified safel
   never merged into one percentage.
 - **Verified refactoring.** Python only. An independent checker must confirm each proposal or it is
   withheld.
+- **Teams.** Organizations with invitations, roles and an activity log. An account is optional.
 
 It does **not** detect AI-written code. No detection model has been trained or validated, so reports
 say the likelihood is unavailable. [Model evaluation](docs/MODEL_EVALUATION.md) sets the conditions a

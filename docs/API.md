@@ -9,6 +9,7 @@ The reference is generated from `packages/contracts`: run the app and open
 | ----------------------------------------- | --------------------------------------------- |
 | `GET /api/v1/languages`                   | Lists languages and what each supports        |
 | `POST /api/v1/analyses`                   | Submits code. Answers `202` with the analysis |
+| `GET /api/v1/analyses`                    | Lists the workspace's analyses, newest first  |
 | `GET /api/v1/analyses/{id}`               | Status, and the report when finished          |
 | `POST /api/v1/analyses/{id}/cancel`       | Cancels unfinished work                       |
 | `GET /api/v1/analyses/{id}/source`        | The source, while it is kept                  |
@@ -16,6 +17,21 @@ The reference is generated from `packages/contracts`: run the app and open
 | `POST /api/v1/analyses/{id}/refactorings` | Proposes a refactoring. Answers `202`         |
 | `GET /api/v1/refactorings/{id}`           | Status, edits, checks and proposed code       |
 | `POST /api/v1/refactorings/{id}/decision` | Records `accepted` or `rejected`, once        |
+
+| `GET /api/v1/me` | Who is signed in, and their workspaces |
+| `POST /api/v1/workspaces` | Creates an organization |
+| `PATCH`, `DELETE /api/v1/workspaces/{id}` | Renames or deletes it |
+| `POST /api/v1/workspaces/{id}/select` | Makes it the active workspace in this browser |
+| `GET /api/v1/workspaces/{id}/members` | Lists members |
+| `PATCH`, `DELETE …/members/{userId}` | Changes a role, or removes someone |
+| `GET`, `POST …/invitations` | Lists or sends invitations |
+| `DELETE …/invitations/{invitationId}` | Withdraws one |
+| `GET …/audit-events` | Changes to the workspace, newest first |
+| `POST /api/v1/invitations/preview` | What an invitation offers |
+| `POST /api/v1/invitations/accept` | Joins the workspace |
+
+Signing up and in happens at `/api/auth/*`, which [Better Auth](https://better-auth.com/docs) defines.
+Its errors have a different shape: `{ "code", "message" }`.
 
 `GET /api/health/live` says the process is up. `GET /api/health/ready` also checks the database.
 
@@ -32,8 +48,13 @@ Then poll `GET /api/v1/analyses/{id}` with `-b cookies.txt` until `status` is `S
 
 ## Conventions
 
-- **Identity.** The first submission sets an `HttpOnly` cookie for a 24-hour anonymous workspace.
-  API keys are planned.
+- **Identity.** Signing in sets an `HttpOnly` cookie. Without an account, the first submission sets one
+  for a 24-hour workspace. API keys are planned.
+- **Active workspace.** New analyses and the list use the workspace chosen last. Everything else
+  follows the resource, so a link works whichever workspace is active.
+- **Permissions.** `allowed_actions` on an analysis lists what the caller may do. See
+  [ACCESS](ACCESS.md#roles).
+- **Lists.** Send `limit` and the previous reply's `next_cursor` as `cursor`. It is null on the last page.
 - **Isolation.** Another workspace's resource answers `404`, the same as one that does not exist.
 - **Idempotency.** `Idempotency-Key` is optional on both submission endpoints: 8 to 128 visible
   characters. The same key and body return the original. The same key with a different body answers
@@ -60,7 +81,8 @@ Branch on `code`, never on `message`.
 | Status | Codes                                             |
 | ------ | ------------------------------------------------- |
 | 400    | `invalid_request`                                 |
-| 403    | `cross_origin_request`                            |
+| 401    | `sign_in_required`                                |
+| 403    | `cross_origin_request`, `forbidden`               |
 | 404    | `not_found`                                       |
 | 409    | `conflict`, `idempotency_key_reused`              |
 | 410    | `source_unavailable`                              |

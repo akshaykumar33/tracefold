@@ -6,15 +6,14 @@ import type { NextRequest, NextResponse } from 'next/server';
 import { keyedHash } from './crypto';
 import { database } from './database';
 import { env } from './env';
-import { notFound } from './errors';
 
 const GUEST_SESSION_HOURS = 24;
 
-const isSecure = () => env().APP_URL.startsWith('https://');
+export const isSecure = () => env().APP_URL.startsWith('https://');
 const cookieName = () => (isSecure() ? '__Host-tracefold' : 'tracefold');
 
-/** The workspace this browser owns, if its session is still valid. */
-export async function findWorkspace(request: NextRequest): Promise<string | null> {
+/** The anonymous workspace this browser owns, if its session is still valid. */
+export async function findGuestWorkspace(request: NextRequest): Promise<string | null> {
   const token = request.cookies.get(cookieName())?.value;
   if (!token) return null;
   const [session] = await database()
@@ -27,13 +26,6 @@ export async function findWorkspace(request: NextRequest): Promise<string | null
       ),
     );
   return session?.workspaceId ?? null;
-}
-
-/** Without a session there is nothing to see, and nothing to reveal. */
-export async function requireWorkspace(request: NextRequest): Promise<string> {
-  const workspaceId = await findWorkspace(request);
-  if (!workspaceId) throw notFound();
-  return workspaceId;
 }
 
 export interface NewGuest {

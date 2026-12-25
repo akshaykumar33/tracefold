@@ -21,6 +21,11 @@ pnpm dev
 
 To use Docker, run `pnpm db:up` instead. Use one or the other, because they share the port.
 
+## Signing up locally
+
+No mail server is needed. Each message is written to `.data/outbox` as a small JSON file. Open the
+newest one and follow its link.
+
 ## Common problems
 
 | Symptom                                 | Cause and fix                                                   |
@@ -29,6 +34,7 @@ To use Docker, run `pnpm db:up` instead. Use one or the other, because they shar
 | `initdb not found`                      | Set `PG_BIN` to PostgreSQL's `bin` folder                       |
 | `role "tracefold_app" does not exist`   | The database was not created by `db:start` or `db:up`           |
 | A report stays on "Analyzing your code" | The worker is not running. Use `pnpm dev`, not only the web app |
+| Pages fail after pulling a new version  | The database is behind. Run `pnpm db:migrate`                   |
 | Submissions answer `429`                | The hourly limit. Raise `SUBMISSIONS_PER_HOUR` in `.env`        |
 | Source cannot be decrypted              | `SOURCE_ENCRYPTION_KEY` changed. Old source is unreadable       |
 | Tests fail with connection timeouts     | The computer is overloaded. Run fewer things at once            |

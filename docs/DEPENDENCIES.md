@@ -4,17 +4,20 @@ Versions are pinned in `package.json`, `pyproject.toml` and the lockfiles.
 
 ## Web
 
-| Package                               | Why it is needed                                           |
-| ------------------------------------- | ---------------------------------------------------------- |
-| `next`, `react`, `react-dom`          | Pages and API in one application                           |
-| `zod`                                 | One definition for validation, types and generated schemas |
-| `drizzle-orm`, `drizzle-kit`, `pg`    | Typed queries and reviewable SQL migrations                |
-| `@tanstack/react-query`               | Polling, retries and shared state for server data          |
-| `monaco-editor`                       | Code editing and side-by-side diffs                        |
-| `lucide-react`                        | Icons                                                      |
-| `tailwindcss`, `@tailwindcss/postcss` | Styling from tokens                                        |
-| `@fontsource-variable/*`              | Self-hosted fonts, with no request to a third party        |
-| `server-only`                         | Fails the build if server code reaches the browser         |
+| Package                               | Why it is needed                                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `next`, `react`, `react-dom`          | Pages and API in one application                                                                 |
+| `zod`                                 | One definition for validation, types and generated schemas                                       |
+| `drizzle-orm`, `drizzle-kit`, `pg`    | Typed queries and reviewable SQL migrations                                                      |
+| `better-auth`                         | Passwords, sessions and two-factor sign-in. See [ADR 0008](adr/0008-accounts-in-our-database.md) |
+| `nodemailer`                          | Sending email over SMTP                                                                          |
+| `uqr`                                 | QR code for setting up two-factor sign-in, drawn in the browser                                  |
+| `@tanstack/react-query`               | Polling, retries and shared state for server data                                                |
+| `monaco-editor`                       | Code editing and side-by-side diffs                                                              |
+| `lucide-react`                        | Icons                                                                                            |
+| `tailwindcss`, `@tailwindcss/postcss` | Styling from tokens                                                                              |
+| `@fontsource-variable/*`              | Self-hosted fonts, with no request to a third party                                              |
+| `server-only`                         | Fails the build if server code reaches the browser                                               |
 
 ## Worker
 

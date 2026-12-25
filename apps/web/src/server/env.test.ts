@@ -23,7 +23,14 @@ it('names every bad variable without printing its value', () => {
 
 it('requires https and a trusted address header in production', () => {
   const production = { ...valid, APP_ENV: 'production' };
-  expect(() => parseEnv(production)).toThrow(/CLIENT_IP_HEADER.*APP_URL/);
+  expect(() => parseEnv(production)).toThrow(/CLIENT_IP_HEADER.*SMTP_URL.*APP_URL/);
   const url = 'https://tracefold.example';
-  expect(() => parseEnv({ ...production, APP_URL: url, CLIENT_IP_HEADER: 'x-ip' })).not.toThrow();
+  expect(() =>
+    parseEnv({
+      ...production,
+      SMTP_URL: 'smtps://mail.example',
+      APP_URL: url,
+      CLIENT_IP_HEADER: 'x-ip',
+    }),
+  ).not.toThrow();
 });

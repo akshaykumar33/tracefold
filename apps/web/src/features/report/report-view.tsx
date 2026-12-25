@@ -1,13 +1,20 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type Analysis, isFinished, languages, type LineRange } from '@tracefold/contracts';
+import {
+  type Analysis,
+  isFinished,
+  languages,
+  type LineRange,
+  type Permission,
+} from '@tracefold/contracts';
 import Link from 'next/link';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { Button, buttonClass } from '@/components/button';
 import type { CodeEditorHandle } from '@/components/code-editor';
 import { CodeEditor } from '@/components/editors';
 import { Notice } from '@/components/notice';
+import { useMe } from '@/features/account/queries';
 import { api, RequestError } from '@/lib/api-client';
 import { Authorship } from './authorship';
 import { EraseSource } from './erase-source';
@@ -70,6 +77,19 @@ function SourceState({ analysis }: { analysis: Analysis }) {
   return <p className="mt-1 text-sm text-muted">{messages[analysis.source.status]}</p>;
 }
 
+function KeepReport() {
+  const { data: me } = useMe();
+  if (!me || me.user) return null;
+  return (
+    <p className="mt-1 text-sm text-muted">
+      This report is removed 24 hours after your first visit.{' '}
+      <Link href="/sign-up" className="link">
+        Create an account to keep it
+      </Link>
+    </p>
+  );
+}
+
 function CodeAndFindings({ analysis, source }: { analysis: Analysis; source: string | undefined }) {
   const editor = useRef<CodeEditorHandle>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -106,7 +126,9 @@ function CodeAndFindings({ analysis, source }: { analysis: Analysis; source: str
 function FinishedReport({ analysis }: { analysis: Analysis }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const isAvailable = analysis.source.status === 'available';
-  const source = useSource(analysis.id, isAvailable);
+  const may = (action: Permission) => analysis.allowed_actions.includes(action);
+  const canRead = isAvailable && may('source:read');
+  const source = useSource(analysis.id, canRead);
   const { report } = analysis;
   const language = languageOf(analysis);
 
@@ -124,10 +146,11 @@ function FinishedReport({ analysis }: { analysis: Analysis }) {
             {language?.label} report
           </h1>
           <SourceState analysis={analysis} />
+          <KeepReport />
         </div>
         <div className="flex flex-wrap gap-3">
           <NewAnalysis />
-          {isAvailable && (
+          {isAvailable && may('source:erase') && (
             <EraseSource analysisId={analysis.id} onErased={() => heading.current?.focus()} />
           )}
         </div>
@@ -148,11 +171,11 @@ function FinishedReport({ analysis }: { analysis: Analysis }) {
           </Notice>
         ) : null}
         {report.structure && (
-          <CodeAndFindings analysis={analysis} source={isAvailable ? source.data : undefined} />
+          <CodeAndFindings analysis={analysis} source={canRead ? source.data : undefined} />
         )}
         <Structure report={report} />
-        {language?.refactoring && isAvailable && source.data !== undefined && (
-          <RefactorSection analysisId={analysis.id} source={source.data} />
+        {language?.refactoring && canRead && source.data !== undefined && (
+          <RefactorSection analysis={analysis} source={source.data} />
         )}
         {language && !language.refactoring && (
           <p className="text-sm text-muted">
@@ -173,7 +196,8 @@ export function ReportView({ id }: { id: string }) {
     if (error instanceof RequestError && error.code === 'not_found') {
       return (
         <Failure title="This report is not available">
-          Reports belong to the browser that created them and are removed after 24 hours.
+          It may have expired, or belong to a workspace you are not in. Reports made without an
+          account are removed after 24 hours.
         </Failure>
       );
     }

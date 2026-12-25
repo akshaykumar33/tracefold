@@ -6,6 +6,7 @@ import {
   refactoringModeSchema,
   refactoringResultSchema,
 } from './report';
+import { permissionSchema } from './workspaces';
 
 export const MAX_SOURCE_BYTES = 100_000;
 export const MAX_DECLARED_RANGES = 500;
@@ -88,8 +89,32 @@ export const analysisSchema = z.object({
   declaration: declarationSchema,
   source: sourceStateSchema,
   report: analysisReportSchema.nullable(),
+  /** What the caller may do here, so an interface can leave out the rest. */
+  allowed_actions: z.array(permissionSchema),
 });
 export type Analysis = z.infer<typeof analysisSchema>;
+
+/** One line of history. The full report is read separately. */
+export const analysisSummarySchema = z.object({
+  ...jobFields,
+  language: languageIdSchema,
+  source_status: sourceStateSchema.shape.status,
+  total_lines: z.number().int().nullable(),
+  findings: z.number().int().nullable(),
+});
+export type AnalysisSummary = z.infer<typeof analysisSummarySchema>;
+export const analysisListSchema = z.object({
+  data: z.array(analysisSummarySchema),
+  next_cursor: id.nullable(),
+});
+export type AnalysisList = z.infer<typeof analysisListSchema>;
+
+/** The cursor is the id of the last item already seen. */
+export const pageQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  cursor: id.optional(),
+});
+export type PageQuery = z.output<typeof pageQuerySchema>;
 
 export const createRefactoringSchema = z.strictObject({ mode: refactoringModeSchema });
 export type CreateRefactoring = z.infer<typeof createRefactoringSchema>;
@@ -118,6 +143,8 @@ export const errorCodeSchema = z.enum([
   'unsupported_language',
   'payload_too_large',
   'cross_origin_request',
+  'sign_in_required',
+  'forbidden',
   'not_found',
   'source_unavailable',
   'conflict',

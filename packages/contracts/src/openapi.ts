@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  analysisListSchema,
   analysisSchema,
   createAnalysisSchema,
   createRefactoringSchema,
@@ -9,6 +10,20 @@ import {
   sourceSchema,
 } from './api';
 import { languageCapabilitySchema } from './languages';
+import {
+  acceptedInvitationSchema,
+  auditEventListSchema,
+  changeRoleSchema,
+  createInvitationSchema,
+  invitationListSchema,
+  invitationPreviewSchema,
+  invitationSchema,
+  invitationTokenSchema,
+  memberListSchema,
+  meSchema,
+  saveWorkspaceSchema,
+  workspaceSchema,
+} from './workspaces';
 
 const languageListSchema = z.object({
   data: z.array(languageCapabilitySchema),
@@ -30,12 +45,29 @@ const errors = (...statuses: number[]) =>
 
 const body = (schema: z.ZodType) => ({ required: true, content: json(schema, 'input') });
 
-const idParameter = {
-  name: 'id',
+const pathId = (name: string) => ({
+  name,
   in: 'path',
   required: true,
   schema: { type: 'string', format: 'uuid' },
-};
+});
+const idParameter = pathId('id');
+
+const pageParameters = [
+  {
+    name: 'limit',
+    in: 'query',
+    required: false,
+    schema: { type: 'integer', minimum: 1, maximum: 100, default: 25 },
+  },
+  {
+    name: 'cursor',
+    in: 'query',
+    required: false,
+    description: 'The `next_cursor` of the previous page.',
+    schema: { type: 'string', format: 'uuid' },
+  },
+];
 
 const idempotencyKey = {
   name: 'Idempotency-Key',
@@ -51,10 +83,122 @@ export const openApiDocument = {
     title: 'Tracefold API',
     version: '1.0.0',
     description:
-      'Preview. Requests are scoped to an anonymous session cookie that is set by the first submission. API keys are not available yet.',
+      'Preview. A request acts in the workspace selected in the browser session, or in an anonymous workspace that the first submission creates. API keys are not available yet.',
   },
   servers: [{ url: '/api/v1' }],
   paths: {
+    '/me': {
+      get: {
+        operationId: 'getMe',
+        summary: 'Read who is signed in, and their workspaces',
+        responses: { 200: reply('The person, or null for a visitor', meSchema) },
+      },
+    },
+    '/workspaces': {
+      post: {
+        operationId: 'createWorkspace',
+        summary: 'Create an organization workspace',
+        requestBody: body(saveWorkspaceSchema),
+        responses: { 201: reply('Created', workspaceSchema), ...errors(400, 401, 403) },
+      },
+    },
+    '/workspaces/{id}': {
+      parameters: [idParameter],
+      patch: {
+        operationId: 'renameWorkspace',
+        summary: 'Rename a workspace',
+        requestBody: body(saveWorkspaceSchema),
+        responses: { 200: reply('Renamed', workspaceSchema), ...errors(400, 401, 403, 404) },
+      },
+      delete: {
+        operationId: 'deleteWorkspace',
+        summary: 'Delete an organization and everything in it',
+        responses: { 204: reply('Deleted'), ...errors(401, 403, 404, 409) },
+      },
+    },
+    '/workspaces/{id}/select': {
+      parameters: [idParameter],
+      post: {
+        operationId: 'selectWorkspace',
+        summary: 'Make this the current workspace of the browser session',
+        responses: { 204: reply('Selected'), ...errors(401, 403, 404) },
+      },
+    },
+    '/workspaces/{id}/members': {
+      parameters: [idParameter],
+      get: {
+        operationId: 'listMembers',
+        summary: 'List members',
+        responses: { 200: reply('Members', memberListSchema), ...errors(401, 403, 404) },
+      },
+    },
+    '/workspaces/{id}/members/{userId}': {
+      parameters: [idParameter, pathId('userId')],
+      patch: {
+        operationId: 'changeMemberRole',
+        summary: 'Change what a member may do',
+        requestBody: body(changeRoleSchema),
+        responses: { 204: reply('Changed'), ...errors(400, 401, 403, 404, 409) },
+      },
+      delete: {
+        operationId: 'removeMember',
+        summary: 'Remove a member, or leave the workspace',
+        responses: { 204: reply('Removed'), ...errors(401, 403, 404, 409) },
+      },
+    },
+    '/workspaces/{id}/invitations': {
+      parameters: [idParameter],
+      get: {
+        operationId: 'listInvitations',
+        summary: 'List pending invitations',
+        responses: { 200: reply('Invitations', invitationListSchema), ...errors(401, 403, 404) },
+      },
+      post: {
+        operationId: 'createInvitation',
+        summary: 'Invite someone by email. Repeating it replaces the earlier link',
+        requestBody: body(createInvitationSchema),
+        responses: {
+          201: reply('Invited', invitationSchema),
+          ...errors(400, 401, 403, 404, 409, 429),
+        },
+      },
+    },
+    '/workspaces/{id}/invitations/{invitationId}': {
+      parameters: [idParameter, pathId('invitationId')],
+      delete: {
+        operationId: 'revokeInvitation',
+        summary: 'Withdraw a pending invitation',
+        responses: { 204: reply('Withdrawn'), ...errors(401, 403, 404) },
+      },
+    },
+    '/workspaces/{id}/audit-events': {
+      parameters: [idParameter],
+      get: {
+        operationId: 'listAuditEvents',
+        summary: 'List what happened in a workspace, newest first',
+        parameters: pageParameters,
+        responses: { 200: reply('One page', auditEventListSchema), ...errors(400, 401, 403, 404) },
+      },
+    },
+    '/invitations/preview': {
+      post: {
+        operationId: 'previewInvitation',
+        summary: 'Read what an invitation link offers',
+        requestBody: body(invitationTokenSchema),
+        responses: { 200: reply('Invitation', invitationPreviewSchema), ...errors(400, 403, 404) },
+      },
+    },
+    '/invitations/accept': {
+      post: {
+        operationId: 'acceptInvitation',
+        summary: 'Join a workspace with an invitation sent to your address',
+        requestBody: body(invitationTokenSchema),
+        responses: {
+          200: reply('Joined', acceptedInvitationSchema),
+          ...errors(400, 401, 403, 404),
+        },
+      },
+    },
     '/languages': {
       get: {
         operationId: 'listLanguages',
@@ -63,6 +207,12 @@ export const openApiDocument = {
       },
     },
     '/analyses': {
+      get: {
+        operationId: 'listAnalyses',
+        summary: 'List analyses in the current workspace, newest first',
+        parameters: pageParameters,
+        responses: { 200: reply('One page', analysisListSchema), ...errors(400, 403) },
+      },
       post: {
         operationId: 'createAnalysis',
         summary: 'Submit source code for static analysis',
@@ -79,7 +229,7 @@ export const openApiDocument = {
       get: {
         operationId: 'getAnalysis',
         summary: 'Read the status and report of an analysis',
-        responses: { 200: reply('Analysis', analysisSchema), ...errors(404) },
+        responses: { 200: reply('Analysis', analysisSchema), ...errors(403, 404) },
       },
     },
     '/analyses/{id}/cancel': {
@@ -95,7 +245,7 @@ export const openApiDocument = {
       get: {
         operationId: 'getAnalysisSource',
         summary: 'Read the submitted source while it is retained',
-        responses: { 200: reply('Source', sourceSchema), ...errors(404, 410) },
+        responses: { 200: reply('Source', sourceSchema), ...errors(403, 404, 410) },
       },
       delete: {
         operationId: 'deleteAnalysisSource',
@@ -121,7 +271,7 @@ export const openApiDocument = {
       get: {
         operationId: 'getRefactoring',
         summary: 'Read the status, checks and proposed output',
-        responses: { 200: reply('Refactoring', refactoringSchema), ...errors(404) },
+        responses: { 200: reply('Refactoring', refactoringSchema), ...errors(403, 404) },
       },
     },
     '/refactorings/{id}/decision': {

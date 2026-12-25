@@ -6,7 +6,11 @@
 - Reports list at most 500 findings, and give the true total.
 - Docstrings count as code lines.
 - The interface is in English only. There is no command palette.
-- Reports disappear after 24 hours, because there are no accounts.
+- Reports made without an account disappear after 24 hours.
+- Someone who already has an account cannot move work from a signed-out browser into it. Only the
+  first sign-in after signing up does that.
+- An email address cannot be changed.
+- Roles are fixed. Custom roles are not built.
 
 ## Operational limits
 
@@ -14,6 +18,10 @@
 - IPv6 addresses are rate limited one by one, not by network.
 - The parser's memory limit works on Linux only.
 - There is no key rotation procedure.
+- Email has only been written to files. No SMTP server has been tried, and a message that fails to
+  send is not retried.
+- Session tokens are stored readable. See [ADR 0008](adr/0008-accounts-in-our-database.md).
+- Deleting a workspace deletes its audit log.
 - `robots.txt` and the sitemap take `APP_URL` at build time.
 
 ## Debt

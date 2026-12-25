@@ -1,16 +1,24 @@
 # Data retention
 
-| Data                                 | Kept for                                              |
-| ------------------------------------ | ----------------------------------------------------- |
-| Submitted source and refactored code | `SOURCE_TTL_MINUTES`, 60 by default, or until erased  |
-| Reports and decisions                | Until the anonymous workspace expires, after 24 hours |
-| Session token hash                   | 24 hours                                              |
-| Idempotency keys                     | Until they expire                                     |
-| Hashed client address                | About one day                                         |
-| Logs                                 | Not decided. They contain no source or addresses      |
+| Data                                      | Kept for                                                                                 |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Submitted source and refactored code      | `SOURCE_TTL_MINUTES`, 60 by default, or until erased                                     |
+| Reports and decisions, without an account | Until the workspace expires, after 24 hours                                              |
+| Reports and decisions, with an account    | Until the workspace is deleted                                                           |
+| Name, email address, password hash        | Until the account is deleted                                                             |
+| Sessions, with the browser's name         | 24 hours without an account, 7 days after last use with one                              |
+| Confirmation and reset links              | One hour                                                                                 |
+| Unanswered invitations                    | 7 days                                                                                   |
+| Audit log                                 | Until the workspace is deleted. A deleted account no longer appears by name as the actor |
+| Idempotency keys                          | Until they expire                                                                        |
+| Hashed client address                     | About one day                                                                            |
+| Logs                                      | Not decided. They contain no source or addresses                                         |
 
 Source is unreadable from the moment it expires. A worker clears the ciphertext within about 30
 seconds and leaves a tombstone, so the report can say what happened.
+
+Deleting an account removes the personal workspace and every membership at once. Work done in an
+organization stays with it.
 
 Submissions are not used for training. Doing so would need separate, explicit consent.
 

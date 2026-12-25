@@ -13,6 +13,7 @@ import {
   workspaces,
 } from '../src';
 import { testDatabaseUrls } from '../src/testing';
+import { failure } from './failure';
 
 const owner = createDatabase(testDatabaseUrls.owner, 2);
 const app = createDatabase(testDatabaseUrls.app, 4);
@@ -23,16 +24,6 @@ const earlier = () => new Date(Date.now() - 60_000);
 afterAll(async () => {
   await Promise.all([owner, app, worker].map((database) => database.$client.end()));
 });
-
-/** Drizzle wraps driver errors; the PostgreSQL message is on the cause. */
-async function failure(work: Promise<unknown>): Promise<string> {
-  try {
-    await work;
-  } catch (error) {
-    return error instanceof Error ? String(error.cause ?? error) : String(error);
-  }
-  throw new Error('Expected the statement to be refused.');
-}
 
 async function seedWorkspace(expiresAt = later()) {
   const ids = {

@@ -10,6 +10,7 @@ import {
   languages,
   MAX_DECLARED_RANGES,
   MAX_SOURCE_BYTES,
+  rolePermissions,
 } from '@tracefold/contracts';
 import { FileUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -18,6 +19,7 @@ import { Button } from '@/components/button';
 import type { CodeEditorHandle } from '@/components/code-editor';
 import { CodeEditor } from '@/components/editors';
 import { Notice } from '@/components/notice';
+import { useActiveWorkspace } from '@/features/account/queries';
 import { api } from '@/lib/api-client';
 import { useIsCompact } from '@/lib/browser-state';
 import { formatRanges, mergeRanges, parseRanges } from '@/lib/line-ranges';
@@ -75,6 +77,8 @@ export function AnalyzeForm() {
   const size = byteLength(source);
   const lineError = declarationProblem(kind, lines, source);
   const isBusy = submission.isPending || submission.isSuccess;
+  const role = useActiveWorkspace()?.role;
+  const mayNotSubmit = role !== undefined && !rolePermissions[role].includes('analysis:create');
 
   function submit() {
     setShowsLineError(true);
@@ -86,7 +90,7 @@ export function AnalyzeForm() {
       );
     }
     setProblem(null);
-    if (lineError || isBusy) return;
+    if (lineError || isBusy || mayNotSubmit) return;
     submission.mutate({ language, source, declaration: toDeclaration(kind, lines) });
   }
 
@@ -197,6 +201,11 @@ export function AnalyzeForm() {
           error={showsLineError ? lineError : null}
           onMarkSelection={isCompact ? undefined : markSelection}
         />
+        {mayNotSubmit && (
+          <Notice title="You cannot submit code here">
+            Your role in this workspace is read-only for code. Choose another workspace above.
+          </Notice>
+        )}
         {problem && <Notice tone="error" title={problem} />}
         {submission.isError && (
           <Notice tone="error" title="Your code was not submitted">
@@ -204,7 +213,12 @@ export function AnalyzeForm() {
           </Notice>
         )}
         <div>
-          <Button type="submit" variant="primary" disabled={isBusy} className="w-full">
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={isBusy || mayNotSubmit}
+            className="w-full"
+          >
             {isBusy ? 'Submitting' : 'Analyze code'}
           </Button>
           {!isCompact && (
