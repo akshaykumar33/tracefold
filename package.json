@@ -13,6 +13,7 @@
     "db:up": "docker compose -f infrastructure/docker/compose.yaml up -d --wait",
     "db:down": "docker compose -f infrastructure/docker/compose.yaml down",
     "db:migrate": "pnpm --filter @tracefold/database migrate",
+    "plan:set": "pnpm --silent --filter @tracefold/database plan:set",
     "dev": "node scripts/dev.mjs",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",

@@ -231,7 +231,6 @@ export const auditEvents = pgTable(
   ],
 );
 
-/** Anonymous sessions. Only an HMAC of the cookie value is stored. */
 /** A paid plan. The web server can read these and never write them. */
 export const subscriptions = pgTable(
   'subscriptions',
@@ -262,6 +261,7 @@ export const usageCounters = pgTable(
   ],
 );
 
+/** Anonymous sessions. Only an HMAC of the cookie value is stored. */
 export const guestSessions = pgTable(
   'guest_sessions',
   {
