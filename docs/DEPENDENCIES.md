@@ -1,0 +1,34 @@
+# Dependencies
+
+Versions are pinned in `package.json`, `pyproject.toml` and the lockfiles.
+
+## Web
+
+| Package                               | Why it is needed                                           |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `next`, `react`, `react-dom`          | Pages and API in one application                           |
+| `zod`                                 | One definition for validation, types and generated schemas |
+| `drizzle-orm`, `drizzle-kit`, `pg`    | Typed queries and reviewable SQL migrations                |
+| `@tanstack/react-query`               | Polling, retries and shared state for server data          |
+| `monaco-editor`                       | Code editing and side-by-side diffs                        |
+| `lucide-react`                        | Icons                                                      |
+| `tailwindcss`, `@tailwindcss/postcss` | Styling from tokens                                        |
+| `@fontsource-variable/*`              | Self-hosted fonts, with no request to a third party        |
+| `server-only`                         | Fails the build if server code reaches the browser         |
+
+## Worker
+
+| Package                    | Why it is needed                                    |
+| -------------------------- | --------------------------------------------------- |
+| `libcst`                   | Edits Python while keeping formatting and comments  |
+| `tree-sitter` and grammars | Error-tolerant parsing of JavaScript and TypeScript |
+| `psycopg`                  | PostgreSQL driver                                   |
+| `cryptography`             | AES-256-GCM                                         |
+| `pydantic-settings`        | Validated configuration                             |
+
+## Development
+
+Turborepo, TypeScript, ESLint, Prettier, knip, Vitest, Playwright, axe, ruff, mypy, pytest,
+Hypothesis and jsonschema. Each runs in the checks listed in [AGENTS.md](../AGENTS.md#done-means).
+
+TypeScript stays on 6.0 until `typescript-eslint` supports 7.

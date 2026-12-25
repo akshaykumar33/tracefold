@@ -1,0 +1,47 @@
+# Status
+
+Last updated 2026-12-25. Everything runs locally only. There is no staging or production.
+
+**Levels:** Planned, Implemented, Locally tested (automated tests of the part), Integration tested
+(automated tests with a real browser, API, worker and database), Staging verified, Production
+verified, Blocked.
+
+## Features
+
+| Feature                                          | Level                  |
+| ------------------------------------------------ | ---------------------- |
+| Submit code by pasting or opening a file         | Integration tested     |
+| Structure report for Python and TypeScript       | Integration tested     |
+| Structure report for JavaScript, JSX and TSX     | Locally tested         |
+| Declared, unknown and unavailable authorship     | Integration tested     |
+| Python refactoring, `idiomatic` and `minimal`    | Integration tested     |
+| Side-by-side diff, accept, download              | Integration tested     |
+| Reject, copy                                     | Implemented            |
+| Erase source                                     | Integration tested     |
+| Source expiry                                    | Locally tested         |
+| Cancel an analysis                               | Locally tested         |
+| Anonymous workspaces and isolation               | Integration tested     |
+| Rate limits and idempotent submission            | Locally tested         |
+| Light and dark themes, keyboard use, 320 px      | Integration tested     |
+| Public pages, sitemap, OpenAPI document          | Implemented            |
+| CI workflow                                      | Implemented, never run |
+| Docker Compose database                          | Implemented, never run |
+| AI likelihood                                    | Planned                |
+| Recorded provenance from editors or repositories | Planned                |
+| Accounts, organizations, roles, audit log        | Planned                |
+| Billing, integrations, admin, deployment         | Planned                |
+
+## Latest results
+
+Run on Windows 11, Node 24.14, Python 3.13 and PostgreSQL 18.
+
+| Check                              | Result                                       |
+| ---------------------------------- | -------------------------------------------- |
+| Contracts, database and API suites | 17, 24 and 48 passed                         |
+| Worker: ruff, mypy, pytest         | Passed                                       |
+| End to end in Chromium             | 27 passed, including axe in two themes       |
+| Production build                   | Passed                                       |
+| Dependency audit                   | No known vulnerabilities after two overrides |
+
+Not done: load tests, screen reader tests, Firefox and Safari, and any independent review. All review
+so far was by the author of the code.

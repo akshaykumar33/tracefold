@@ -1,0 +1,71 @@
+# API
+
+The reference is generated from `packages/contracts`: run the app and open
+`/api/v1/openapi.json`. This page covers what the reference cannot show.
+
+## Endpoints
+
+| Method and path                           | Does                                          |
+| ----------------------------------------- | --------------------------------------------- |
+| `GET /api/v1/languages`                   | Lists languages and what each supports        |
+| `POST /api/v1/analyses`                   | Submits code. Answers `202` with the analysis |
+| `GET /api/v1/analyses/{id}`               | Status, and the report when finished          |
+| `POST /api/v1/analyses/{id}/cancel`       | Cancels unfinished work                       |
+| `GET /api/v1/analyses/{id}/source`        | The source, while it is kept                  |
+| `DELETE /api/v1/analyses/{id}/source`     | Erases the source and every refactored copy   |
+| `POST /api/v1/analyses/{id}/refactorings` | Proposes a refactoring. Answers `202`         |
+| `GET /api/v1/refactorings/{id}`           | Status, edits, checks and proposed code       |
+| `POST /api/v1/refactorings/{id}/decision` | Records `accepted` or `rejected`, once        |
+
+`GET /api/health/live` says the process is up. `GET /api/health/ready` also checks the database.
+
+## Example
+
+```sh
+curl -s -c cookies.txt http://localhost:3100/api/v1/analyses \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: first-analysis' \
+  -d '{"language":"python","source":"def f(x):\n    return x\n","declaration":{"kind":"no_ai"}}'
+```
+
+Then poll `GET /api/v1/analyses/{id}` with `-b cookies.txt` until `status` is `SUCCEEDED`, `FAILED`,
+`CANCELLED` or `EXPIRED`.
+
+## Conventions
+
+- **Identity.** The first submission sets an `HttpOnly` cookie for a 24-hour anonymous workspace.
+  API keys are planned.
+- **Isolation.** Another workspace's resource answers `404`, the same as one that does not exist.
+- **Idempotency.** `Idempotency-Key` is optional on both submission endpoints: 8 to 128 visible
+  characters. The same key and body return the original. The same key with a different body answers
+  `409 idempotency_key_reused`.
+- **Limits.** 100,000 bytes of source, 60 submissions per hour per address by default. `429` carries
+  `Retry-After`.
+- **Request id.** Every response has `X-Request-Id`, and errors repeat it.
+
+## Errors
+
+```json
+{
+  "error": {
+    "code": "invalid_request",
+    "message": "Some fields are missing or invalid.",
+    "request_id": "8d3f0b0e-6c55-4a53-9a53-3b1e7c1f4a11",
+    "issues": [{ "path": "source", "message": "Source is empty." }]
+  }
+}
+```
+
+Branch on `code`, never on `message`.
+
+| Status | Codes                                             |
+| ------ | ------------------------------------------------- |
+| 400    | `invalid_request`                                 |
+| 403    | `cross_origin_request`                            |
+| 404    | `not_found`                                       |
+| 409    | `conflict`, `idempotency_key_reused`              |
+| 410    | `source_unavailable`                              |
+| 413    | `payload_too_large`                               |
+| 422    | `unsupported_language`, `refactoring_unsupported` |
+| 429    | `rate_limited`                                    |
+| 500    | `internal_error`                                  |
+| 503    | `service_unavailable`                             |
