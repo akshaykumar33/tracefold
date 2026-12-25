@@ -1,8 +1,11 @@
 import {
   type Analysis,
   type AnalysisList,
+  type ApiKey,
   type AuditEventList,
   type CreateAnalysis,
+  type CreateApiKey,
+  type CreatedApiKey,
   type ErrorCode,
   type CreateInvitation,
   errorResponseSchema,
@@ -93,6 +96,12 @@ export const api = {
     json<Invitation>(send('POST', `/workspaces/${id}/invitations`, invitation)),
   revokeInvitation: (id: string, invitationId: string) =>
     ok(send('DELETE', `/workspaces/${id}/invitations/${invitationId}`)),
+  apiKeys: async (id: string) =>
+    (await json<{ data: ApiKey[] }>(send('GET', `/workspaces/${id}/api-keys`))).data,
+  createApiKey: (id: string, key: CreateApiKey) =>
+    json<CreatedApiKey>(send('POST', `/workspaces/${id}/api-keys`, key)),
+  revokeApiKey: (id: string, keyId: string) =>
+    ok(send('DELETE', `/workspaces/${id}/api-keys/${keyId}`)),
   auditEvents: (id: string, cursor: string | null) =>
     json<AuditEventList>(
       send('GET', `/workspaces/${id}/audit-events${cursor ? `?cursor=${cursor}` : ''}`),

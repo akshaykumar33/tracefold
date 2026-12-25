@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { expectAccessible, expectNoSidewaysScroll } from './checks';
 
 const pages = [
-  ...['/', '/analyze', '/languages', '/methodology', '/pricing', '/missing'],
+  ...['/', '/analyze', '/languages', '/methodology', '/pricing', '/docs/api', '/missing'],
   ...['/sign-in', '/sign-up', '/forgot-password', '/reset-password', '/email-confirmed'],
   ...['/email-confirmed?error=token_expired', '/invitation', '/analyses', '/account'],
 ];
