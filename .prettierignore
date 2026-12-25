@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+.next
+.turbo
+dist
+prompts
+packages/database/migrations
+packages/contracts/schema
+services/analysis/.venv

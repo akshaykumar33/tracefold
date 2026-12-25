@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Install scripts are denied unless a package is listed here.
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - unrs-resolver

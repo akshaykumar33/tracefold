@@ -1,0 +1,30 @@
+node_modules/
+.next/
+.turbo/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files hold secrets; only the template is tracked.
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# Test output
+playwright-report/
+test-results/
+
+.DS_Store
+Thumbs.db
+
+# Local PostgreSQL cluster
+.data/
