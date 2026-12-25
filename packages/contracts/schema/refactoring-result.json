@@ -64,9 +64,8 @@
             "type": "string",
             "enum": [
               "syntax",
-              "public_api",
-              "comments_and_literals",
-              "side_effects",
+              "structure",
+              "comments",
               "types",
               "tests",
               "differential"

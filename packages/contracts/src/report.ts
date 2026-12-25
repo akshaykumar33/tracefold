@@ -39,6 +39,8 @@ const structureSchema = z.object({
   identifiers: z.object({
     distinct: count,
     mean_length: z.number().nonnegative(),
+    /** One lowercase word: consistent with both snake_case and camelCase. */
+    lower_case: count,
     snake_case: count,
     camel_case: count,
     pascal_case: count,
@@ -95,6 +97,8 @@ export const analysisReportSchema = z.object({
   contribution: contributionSchema,
   /** Null when the source could not be parsed. */
   structure: structureSchema.nullable(),
+  /** May exceed `findings.length`, which is capped. */
+  findings_total: count,
   findings: z.array(findingSchema),
 });
 export type AnalysisReport = z.infer<typeof analysisReportSchema>;
@@ -103,15 +107,7 @@ export const refactoringModeSchema = z.enum(['minimal', 'idiomatic']);
 export type RefactoringMode = z.infer<typeof refactoringModeSchema>;
 
 export const verificationCheckSchema = z.object({
-  check: z.enum([
-    'syntax',
-    'public_api',
-    'comments_and_literals',
-    'side_effects',
-    'types',
-    'tests',
-    'differential',
-  ]),
+  check: z.enum(['syntax', 'structure', 'comments', 'types', 'tests', 'differential']),
   status: z.enum(['passed', 'failed', 'not_run']),
 });
 export type VerificationCheck = z.infer<typeof verificationCheckSchema>;

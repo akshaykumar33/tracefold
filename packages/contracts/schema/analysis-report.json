@@ -341,6 +341,11 @@
                   "type": "number",
                   "minimum": 0
                 },
+                "lower_case": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
                 "snake_case": {
                   "type": "integer",
                   "minimum": 0,
@@ -370,6 +375,7 @@
               "required": [
                 "distinct",
                 "mean_length",
+                "lower_case",
                 "snake_case",
                 "camel_case",
                 "pascal_case",
@@ -460,6 +466,11 @@
         }
       ]
     },
+    "findings_total": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
     "findings": {
       "type": "array",
       "items": {
@@ -517,6 +528,7 @@
     "detection",
     "contribution",
     "structure",
+    "findings_total",
     "findings"
   ],
   "additionalProperties": false
