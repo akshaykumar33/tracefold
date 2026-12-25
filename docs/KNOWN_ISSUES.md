@@ -5,7 +5,7 @@
 - Refactoring supports Python 3.13 syntax only, in two modes. Files are analysed one at a time.
 - Reports list at most 500 findings, and give the true total.
 - Docstrings count as code lines.
-- The interface is in English only. There is no command palette.
+- The interface is in English only.
 - Reports made without an account disappear after 24 hours.
 - Someone who already has an account cannot move work from a signed-out browser into it. Only the
   first sign-in after signing up does that.

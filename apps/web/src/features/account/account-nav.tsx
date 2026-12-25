@@ -66,7 +66,7 @@ function AccountMenu({ me }: { me: Me }) {
       <button
         type="button"
         popoverTarget="account-menu"
-        className="-mr-2 flex min-h-11 max-w-[55vw] items-center gap-1.5 rounded-md px-2 text-sm font-medium hover:bg-sunken sm:max-w-60"
+        className="-mr-2 flex min-h-11 max-w-[38vw] items-center gap-1.5 rounded-md px-2 text-sm font-medium hover:bg-sunken sm:max-w-60"
       >
         <span className="sr-only">Account and workspace: </span>
         <span className="truncate">{active?.name ?? me.user?.name}</span>

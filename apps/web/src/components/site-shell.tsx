@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { ThemeChoice } from '@/lib/browser-state';
 import { AccountNav } from '@/features/account/account-nav';
+import { CommandPalette } from '@/features/palette/command-palette';
 import { OfflineNotice } from './offline-notice';
 import { ThemeSelect } from './theme-select';
 
@@ -53,7 +54,10 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
               Pricing
             </Link>
           </nav>
-          <AccountNav />
+          <div className="flex items-center gap-1">
+            <CommandPalette />
+            <AccountNav />
+          </div>
         </div>
       </header>
       <OfflineNotice />

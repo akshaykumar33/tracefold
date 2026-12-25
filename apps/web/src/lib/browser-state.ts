@@ -44,6 +44,23 @@ export const useIsDark = (): boolean =>
     () => false,
   );
 
+/** The server knows the choice from the cookie, and passes it for the first render. */
+export const useThemeChoice = (initial: ThemeChoice): ThemeChoice =>
+  useSyncExternalStore(
+    watchTheme,
+    () => (document.documentElement.dataset.theme as ThemeChoice | undefined) ?? 'system',
+    () => initial,
+  );
+
+const never = () => () => {};
+
+export const useIsMac = (): boolean =>
+  useSyncExternalStore(
+    never,
+    () => /mac|iphone|ipad/i.test(navigator.platform),
+    () => false,
+  );
+
 /** Kept in a cookie so the server can render the right theme immediately. */
 export function chooseTheme(choice: ThemeChoice): void {
   if (choice === 'system') delete document.documentElement.dataset.theme;
