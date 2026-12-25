@@ -5,6 +5,8 @@ import type {
   JobError,
   JobStatus,
   LanguageId,
+  Meter,
+  PaidPlanId,
   RefactoringMode,
   RefactoringResult,
   WorkspaceRole,
@@ -229,6 +231,36 @@ export const auditEvents = pgTable(
   ],
 );
 
+/** A paid plan. The web server can read these and never write them. */
+export const subscriptions = pgTable(
+  'subscriptions',
+  {
+    workspaceId: workspaceId().primaryKey(),
+    plan: text('plan').$type<PaidPlanId>().notNull(),
+    planVersion: integer('plan_version').notNull(),
+    seats: integer('seats').notNull(),
+    endsAt: moment('ends_at'),
+    createdAt: createdAt(),
+  },
+  (table) => [check('subscriptions_seats_check', sql`${table.seats} > 0`)],
+);
+
+/** Work counted against a plan, one row for each workspace, meter and period. */
+export const usageCounters = pgTable(
+  'usage_counters',
+  {
+    workspaceId: workspaceId(),
+    meter: text('meter').$type<Meter>().notNull(),
+    periodStart: moment('period_start').notNull(),
+    used: integer('used').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.meter, table.periodStart] }),
+    check('usage_counters_meter_check', sql`${table.meter} in ('analysis', 'refactoring')`),
+    check('usage_counters_used_check', sql`${table.used} >= 0`),
+  ],
+);
+
 /** Anonymous sessions. Only an HMAC of the cookie value is stored. */
 export const guestSessions = pgTable(
   'guest_sessions',
@@ -290,7 +322,7 @@ export const jobs = pgTable(
   {
     id: uuid('id').primaryKey(),
     workspaceId: workspaceId(),
-    kind: text('kind').$type<'analysis' | 'refactoring'>().notNull(),
+    kind: text('kind').$type<Meter>().notNull(),
     status: text('status').$type<JobStatus>().notNull().default('QUEUED'),
     sourceArtifactId: uuid('source_artifact_id').notNull(),
     attempt: integer('attempt').notNull().default(0),
@@ -301,6 +333,8 @@ export const jobs = pgTable(
     /** Work that has not finished by this time is pointless to start. */
     expiresAt: moment('expires_at').notNull(),
     error: text('error').$type<JobError>(),
+    /** Which counter this job was counted in, to give it back if it fails. */
+    usagePeriodStart: moment('usage_period_start'),
     createdAt: createdAt(),
     startedAt: moment('started_at'),
     finishedAt: moment('finished_at'),

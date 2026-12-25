@@ -12,6 +12,7 @@ import {
   type Member,
   type Refactoring,
   type RefactoringMode,
+  type Usage,
   type Workspace,
   type WorkspaceRole,
 } from '@tracefold/contracts';
@@ -73,6 +74,7 @@ export const api = {
 
   analyses: (cursor: string | null) =>
     json<AnalysisList>(send('GET', `/analyses${cursor ? `?cursor=${cursor}` : ''}`)),
+  usage: () => json<Usage>(send('GET', '/usage')),
   me: () => json<Me>(send('GET', '/me')),
   createWorkspace: (name: string) => json<Workspace>(send('POST', '/workspaces', { name })),
   renameWorkspace: (id: string, name: string) =>

@@ -11,6 +11,7 @@
   "scripts": {
     "generate": "drizzle-kit generate",
     "migrate": "tsx --env-file-if-exists=../../.env src/cli/migrate.ts",
+    "plan:set": "tsx --env-file-if-exists=../../.env src/cli/set-plan.ts",
     "typecheck": "tsc -p .",
     "test": "vitest run"
   },

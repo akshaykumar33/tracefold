@@ -11,6 +11,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/button';
 import { Notice } from '@/components/notice';
+import { SeePlans } from '@/features/plans/usage';
 import { api } from '@/lib/api-client';
 import { jobErrors } from './job-errors';
 import { Proposal } from './proposal';
@@ -111,6 +112,7 @@ export function RefactorSection({ analysis, source }: { analysis: Analysis; sour
         {error ? (
           <Notice tone="error" title="No proposal could be loaded">
             {error.message}
+            <SeePlans after={error} />
           </Notice>
         ) : (
           refactoring.data && (

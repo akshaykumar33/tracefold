@@ -10,6 +10,7 @@
 | [0006](adr/0006-independent-verifier.md)         | A second implementation verifies refactorings         |
 | [0007](adr/0007-tenancy-from-the-start.md)       | Tenant isolation is enforced by the database          |
 | [0008](adr/0008-accounts-in-our-database.md)     | Accounts live in our database, through Better Auth    |
+| [0009](adr/0009-usage-counted-with-the-job.md)   | Usage is counted in the job's own transaction         |
 
 Smaller choices:
 

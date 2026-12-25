@@ -11,6 +11,9 @@
   first sign-in after signing up does that.
 - An email address cannot be changed.
 - Roles are fixed. Custom roles are not built.
+- Nothing can be bought. The owner sets paid plans with a command. See [BILLING](BILLING.md).
+- Clearing cookies gives a visitor a new allowance, and each new organization starts a new trial.
+- The billing manager role has nothing to manage until payments exist.
 
 ## Operational limits
 

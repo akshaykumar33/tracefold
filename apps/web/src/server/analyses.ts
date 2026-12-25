@@ -23,6 +23,7 @@ import { env } from './env';
 import { ApiError, notFound } from './errors';
 import { claimIdempotencyKey } from './idempotency';
 import { insertGuest, type NewGuest } from './session';
+import { reserveUsage } from './usage';
 
 /** Queued work older than this is abandoned rather than run late. */
 const JOB_LIFETIME_MS = 10 * 60_000;
@@ -120,7 +121,8 @@ export function createAnalysis(
     const encrypted = encryptSource(submission.source, { workspaceId, artifactId: artifact.id });
     await tx.insert(sourceArtifacts).values({ ...artifact, ...encrypted, workspaceId });
     const job = newJob(workspaceId, artifact);
-    await tx.insert(jobs).values({ ...job, kind: 'analysis' });
+    const usagePeriodStart = await reserveUsage(tx, workspaceId, 'analysis');
+    await tx.insert(jobs).values({ ...job, kind: 'analysis', usagePeriodStart });
     await tx.insert(analyses).values({
       id,
       workspaceId,

@@ -5,30 +5,30 @@ The reference is generated from `packages/contracts`: run the app and open
 
 ## Endpoints
 
-| Method and path                           | Does                                          |
-| ----------------------------------------- | --------------------------------------------- |
-| `GET /api/v1/languages`                   | Lists languages and what each supports        |
-| `POST /api/v1/analyses`                   | Submits code. Answers `202` with the analysis |
-| `GET /api/v1/analyses`                    | Lists the workspace's analyses, newest first  |
-| `GET /api/v1/analyses/{id}`               | Status, and the report when finished          |
-| `POST /api/v1/analyses/{id}/cancel`       | Cancels unfinished work                       |
-| `GET /api/v1/analyses/{id}/source`        | The source, while it is kept                  |
-| `DELETE /api/v1/analyses/{id}/source`     | Erases the source and every refactored copy   |
-| `POST /api/v1/analyses/{id}/refactorings` | Proposes a refactoring. Answers `202`         |
-| `GET /api/v1/refactorings/{id}`           | Status, edits, checks and proposed code       |
-| `POST /api/v1/refactorings/{id}/decision` | Records `accepted` or `rejected`, once        |
-
-| `GET /api/v1/me` | Who is signed in, and their workspaces |
-| `POST /api/v1/workspaces` | Creates an organization |
-| `PATCH`, `DELETE /api/v1/workspaces/{id}` | Renames or deletes it |
-| `POST /api/v1/workspaces/{id}/select` | Makes it the active workspace in this browser |
-| `GET /api/v1/workspaces/{id}/members` | Lists members |
-| `PATCH`, `DELETE …/members/{userId}` | Changes a role, or removes someone |
-| `GET`, `POST …/invitations` | Lists or sends invitations |
-| `DELETE …/invitations/{invitationId}` | Withdraws one |
-| `GET …/audit-events` | Changes to the workspace, newest first |
-| `POST /api/v1/invitations/preview` | What an invitation offers |
-| `POST /api/v1/invitations/accept` | Joins the workspace |
+| Method and path                           | Does                                                |
+| ----------------------------------------- | --------------------------------------------------- |
+| `GET /api/v1/languages`                   | Lists languages and what each supports              |
+| `POST /api/v1/analyses`                   | Submits code. Answers `202` with the analysis       |
+| `GET /api/v1/analyses`                    | Lists the workspace's analyses, newest first        |
+| `GET /api/v1/analyses/{id}`               | Status, and the report when finished                |
+| `POST /api/v1/analyses/{id}/cancel`       | Cancels unfinished work                             |
+| `GET /api/v1/analyses/{id}/source`        | The source, while it is kept                        |
+| `DELETE /api/v1/analyses/{id}/source`     | Erases the source and every refactored copy         |
+| `POST /api/v1/analyses/{id}/refactorings` | Proposes a refactoring. Answers `202`               |
+| `GET /api/v1/refactorings/{id}`           | Status, edits, checks and proposed code             |
+| `POST /api/v1/refactorings/{id}/decision` | Records `accepted` or `rejected`, once              |
+| `GET /api/v1/me`                          | Who is signed in, and their workspaces              |
+| `POST /api/v1/workspaces`                 | Creates an organization                             |
+| `PATCH`, `DELETE /api/v1/workspaces/{id}` | Renames or deletes it                               |
+| `POST /api/v1/workspaces/{id}/select`     | Makes it the active workspace in this browser       |
+| `GET /api/v1/workspaces/{id}/members`     | Lists members                                       |
+| `PATCH`, `DELETE …/members/{userId}`      | Changes a role, or removes someone                  |
+| `GET`, `POST …/invitations`               | Lists or sends invitations                          |
+| `DELETE …/invitations/{invitationId}`     | Withdraws one                                       |
+| `GET …/audit-events`                      | Changes to the workspace, newest first              |
+| `POST /api/v1/invitations/preview`        | What an invitation offers                           |
+| `POST /api/v1/invitations/accept`         | Joins the workspace                                 |
+| `GET /api/v1/usage`                       | The active workspace's plan, and what is left of it |
 
 Signing up and in happens at `/api/auth/*`, which [Better Auth](https://better-auth.com/docs) defines.
 Its errors have a different shape: `{ "code", "message" }`.
@@ -61,6 +61,8 @@ Then poll `GET /api/v1/analyses/{id}` with `-b cookies.txt` until `status` is `S
   `409 idempotency_key_reused`.
 - **Limits.** 100,000 bytes of source, 60 submissions per hour per address by default. `429` carries
   `Retry-After`.
+- **Plans.** Each accepted submission counts against the workspace's plan. `402` means it is used up,
+  or that every seat is taken. Work that fails or is cancelled is given back. See [BILLING](BILLING.md).
 - **Request id.** Every response has `X-Request-Id`, and errors repeat it.
 
 ## Errors
@@ -82,6 +84,7 @@ Branch on `code`, never on `message`.
 | ------ | ------------------------------------------------- |
 | 400    | `invalid_request`                                 |
 | 401    | `sign_in_required`                                |
+| 402    | `plan_limit_reached`                              |
 | 403    | `cross_origin_request`, `forbidden`               |
 | 404    | `not_found`                                       |
 | 409    | `conflict`, `idempotency_key_reused`              |

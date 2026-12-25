@@ -20,6 +20,7 @@ import type { CodeEditorHandle } from '@/components/code-editor';
 import { CodeEditor } from '@/components/editors';
 import { Notice } from '@/components/notice';
 import { useActiveWorkspace } from '@/features/account/queries';
+import { AnalysesLeft, SeePlans } from '@/features/plans/usage';
 import { api } from '@/lib/api-client';
 import { useIsCompact } from '@/lib/browser-state';
 import { formatRanges, mergeRanges, parseRanges } from '@/lib/line-ranges';
@@ -210,6 +211,7 @@ export function AnalyzeForm() {
         {submission.isError && (
           <Notice tone="error" title="Your code was not submitted">
             {submission.error.message}
+            <SeePlans after={submission.error} />
           </Notice>
         )}
         <div>
@@ -226,6 +228,7 @@ export function AnalyzeForm() {
               or press Ctrl + Enter in the editor
             </p>
           )}
+          <AnalysesLeft />
         </div>
       </div>
     </form>

@@ -15,5 +15,7 @@ Nothing has been released yet.
 - Accounts with email confirmation, password reset and two-factor sign-in.
 - Report history, and work done before signing up is kept.
 - Organizations with invitations, six roles and an audit log.
+- Plans with monthly allowances and seats, a trial for organizations, usage on the workspace and
+  analyzer pages, a pricing page, and a command to set a plan.
 - A versioned HTTP API with an OpenAPI document.
 - Landing, analyzer, report, language and methodology pages, in light and dark themes.

@@ -8,6 +8,7 @@ import { Field } from '@/components/field';
 import { Form } from '@/features/account/form';
 import { can } from '@/features/account/queries';
 import { Section, SignedIn, type SignedInMe } from '@/features/account/signed-in';
+import { PlanUsage } from '@/features/plans/usage';
 import { api } from '@/lib/api-client';
 import { leaveTo } from '@/lib/next-path';
 import { Activity } from './activity';
@@ -44,6 +45,9 @@ function Settings({ workspace, me }: { workspace: Workspace; me: SignedInMe }) {
         ) : (
           <p>{workspace.name}</p>
         )}
+      </Section>
+      <Section title="Plan" description="What everyone in this workspace shares.">
+        <PlanUsage workspaceId={workspace.id} />
       </Section>
       <Section
         title="Members"

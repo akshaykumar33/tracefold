@@ -11,6 +11,9 @@ const pages = [
   { href: '/methodology', label: 'Methodology' },
 ] as const;
 
+const navLink =
+  'flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-muted hover:text-ink sm:px-3';
+
 /** Two offset sheets: the folded page the name refers to. */
 function Mark() {
   return (
@@ -41,14 +44,14 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
             className="order-last -mx-2 flex w-full sm:order-none sm:mr-auto sm:w-auto"
           >
             {pages.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                className="flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-muted hover:text-ink sm:px-3"
-              >
+              <Link key={href} href={href} className={navLink}>
                 {label}
               </Link>
             ))}
+            {/* Four links do not fit a 320 px screen. The footer has this one too. */}
+            <Link href="/pricing" className={`${navLink} max-sm:hidden`}>
+              Pricing
+            </Link>
           </nav>
           <AccountNav />
         </div>
@@ -61,6 +64,10 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
           <p className="text-sm text-muted">
             Preview build.{' '}
+            <Link className="link" href="/pricing">
+              Pricing
+            </Link>
+            {', '}
             <a className="link" href="/api/v1/openapi.json">
               OpenAPI document
             </a>

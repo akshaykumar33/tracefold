@@ -147,13 +147,14 @@ export const auditActionSchema = z.enum([
   'member.removed',
   'member.left',
   'source.erased',
+  'plan.changed',
 ]);
 export type AuditAction = z.infer<typeof auditActionSchema>;
 
 export const auditEventSchema = z.object({
   id,
   action: auditActionSchema,
-  /** Null once the person's account has been deleted. */
+  /** Null once the person's account is deleted, or when Tracefold did it. */
   actor: z.string().nullable(),
   details: z.record(z.string(), z.string()),
   created_at: timestamp,

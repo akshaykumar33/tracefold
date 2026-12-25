@@ -21,6 +21,7 @@ import { database } from './database';
 import { env } from './env';
 import { ApiError, notFound } from './errors';
 import { invitationEmail, sendMail } from './mail';
+import { lockWorkspace, requireSeat } from './usage';
 
 const LIFETIME_MS = 7 * 24 * 3_600_000;
 
@@ -82,6 +83,7 @@ export async function createInvitation(
       .innerJoin(users, eq(users.id, workspaceMembers.userId))
       .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(users.email, email)));
     if (member) throw new ApiError('conflict', 'This person is already a member.');
+    await requireSeat(tx, workspaceId, email);
     const values = {
       role,
       tokenHash: keyedHash('invitation', token),
@@ -147,10 +149,13 @@ export function acceptInvitation(
 ): Promise<{ workspace_id: string }> {
   const workspaceId = workspaceIn(token);
   return withWorkspace(database(), workspaceId, async (tx) => {
+    await lockWorkspace(tx, workspaceId);
     const { invitation } = await selectByToken(tx, token);
     if (invitation.email !== user.email) {
       throw new ApiError('forbidden', `This invitation is for ${invitation.email}.`);
     }
+    // The invitation held a seat, but the plan may have shrunk since.
+    await requireSeat(tx, workspaceId, invitation.email);
     const { role } = invitation;
     const joined = await tx
       .insert(workspaceMembers)
