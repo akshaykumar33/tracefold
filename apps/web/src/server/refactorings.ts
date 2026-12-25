@@ -20,6 +20,7 @@ import {
 import { database } from './database';
 import { ApiError, notFound } from './errors';
 import { claimIdempotencyKey } from './idempotency';
+import { reserveUsage } from './usage';
 
 async function readRefactoring(
   tx: Transaction,
@@ -75,7 +76,8 @@ export function createRefactoring(
       .for('share');
     if (!source || sourceStatus(source) !== 'available') throw sourceUnavailable();
     const job = newJob(workspaceId, source);
-    await tx.insert(jobs).values({ ...job, kind: 'refactoring' });
+    const usagePeriodStart = await reserveUsage(tx, workspaceId, 'refactoring');
+    await tx.insert(jobs).values({ ...job, kind: 'refactoring', usagePeriodStart });
     await tx.insert(refactorings).values({ id, workspaceId, analysisId, jobId: job.id, mode });
     return readRefactoring(tx, workspaceId, id);
   });

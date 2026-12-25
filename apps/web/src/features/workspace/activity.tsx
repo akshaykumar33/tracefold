@@ -27,6 +27,8 @@ function describe({ action, details }: AuditEvent): string {
       return 'left the workspace';
     case 'source.erased':
       return 'erased the source of a report';
+    case 'plan.changed':
+      return `changed the plan to ${details.plan}`;
   }
 }
 
@@ -47,7 +49,9 @@ export function Activity({ workspaceId }: { workspaceId: string }) {
       <ol className="grid gap-3 text-sm">
         {all.map((event) => (
           <li key={event.id}>
-            <span className="font-medium">{event.actor ?? 'A deleted account'}</span>{' '}
+            <span className="font-medium">
+              {event.actor ?? (event.action === 'plan.changed' ? 'Tracefold' : 'A deleted account')}
+            </span>{' '}
             {describe(event)}
             <time dateTime={event.created_at} className="block text-muted">
               {new Date(event.created_at).toLocaleString()}

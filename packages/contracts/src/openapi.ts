@@ -10,6 +10,7 @@ import {
   sourceSchema,
 } from './api';
 import { languageCapabilitySchema } from './languages';
+import { usageSchema } from './plans';
 import {
   acceptedInvitationSchema,
   auditEventListSchema,
@@ -94,6 +95,13 @@ export const openApiDocument = {
         responses: { 200: reply('The person, or null for a visitor', meSchema) },
       },
     },
+    '/usage': {
+      get: {
+        operationId: 'getUsage',
+        summary: 'Read the plan of the current workspace and what is left of it',
+        responses: { 200: reply('Usage', usageSchema), ...errors(403) },
+      },
+    },
     '/workspaces': {
       post: {
         operationId: 'createWorkspace',
@@ -159,7 +167,7 @@ export const openApiDocument = {
         requestBody: body(createInvitationSchema),
         responses: {
           201: reply('Invited', invitationSchema),
-          ...errors(400, 401, 403, 404, 409, 429),
+          ...errors(400, 401, 402, 403, 404, 409, 429),
         },
       },
     },
@@ -195,7 +203,7 @@ export const openApiDocument = {
         requestBody: body(invitationTokenSchema),
         responses: {
           200: reply('Joined', acceptedInvitationSchema),
-          ...errors(400, 401, 403, 404),
+          ...errors(400, 401, 402, 403, 404),
         },
       },
     },
@@ -220,7 +228,7 @@ export const openApiDocument = {
         requestBody: body(createAnalysisSchema),
         responses: {
           202: reply('Accepted; poll the analysis until it finishes', analysisSchema),
-          ...errors(400, 403, 409, 413, 422, 429, 503),
+          ...errors(400, 402, 403, 409, 413, 422, 429, 503),
         },
       },
     },
@@ -262,7 +270,7 @@ export const openApiDocument = {
         requestBody: body(createRefactoringSchema),
         responses: {
           202: reply('Accepted; poll the refactoring until it finishes', refactoringSchema),
-          ...errors(400, 403, 404, 409, 410, 422, 429, 503),
+          ...errors(400, 402, 403, 404, 409, 410, 422, 429, 503),
         },
       },
     },

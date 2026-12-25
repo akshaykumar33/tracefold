@@ -5,6 +5,7 @@ import { DatabaseError } from '@tracefold/database';
 const statuses: Record<ErrorCode, number> = {
   invalid_request: 400,
   sign_in_required: 401,
+  plan_limit_reached: 402,
   cross_origin_request: 403,
   forbidden: 403,
   not_found: 404,
