@@ -20,6 +20,8 @@ end-to-end worker would take jobs that the API tests queue.
 | A table, policy or trigger        | `packages/database/test/isolation.test.ts`                 |
 | An endpoint for analysis          | `apps/web/src/server/api.test.ts`, on a real database      |
 | Accounts, roles or invitations    | `apps/web/src/server/accounts.test.ts`, on a real database |
+| Usage or seat limits              | `apps/web/src/server/usage.test.ts`, on a real database    |
+| Setting a plan                    | `packages/database/test/plans.test.ts`                     |
 | A metric or finding               | `services/analysis/tests/test_analysis.py`                 |
 | A transformation                  | `services/analysis/tests/test_refactoring.py`              |
 | Queue behaviour                   | `services/analysis/tests/test_worker.py`                   |

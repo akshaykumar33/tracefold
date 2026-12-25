@@ -22,6 +22,7 @@ more than their role allows, someone guessing passwords or submitting input buil
 | Cross-site request forgery       | Origin check, `SameSite=Lax`                                   | `api.test.ts`                           |
 | Script injection                 | React escaping, nonce-based CSP                                | e2e                                     |
 | Flooding                         | Hourly limit per address, body limit, short timeouts           | `api.test.ts`                           |
+| Getting past a plan's limits     | Counted and checked in one statement; plans are read-only here | `usage.test.ts`, `plans.test.ts`        |
 | Misleading authorship claims     | No score without a validated model                             | `test_analysis.py`                      |
 
 ## Remaining risks
@@ -33,4 +34,6 @@ more than their role allows, someone guessing passwords or submitting input buil
 - One key encrypts everything and there is no rotation procedure.
 - IPv6 clients can change address within their network to avoid the rate limit.
 - Expired source is unreadable at once, but its ciphertext is cleared only while a worker runs.
+- A visitor who clears cookies gets a new daily allowance, and anyone with an account can start
+  another organization with its own trial. The hourly limit per address is the only brake.
 - No independent security review has been done.

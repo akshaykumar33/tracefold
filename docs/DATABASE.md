@@ -22,6 +22,8 @@ erDiagram
   workspaces ||--o{ workspace_members : has
   workspaces ||--o{ invitations : sends
   workspaces ||--o{ audit_events : records
+  workspaces ||--o| subscriptions : "may pay with"
+  workspaces ||--o{ usage_counters : "counts work in"
 ```
 
 `rate_limits` stands alone, keyed by a hash of what is being limited. So does `verifications`, which
@@ -33,6 +35,8 @@ holds pending confirmations and resets.
 - Jobs start as `QUEUED` and follow the state machine in [ARCHITECTURE](ARCHITECTURE.md#job-states).
 - Stored source can be erased, never replaced.
 - A workspace keeps at least one owner.
+- Work whose job fails, is cancelled or expires is given back to the plan, once.
+- The web server can read subscriptions and never write them.
 - `workspaces_of()` and `workspace_of_resource()` are the only ways to look across workspaces, and
   both answer only for the member asked about.
 - Each role can change only the columns it needs. See [ACCESS](ACCESS.md#database-roles).
