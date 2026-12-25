@@ -127,7 +127,7 @@ export function AnalyzeForm() {
       }}
       className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
     >
-      <div className="min-w-0 overflow-hidden rounded-md border border-line bg-surface">
+      <div className="min-w-0 panel">
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
           <label className="flex items-center gap-2 text-sm font-medium">
             Language

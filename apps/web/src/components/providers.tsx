@@ -1,6 +1,7 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'motion/react';
 import { type ReactNode, useState } from 'react';
 import { RequestError } from '@/lib/api-client';
 
@@ -17,5 +18,9 @@ export function Providers({ children }: { children: ReactNode }) {
         },
       }),
   );
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    </MotionConfig>
+  );
 }

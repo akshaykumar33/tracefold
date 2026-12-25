@@ -29,9 +29,12 @@ export function AuthorshipField(props: AuthorshipFieldProps) {
       <p id="authorship-help" className="mt-1 text-sm text-muted">
         Reported as your statement, separately from anything we measure.
       </p>
-      <div className="mt-3 grid gap-1">
+      <div className="mt-4 grid gap-2">
         {options.map(({ value, label }) => (
-          <label key={value} className="flex min-h-11 items-center gap-3 text-sm">
+          <label
+            key={value}
+            className="choice flex min-h-12 items-center gap-3 px-3 text-sm font-medium"
+          >
             <input
               type="radio"
               name="authorship"

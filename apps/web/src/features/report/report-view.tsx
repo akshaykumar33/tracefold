@@ -14,6 +14,7 @@ import { Button, buttonClass } from '@/components/button';
 import type { CodeEditorHandle } from '@/components/code-editor';
 import { CodeEditor } from '@/components/editors';
 import { Notice } from '@/components/notice';
+import { Skeleton } from '@/components/skeleton';
 import { useMe } from '@/features/account/queries';
 import { api, RequestError } from '@/lib/api-client';
 import { Authorship } from './authorship';
@@ -27,7 +28,7 @@ import { Structure } from './structure';
 const languageOf = (analysis: Analysis) => languages.find(({ id }) => id === analysis.language);
 
 const Frame = ({ children }: { children: ReactNode }) => (
-  <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</div>
+  <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">{children}</div>
 );
 
 const NewAnalysis = () => (
@@ -59,6 +60,14 @@ function Waiting({ id }: { id: string }) {
       <p role="status" className="mt-3 mb-6 text-muted">
         This usually takes about a second.
       </p>
+      <div aria-hidden className="panel relative mb-6 h-60 max-w-xl p-6">
+        <div className="grid gap-4">
+          {['w-2/5', 'w-3/5', 'w-1/2', 'w-4/5', 'w-2/3', 'w-1/3', 'w-1/2'].map((width, index) => (
+            <div key={index} className={`h-3 rounded-[4px] bg-line ${width}`} />
+          ))}
+        </div>
+        <div className="scan absolute inset-x-0 top-0 h-8 border-b-2 border-accent bg-accent-wash opacity-70" />
+      </div>
       <Button disabled={cancel.isPending} onClick={() => cancel.mutate()}>
         Cancel
       </Button>
@@ -103,7 +112,7 @@ function CodeAndFindings({ analysis, source }: { analysis: Analysis; source: str
   return (
     <div
       ref={container}
-      className={`grid overflow-hidden rounded-md border border-line bg-surface ${hasSource ? 'lg:h-[36rem] lg:grid-cols-[minmax(0,1fr)_24rem]' : ''}`}
+      className={`grid panel ${hasSource ? 'lg:h-[36rem] lg:grid-cols-[minmax(0,1fr)_24rem]' : ''}`}
     >
       {hasSource && (
         <div className="h-96 border-b border-line lg:h-auto lg:border-r lg:border-b-0">
@@ -205,9 +214,15 @@ export function ReportView({ id }: { id: string }) {
     return (
       <Frame>
         <h1 className="text-xl">Report</h1>
-        <p role="status" className="mt-3 text-muted">
-          Loading
-        </p>
+        <Skeleton label="Loading">
+          <div className="skeleton mt-3 h-5 w-64" />
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {['a', 'b', 'c', 'd'].map((key) => (
+              <div key={key} className="skeleton h-32" />
+            ))}
+          </div>
+          <div className="skeleton mt-12 h-[36rem]" />
+        </Skeleton>
       </Frame>
     );
   }

@@ -40,6 +40,7 @@
 
   --color-accent: light-dark(oklch(0.44 0.08 200), oklch(0.8 0.09 190));
   --color-accent-hover: light-dark(oklch(0.37 0.075 200), oklch(0.86 0.08 190));
+  --color-accent-wash: light-dark(oklch(0.945 0.022 195), oklch(0.27 0.032 200));
   --color-on-accent: light-dark(oklch(0.985 0.005 190), oklch(0.2 0.03 200));
 
   /* Authorship. Unknown is drawn as hatching, never as a solid claim. */
@@ -49,6 +50,12 @@
   --color-danger-wash: light-dark(oklch(0.95 0.025 28), oklch(0.27 0.05 28));
   --color-success: light-dark(oklch(0.43 0.1 155), oklch(0.8 0.12 155));
 
+  /* Code outside the editor. The same hues as the palettes in monaco.ts. */
+  --color-code-keyword: light-dark(#0b5160, #7fd3d8);
+  --color-code-string: light-dark(#744500, #ecc67e);
+  --color-code-number: light-dark(#8a2a1a, #f3a996);
+  --color-code-comment: light-dark(#4b5b5f, #a9b8ba);
+
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
   --text-sm: 0.9375rem;
@@ -57,15 +64,25 @@
   --text-base--line-height: 1.6;
   --text-lg: 1.3125rem;
   --text-lg--line-height: 1.4;
-  --text-xl: 1.75rem;
+  --text-xl: 1.875rem;
   --text-xl--line-height: 1.2;
-  --text-2xl: 2.375rem;
-  --text-2xl--line-height: 1.12;
-  --text-3xl: 3.25rem;
-  --text-3xl--line-height: 1.05;
+  --text-2xl: 2.625rem;
+  --text-2xl--line-height: 1.1;
+  --text-3xl: 3.75rem;
+  --text-3xl--line-height: 1.02;
 
   --radius-*: initial;
-  --radius-md: 6px;
+  /* Controls, and the panels that hold them. */
+  --radius-md: 9px;
+  --radius-lg: 16px;
+
+  /* Tinted with the page, so depth never looks like dirt. */
+  --shadow-raised:
+    0 1px 2px light-dark(oklch(0.3 0.03 205 / 0.06), oklch(0.08 0.01 205 / 0.4)),
+    0 6px 20px -8px light-dark(oklch(0.3 0.03 205 / 0.12), oklch(0.08 0.01 205 / 0.55));
+  --shadow-float:
+    0 2px 6px light-dark(oklch(0.3 0.03 205 / 0.07), oklch(0.08 0.01 205 / 0.4)),
+    0 28px 64px -20px light-dark(oklch(0.3 0.04 205 / 0.28), oklch(0.05 0.01 205 / 0.8));
 }
 
 @layer base {
@@ -83,8 +100,8 @@
   h1,
   h2,
   h3 {
-    font-weight: 650;
-    letter-spacing: -0.015em;
+    font-weight: 680;
+    letter-spacing: -0.028em;
     text-wrap: balance;
   }
   p {
@@ -111,6 +128,88 @@
     var(--color-line-strong) 0 1px,
     transparent 1px 6px
   );
+}
+
+/* A surface that holds one thing. */
+@utility panel {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+/* A radio button or checkbox with room for an explanation. */
+@utility choice {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+  &:hover {
+    border-color: var(--color-line-strong);
+  }
+  &:has(:checked) {
+    border-color: var(--color-accent);
+    background: var(--color-accent-wash);
+  }
+}
+
+@utility skeleton {
+  border-radius: var(--radius-md);
+  background: var(--color-line);
+  animation: breathe 1.6s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Passes over the waiting sheet while the worker reads the code. */
+@utility scan {
+  animation: scan 1.8s ease-in-out infinite alternate;
+}
+@keyframes scan {
+  to {
+    transform: translateY(13rem);
+  }
+}
+
+/*
+ * Tied to scrolling, off the main thread. Without support, or with reduced
+ * motion, both show their final state.
+ */
+.settle {
+  transform-origin: 50% 100%;
+}
+.erase {
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .settle {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+    .erase {
+      animation: erase linear both;
+      animation-timeline: view();
+      animation-range: cover 38% cover 52%;
+    }
+  }
+}
+@keyframes settle {
+  from {
+    transform: perspective(1600px) rotateX(16deg) scale(0.93);
+  }
+}
+@keyframes erase {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 @utility link {

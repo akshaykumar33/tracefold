@@ -45,8 +45,8 @@ export function Structure({ report }: { report: AnalysisReport }) {
       <p className="mt-1 max-w-[70ch] text-sm text-muted">
         These describe the code. None of them is evidence about who or what wrote it.
       </p>
-      <div className="mt-5 grid items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <div>
+      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <div className="panel p-6">
           <Facts
             facts={[
               ['Lines', lines.total],
@@ -68,7 +68,12 @@ export function Structure({ report }: { report: AnalysisReport }) {
           {naming && <p className="mt-3 text-sm text-muted">Naming: {naming}.</p>}
         </div>
         {functions.length > 0 && (
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-labelledby="functions">
+          <div
+            className="panel overflow-x-auto p-6"
+            tabIndex={0}
+            role="region"
+            aria-labelledby="functions"
+          >
             <table className="w-full text-sm">
               <caption id="functions" className="pb-2 text-left font-semibold">
                 {functions.length > VISIBLE_FUNCTIONS
@@ -89,7 +94,7 @@ export function Structure({ report }: { report: AnalysisReport }) {
               </thead>
               <tbody className="font-mono">
                 {functions.slice(0, VISIBLE_FUNCTIONS).map((metrics, index) => (
-                  <tr key={index}>
+                  <tr key={index} className="hover:bg-sunken">
                     <th scope="row" className="py-1.5 pr-4 text-left font-normal">
                       {metrics.start_line}-{metrics.end_line}
                     </th>

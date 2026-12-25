@@ -16,13 +16,18 @@ const capabilities = [
 
 export default function LanguagesPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
       <h1 className="text-2xl">Supported languages</h1>
       <p className="mt-3 max-w-[65ch] text-muted">
         Accepting a file is not the same as understanding it, so each capability is listed on its
         own.
       </p>
-      <div className="mt-8 overflow-x-auto" tabIndex={0} role="region" aria-label="Capabilities">
+      <div
+        className="panel mt-10 overflow-x-auto px-6 py-3"
+        tabIndex={0}
+        role="region"
+        aria-label="Capabilities"
+      >
         <table className="w-full min-w-xl text-sm">
           <thead>
             <tr className="border-b border-line-strong text-muted">
@@ -41,7 +46,7 @@ export default function LanguagesPage() {
           </thead>
           <tbody>
             {languages.map((language) => (
-              <tr key={language.id}>
+              <tr key={language.id} className="border-line not-first:border-t">
                 <th scope="row" className="py-3 pr-4 text-left font-semibold">
                   {language.label}
                   <span className="block font-mono text-xs font-normal text-muted">

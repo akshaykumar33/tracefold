@@ -11,6 +11,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/button';
 import { Notice } from '@/components/notice';
+import { Skeleton } from '@/components/skeleton';
 import { SeePlans } from '@/features/plans/usage';
 import { api } from '@/lib/api-client';
 import { jobErrors } from './job-errors';
@@ -39,9 +40,13 @@ interface OutcomeProps {
 function Outcome({ refactoring, source, canDecide }: OutcomeProps) {
   if (!isFinished(refactoring.status)) {
     return (
-      <p role="status" className="text-sm text-muted">
-        Preparing and checking a proposal
-      </p>
+      <Skeleton label="Preparing and checking a proposal">
+        <p className="text-sm text-muted">Preparing and checking a proposal</p>
+        <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="skeleton h-[55vh] min-h-80" />
+          <div className="skeleton h-64" />
+        </div>
+      </Skeleton>
     );
   }
   if (!refactoring.result) {
@@ -84,10 +89,10 @@ export function RefactorSection({ analysis, source }: { analysis: Analysis; sour
       </h2>
       {canStart && (
         <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-4">
-          <fieldset className="flex flex-wrap gap-x-8 gap-y-2">
+          <fieldset className="flex flex-wrap gap-3">
             <legend className="sr-only">Refactoring mode</legend>
             {modes.map(({ value, label, help }) => (
-              <label key={value} className="flex max-w-xs min-h-11 gap-3 text-sm">
+              <label key={value} className="choice flex max-w-sm min-h-11 gap-3 p-4 text-sm">
                 <input
                   type="radio"
                   name="mode"

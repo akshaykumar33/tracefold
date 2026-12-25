@@ -5,7 +5,6 @@ import {
   type Refactoring,
   type RefactoringResult,
   transformationRules,
-  type VerificationCheck,
 } from '@tracefold/contracts';
 import { Check, Copy, Download, Minus, X } from 'lucide-react';
 import { useState } from 'react';
@@ -13,15 +12,7 @@ import { Button } from '@/components/button';
 import { DiffViewer } from '@/components/editors';
 import { Notice } from '@/components/notice';
 import { api } from '@/lib/api-client';
-
-const checks: Record<VerificationCheck['check'], string> = {
-  syntax: 'The result parses as Python',
-  structure: 'Nothing changed apart from the edits listed',
-  comments: 'Every comment is still there',
-  types: 'Type checking',
-  tests: 'Your tests',
-  differential: 'Running both versions to compare results',
-};
+import { checkLabels } from './check-labels';
 
 const outcomes = {
   passed: { icon: Check, label: 'Passed', color: 'text-success' },
@@ -42,7 +33,7 @@ function Checks({ result }: { result: RefactoringResult }) {
             <li key={check} className="flex gap-2.5">
               <Icon aria-hidden className={`mt-0.5 size-4 shrink-0 ${color}`} />
               <span>
-                {checks[check]}. <span className={`font-medium ${color}`}>{label}</span>
+                {checkLabels[check]}. <span className={`font-medium ${color}`}>{label}</span>
               </span>
             </li>
           );
@@ -193,7 +184,7 @@ export function Proposal({
       }
       return (
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="min-w-0 overflow-hidden rounded-md border border-line bg-surface lg:sticky lg:top-4">
+          <div className="min-w-0 panel lg:sticky lg:top-20">
             <div className="h-[55vh] min-h-80">
               <DiffViewer original={source} modified={refactoring.output} />
             </div>

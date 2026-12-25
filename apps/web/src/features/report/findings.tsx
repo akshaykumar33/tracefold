@@ -24,7 +24,7 @@ function FindingItem({ finding, onSelect }: { finding: Finding; onSelect?: () =>
   const isWarning = finding.severity === 'warning';
   const Icon = isWarning ? CircleAlert : Info;
   return (
-    <li className="flex gap-3 border-t border-line p-4 first:border-t-0">
+    <li className="flex gap-3 border-t border-line p-4 transition-colors first:border-t-0 hover:bg-sunken">
       <Icon
         role="img"
         aria-label={isWarning ? 'Warning' : 'Suggestion'}

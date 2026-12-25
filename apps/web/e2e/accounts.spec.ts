@@ -168,7 +168,7 @@ test('switches workspaces and deletes them', async ({ browser }) => {
   await analyzeExample(page);
   await createOrganization(page, 'Quay Works');
   await page.goto('/analyses');
-  await expect(page.getByText('No reports yet.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No reports yet' })).toBeVisible();
 
   await openMenu(page);
   const choice = page.getByRole('combobox', { name: 'Workspace', exact: true });

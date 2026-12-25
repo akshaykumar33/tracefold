@@ -15,6 +15,7 @@ Versions are pinned in `package.json`, `pyproject.toml` and the lockfiles.
 | `@tanstack/react-query`               | Polling, retries and shared state for server data                                                |
 | `monaco-editor`                       | Code editing and side-by-side diffs                                                              |
 | `lucide-react`                        | Icons                                                                                            |
+| `motion`                              | Springs that can be interrupted, layout changes and exits, all of which respect reduced motion   |
 | `tailwindcss`, `@tailwindcss/postcss` | Styling from tokens                                                                              |
 | `@fontsource-variable/*`              | Self-hosted fonts, with no request to a third party                                              |
 | `server-only`                         | Fails the build if server code reaches the browser                                               |

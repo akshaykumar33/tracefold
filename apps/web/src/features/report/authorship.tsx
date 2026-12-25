@@ -6,10 +6,10 @@ const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ?
 
 function Measure({ name, value, children }: { name: string; value: string; children: ReactNode }) {
   return (
-    <div>
+    <div className="border-line p-5 not-first:border-t sm:p-6 lg:not-first:border-t-0 lg:not-first:border-l">
       <dt className="text-sm font-medium text-muted">{name}</dt>
       <dd>
-        <p className="mt-0.5 text-lg font-semibold">{value}</p>
+        <p className="mt-1 text-lg font-bold tracking-tight">{value}</p>
         <p className="mt-1 text-sm text-muted">{children}</p>
       </dd>
     </div>
@@ -47,33 +47,32 @@ export function Authorship({ report }: { report: AnalysisReport }) {
       <h2 id="authorship" className="text-lg">
         Authorship evidence
       </h2>
-      <div
-        aria-hidden
-        className="mt-4 flex h-3 overflow-hidden rounded-md border border-line-strong"
-      >
-        <span className="bg-declared" style={{ width: share(ai) }} />
-        <span className="bg-accent" style={{ width: share(human) }} />
-        <span className="hatched flex-1" />
+      <div className="panel mt-4">
+        <div aria-hidden className="flex h-5 border-b border-line-strong">
+          <span className="bg-declared" style={{ width: share(ai) }} />
+          <span className="bg-accent" style={{ width: share(human) }} />
+          <span className="hatched flex-1" />
+        </div>
+        <dl className="grid lg:grid-cols-4">
+          <Measure name="Declared" value={`${ai} of ${plural(basis, 'line')}`}>
+            {human > 0
+              ? 'You stated that no AI was used.'
+              : 'Lines you marked as written with help from AI.'}
+          </Measure>
+          <Measure name="Unknown" value={plural(contribution.unknown_lines, 'line')}>
+            Nobody has said how these were written. That does not make them human.
+          </Measure>
+          <Measure name="Recorded" value="Not connected">
+            No editor or repository has supplied a record for this code.
+          </Measure>
+          <Measure name="Model likelihood" value={model.value}>
+            {model.note}{' '}
+            <Link href="/methodology" className="link">
+              How we decide
+            </Link>
+          </Measure>
+        </dl>
       </div>
-      <dl className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <Measure name="Declared" value={`${ai} of ${plural(basis, 'line')}`}>
-          {human > 0
-            ? 'You stated that no AI was used.'
-            : 'Lines you marked as written with help from AI.'}
-        </Measure>
-        <Measure name="Unknown" value={plural(contribution.unknown_lines, 'line')}>
-          Nobody has said how these were written. That does not make them human.
-        </Measure>
-        <Measure name="Recorded" value="Not connected">
-          No editor or repository has supplied a record for this code.
-        </Measure>
-        <Measure name="Model likelihood" value={model.value}>
-          {model.note}{' '}
-          <Link href="/methodology" className="link">
-            How we decide
-          </Link>
-        </Measure>
-      </dl>
     </section>
   );
 }
