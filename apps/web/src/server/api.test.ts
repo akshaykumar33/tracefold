@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import type {
   Analysis,
   AnalysisReport,
-  ErrorResponse,
   Refactoring,
   RefactoringResult,
 } from '@tracefold/contracts';
@@ -18,7 +17,6 @@ import {
 } from '@tracefold/database';
 import { testDatabaseUrls } from '@tracefold/database/testing';
 import { eq } from 'drizzle-orm';
-import { NextRequest, type NextResponse } from 'next/server';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET as readyCheck } from '@/app/api/health/ready/route';
 import { POST as postCancel } from '@/app/api/v1/analyses/[id]/cancel/route';
@@ -28,64 +26,19 @@ import { DELETE as deleteSource, GET as getSource } from '@/app/api/v1/analyses/
 import { POST as postAnalysis } from '@/app/api/v1/analyses/route';
 import { POST as postDecision } from '@/app/api/v1/refactorings/[id]/decision/route';
 import { GET as getRefactoring } from '@/app/api/v1/refactorings/[id]/route';
+import { type Endpoint, errorCode, type Options, SOURCE, Visitor } from '../../test/visitor';
 import { encryptSource } from './crypto';
 import { database } from './database';
 
 const owner = createDatabase(testDatabaseUrls.owner, 2);
 const worker = createDatabase(testDatabaseUrls.worker, 2);
-const SOURCE = 'canary = 1\n';
-
-type Endpoint = typeof postAnalysis;
-interface Options {
-  method?: string;
-  body?: unknown;
-  id?: string;
-  headers?: Record<string, string>;
+/** Reads a refactoring that a visitor has just asked for. */
+async function requestRefactoring(visitor: Visitor, analysisId: string): Promise<Refactoring> {
+  const options = { method: 'POST', id: analysisId, body: { mode: 'minimal' } };
+  const response = await visitor.call(postRefactoring, options);
+  expect(response.status).toBe(202);
+  return refactoringSchema.parse(await response.json());
 }
-
-/** A visitor with their own cookie jar and network address. */
-class Visitor {
-  cookie = '';
-  readonly address = randomUUID();
-
-  async call(endpoint: Endpoint, { method = 'GET', body, id = '', headers }: Options = {}) {
-    const request = new NextRequest('http://localhost:3100/api', {
-      method,
-      headers: {
-        'x-client-ip': this.address,
-        cookie: this.cookie,
-        ...(body !== undefined && { 'content-type': 'application/json' }),
-        ...headers,
-      },
-      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
-    });
-    const response = await endpoint(request, { params: Promise.resolve({ id }) });
-    const cookie = response.headers.get('set-cookie');
-    if (cookie) this.cookie = cookie.split(';')[0] ?? '';
-    return response;
-  }
-
-  submit(extra: object = {}, headers?: Record<string, string>) {
-    const body = { language: 'python', source: SOURCE, ...extra };
-    return this.call(postAnalysis, { method: 'POST', body, ...(headers && { headers }) });
-  }
-
-  async submitted(extra: object = {}): Promise<Analysis> {
-    const response = await this.submit(extra);
-    expect(response.status).toBe(202);
-    return analysisSchema.parse(await response.json());
-  }
-
-  async refactoring(analysisId: string): Promise<Refactoring> {
-    const options = { method: 'POST', id: analysisId, body: { mode: 'minimal' } };
-    const response = await this.call(postRefactoring, options);
-    expect(response.status).toBe(202);
-    return refactoringSchema.parse(await response.json());
-  }
-}
-
-const errorCode = async (response: NextResponse) =>
-  ((await response.json()) as ErrorResponse).error.code;
 
 async function claim(jobId: string) {
   const [job] = await worker
@@ -254,7 +207,7 @@ describe('rate limiting', () => {
 describe('access from another session', () => {
   it('looks exactly like something that does not exist', async () => {
     const analysis = await visitor.submitted();
-    const refactoring = await visitor.refactoring(analysis.id);
+    const refactoring = await requestRefactoring(visitor, analysis.id);
     const stranger = new Visitor();
     await stranger.submitted();
 
@@ -307,7 +260,7 @@ describe('cancelling', () => {
 describe('erasing source', () => {
   it('removes the submission and the refactored copy, and can be repeated', async () => {
     const analysis = await visitor.submitted();
-    const refactoring = await visitor.refactoring(analysis.id);
+    const refactoring = await requestRefactoring(visitor, analysis.id);
     await completeRefactoring(refactoring, 'canary = 2\n');
     const before = await visitor.call(getRefactoring, { id: refactoring.id });
     expect(await before.json()).toMatchObject({ output: 'canary = 2\n' });
@@ -328,7 +281,7 @@ describe('erasing source', () => {
 
   it('cancels work in progress and refuses new work', async () => {
     const analysis = await visitor.submitted();
-    const refactoring = await visitor.refactoring(analysis.id);
+    const refactoring = await requestRefactoring(visitor, analysis.id);
     await visitor.call(deleteSource, { method: 'DELETE', id: analysis.id });
 
     const state = await visitor.call(getRefactoring, { id: refactoring.id });
@@ -377,7 +330,7 @@ describe('refactoring', () => {
   });
 
   it('records one decision, which cannot be changed', async () => {
-    const refactoring = await visitor.refactoring((await visitor.submitted()).id);
+    const refactoring = await requestRefactoring(visitor, (await visitor.submitted()).id);
     expect(await errorCode(await decide(refactoring.id, 'accepted'))).toBe('conflict');
     await completeRefactoring(refactoring, 'canary = 2\n');
     expect((await decide(refactoring.id, 'accepted')).status).toBe(200);
@@ -419,7 +372,7 @@ describe('operations', () => {
     await visitor.call(getSource, { id: analysis.id });
     const logs = output.join('');
     expect(logs).toContain('"route":"POST /analyses"');
-    for (const secret of ['canary', visitor.address, visitor.cookie.split('=')[1] ?? '?']) {
+    for (const secret of ['canary', visitor.address, visitor.cookies.get('tracefold') ?? '?']) {
       expect(logs).not.toContain(secret);
     }
   });

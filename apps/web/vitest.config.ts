@@ -1,8 +1,12 @@
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { testDatabaseUrls } from '@tracefold/database/testing-urls';
 import { defineConfig } from 'vitest/config';
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+const outbox = path.join(tmpdir(), 'tracefold-test-outbox');
 
 export default defineConfig({
   resolve: {
@@ -24,6 +28,7 @@ export default defineConfig({
       SESSION_SECRET: Buffer.alloc(32, 1).toString('base64'),
       SUBMISSIONS_PER_HOUR: '5',
       CLIENT_IP_HEADER: 'x-client-ip',
+      EMAIL_OUTBOX: outbox,
     },
   },
 });

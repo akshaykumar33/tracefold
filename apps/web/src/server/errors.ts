@@ -1,9 +1,12 @@
 import 'server-only';
 import type { ErrorCode } from '@tracefold/contracts';
+import { DatabaseError } from '@tracefold/database';
 
 const statuses: Record<ErrorCode, number> = {
   invalid_request: 400,
+  sign_in_required: 401,
   cross_origin_request: 403,
+  forbidden: 403,
   not_found: 404,
   conflict: 409,
   idempotency_key_reused: 409,
@@ -53,4 +56,10 @@ export function isDatabaseOutage(error: unknown): boolean {
     if (current instanceof AggregateError && current.errors.some(isDatabaseOutage)) return true;
   }
   return false;
+}
+
+/** The PostgreSQL error behind a failed query, which Drizzle wraps. */
+export function databaseError(error: unknown): DatabaseError | null {
+  const cause = error instanceof Error ? (error.cause ?? error) : null;
+  return cause instanceof DatabaseError ? cause : null;
 }

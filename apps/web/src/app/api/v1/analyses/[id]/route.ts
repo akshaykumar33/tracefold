@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
+import { requireAccess } from '@/server/access';
 import { getAnalysis } from '@/server/analyses';
 import { idParam, route } from '@/server/route';
-import { requireWorkspace } from '@/server/session';
 
-export const GET = route('GET /analyses/{id}', async (request, params) =>
-  NextResponse.json(await getAnalysis(await requireWorkspace(request), idParam(params))),
-);
+export const GET = route('GET /analyses/{id}', async (request, params) => {
+  const id = idParam(params);
+  const { workspaceId } = await requireAccess(request, 'analysis:read', id);
+  return NextResponse.json(await getAnalysis(workspaceId, id));
+});

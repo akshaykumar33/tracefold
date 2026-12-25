@@ -1,6 +1,12 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import type { Analysis, Declaration, LanguageId } from '@tracefold/contracts';
+import type {
+  Analysis,
+  AnalysisList,
+  Declaration,
+  LanguageId,
+  PageQuery,
+} from '@tracefold/contracts';
 import {
   analyses,
   jobs,
@@ -8,7 +14,9 @@ import {
   type Transaction,
   withWorkspace,
 } from '@tracefold/database';
-import { and, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
+import type { Access } from './access';
+import { recordEvent } from './audit';
 import { decryptSource, encryptSource } from './crypto';
 import { database } from './database';
 import { env } from './env';
@@ -24,7 +32,9 @@ const NOTHING_RUNNING = { leaseToken: null, leaseExpiresAt: null } as const;
 type Artifact = typeof sourceArtifacts.$inferSelect;
 type Job = typeof jobs.$inferSelect;
 
-export function sourceStatus(artifact: Pick<Artifact, 'erasedReason' | 'expiresAt'>) {
+export function sourceStatus(
+  artifact: Pick<Artifact, 'erasedReason' | 'expiresAt'>,
+): Analysis['source']['status'] {
   if (artifact.erasedReason === 'user') return 'deleted';
   // The sweep that erases expired rows is periodic; expiry itself is not.
   return artifact.erasedReason || artifact.expiresAt <= new Date() ? 'expired' : 'available';
@@ -122,6 +132,52 @@ export function createAnalysis(
   });
 }
 
+/** Newest first. Reads counts out of each report rather than the whole of it. */
+export function listAnalyses(
+  workspaceId: string,
+  { limit, cursor }: PageQuery,
+): Promise<AnalysisList> {
+  return withWorkspace(database(), workspaceId, async (tx) => {
+    const rows = await tx
+      .select({
+        id: analyses.id,
+        language: analyses.language,
+        createdAt: analyses.createdAt,
+        totalLines: sql<number | null>`(${analyses.report}->'lines'->>'total')::int`,
+        findings: sql<number | null>`(${analyses.report}->>'findings_total')::int`,
+        job: jobs,
+        artifact: {
+          expiresAt: sourceArtifacts.expiresAt,
+          erasedReason: sourceArtifacts.erasedReason,
+        },
+      })
+      .from(analyses)
+      .innerJoin(jobs, eq(jobs.id, analyses.jobId))
+      .innerJoin(sourceArtifacts, eq(sourceArtifacts.id, analyses.sourceArtifactId))
+      .where(
+        and(
+          eq(analyses.workspaceId, workspaceId),
+          cursor
+            ? sql`(${analyses.createdAt}, ${analyses.id}) <
+                (select created_at, id from analyses where id = ${cursor})`
+            : undefined,
+        ),
+      )
+      .orderBy(desc(analyses.createdAt), desc(analyses.id))
+      .limit(limit + 1);
+    const data = rows.slice(0, limit).map((row) => ({
+      id: row.id,
+      ...jobFields(row.job),
+      created_at: row.createdAt.toISOString(),
+      language: row.language,
+      source_status: sourceStatus(row.artifact),
+      total_lines: row.totalLines,
+      findings: row.findings,
+    }));
+    return { data, next_cursor: rows.length > limit ? (data.at(-1)?.id ?? null) : null };
+  });
+}
+
 export const getAnalysis = (workspaceId: string, id: string): Promise<Analysis> =>
   withWorkspace(database(), workspaceId, (tx) => readAnalysis(tx, id));
 
@@ -177,7 +233,7 @@ export function getSource(workspaceId: string, id: string): Promise<string> {
  * still running, or waits for one that is committing, and the final update is
  * a new statement, so it sees output that such a worker has just stored.
  */
-export function eraseSource(workspaceId: string, id: string): Promise<void> {
+export function eraseSource({ workspaceId, userId }: Access, id: string): Promise<void> {
   return withWorkspace(database(), workspaceId, async (tx) => {
     const { artifact } = await selectAnalysis(tx, id);
     await tx
@@ -192,7 +248,7 @@ export function eraseSource(workspaceId: string, id: string): Promise<void> {
       .where(
         and(eq(jobs.sourceArtifactId, artifact.id), inArray(jobs.status, ['QUEUED', 'RUNNING'])),
       );
-    await tx
+    const erased = await tx
       .update(sourceArtifacts)
       .set({ ciphertext: null, nonce: null, erasedAt: now, erasedReason: 'user' })
       .where(
@@ -200,6 +256,11 @@ export function eraseSource(workspaceId: string, id: string): Promise<void> {
           or(eq(sourceArtifacts.id, artifact.id), eq(sourceArtifacts.parentId, artifact.id)),
           sql`${sourceArtifacts.erasedAt} is null`,
         ),
-      );
+      )
+      .returning({ id: sourceArtifacts.id });
+    if (userId && erased.length > 0) {
+      const details = { analysis_id: id };
+      await recordEvent(tx, { workspaceId, actorId: userId, action: 'source.erased', details });
+    }
   });
 }

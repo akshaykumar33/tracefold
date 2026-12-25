@@ -86,8 +86,8 @@ export function route(name: string, handler: Handler) {
   };
 }
 
-export function idParam(params: Params): string {
-  const id = z.uuid().safeParse(params.id);
+export function idParam(params: Params, name = 'id'): string {
+  const id = z.uuid().safeParse(params[name]);
   if (!id.success) throw notFound();
   return id.data;
 }
@@ -125,6 +125,9 @@ export function parseBody<Schema extends z.ZodType>(
   }));
   throw new ApiError('invalid_request', 'Some fields are missing or invalid.', { issues });
 }
+
+export const parseQuery = <Schema extends z.ZodType>(schema: Schema, request: NextRequest) =>
+  parseBody(schema, Object.fromEntries(request.nextUrl.searchParams));
 
 export function idempotencyKey(request: NextRequest): string | null {
   const key = request.headers.get('idempotency-key');
