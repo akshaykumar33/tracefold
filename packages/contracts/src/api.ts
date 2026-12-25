@@ -45,18 +45,28 @@ export const declarationSchema = z.discriminatedUnion('kind', [
 ]);
 export type Declaration = z.infer<typeof declarationSchema>;
 
-export const createAnalysisSchema = z.strictObject({
-  language: languageIdSchema,
-  source: z
-    .string()
-    .refine((text) => text.trim().length > 0, 'Source is empty.')
-    .refine(
-      (text) => new TextEncoder().encode(text).length <= MAX_SOURCE_BYTES,
-      `Source is larger than ${MAX_SOURCE_BYTES} bytes.`,
-    )
-    .refine((text) => !text.includes('\0'), 'Source contains null bytes.'),
-  declaration: declarationSchema.default({ kind: 'unknown' }),
-});
+/** Counts lines the way an editor numbers them. */
+export const countLines = (source: string): number => source.split(/\r\n|\r|\n/).length;
+
+export const createAnalysisSchema = z
+  .strictObject({
+    language: languageIdSchema,
+    source: z
+      .string()
+      .refine((text) => text.trim().length > 0, 'Source is empty.')
+      .refine(
+        (text) => new TextEncoder().encode(text).length <= MAX_SOURCE_BYTES,
+        `Source is larger than ${MAX_SOURCE_BYTES} bytes.`,
+      )
+      .refine((text) => !text.includes('\0'), 'Source contains null bytes.'),
+    declaration: declarationSchema.default({ kind: 'unknown' }),
+  })
+  .refine(
+    ({ source, declaration }) =>
+      declaration.kind !== 'ranges' ||
+      Math.max(...declaration.ranges.map(({ end_line }) => end_line)) <= countLines(source),
+    { path: ['declaration'], message: 'A declared line is past the end of the source.' },
+  );
 export type CreateAnalysis = z.input<typeof createAnalysisSchema>;
 
 export const sourceStateSchema = z.object({
@@ -75,6 +85,7 @@ const jobFields = {
 export const analysisSchema = z.object({
   ...jobFields,
   language: languageIdSchema,
+  declaration: declarationSchema,
   source: sourceStateSchema,
   report: analysisReportSchema.nullable(),
 });

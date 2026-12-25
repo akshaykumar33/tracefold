@@ -35,6 +35,15 @@ describe('createAnalysisSchema', () => {
     expect(submit('x = 1', { workspace_id: 'other' })).toBe(false);
   });
 
+  it('rejects a declared line past the end, for every kind of line ending', () => {
+    const upTo = (end_line: number, source: string) =>
+      submit(source, { declaration: { kind: 'ranges', ranges: [{ start_line: 1, end_line }] } });
+    for (const source of ['a\nb', 'a\r\nb', 'a\rb']) {
+      expect(upTo(2, source)).toBe(true);
+      expect(upTo(3, source)).toBe(false);
+    }
+  });
+
   it('rejects inverted and empty declared ranges', () => {
     const ranges = (value: object[]) =>
       submit('x = 1', { declaration: { kind: 'ranges', ranges: value } });

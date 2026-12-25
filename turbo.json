@@ -3,6 +3,10 @@
   "tasks": {
     "build": { "outputs": [".next/**", "!.next/cache/**"], "env": ["NODE_ENV"] },
     "typecheck": {},
-    "test": { "cache": false, "passThroughEnv": ["DATABASE_*", "TEST_*", "CI"] }
+    "test": {
+      "dependsOn": ["^test"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_*", "TEST_*", "CI"]
+    }
   }
 }

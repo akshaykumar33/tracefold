@@ -41,7 +41,7 @@ export const findingRules: Record<string, { title: string; advice: string }> = {
   },
   'none-equality': {
     title: 'None compared with ==',
-    advice: 'A class can override ==. Use `is None` to test for None itself.',
+    advice: 'A class can override ==. Use "is None" to test for None itself.',
   },
   'unused-import': {
     title: 'Import that is never used',
@@ -81,7 +81,7 @@ export const transformationRules: Record<
   },
   'merge-nested-if': {
     title: 'Combine nested conditions',
-    reason: 'The inner if is the only thing inside the outer one, so `and` means the same.',
+    reason: 'The inner if is the only thing inside the outer one, so "and" means the same.',
     safety: 'equivalent',
   },
   'remove-unreachable': {
@@ -95,7 +95,7 @@ export const transformationRules: Record<
     safety: 'equivalent',
   },
   'negated-operator': {
-    title: 'Use `not in` or `is not`',
+    title: 'Use "not in" or "is not"',
     reason: 'The dedicated operator reads in the order it is evaluated.',
     safety: 'equivalent',
   },

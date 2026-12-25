@@ -155,6 +155,7 @@ describe('submitting an analysis', () => {
     expect(response.status).toBe(202);
     const analysis = analysisSchema.parse(await response.json());
     expect(analysis).toMatchObject({ status: 'QUEUED', report: null, language: 'python' });
+    expect(analysis.declaration).toEqual({ kind: 'unknown' });
     expect(response.headers.get('location')).toBe(`/api/v1/analyses/${analysis.id}`);
     expect(response.headers.get('set-cookie')).toMatch(/HttpOnly.*SameSite=lax/i);
   });
@@ -178,6 +179,11 @@ describe('submitting an analysis', () => {
     ['invalid_request', 400, { source: '   ' }],
     ['invalid_request', 400, { workspace_id: randomUUID() }],
     ['invalid_request', 400, { declaration: { kind: 'ranges', ranges: [] } }],
+    [
+      'invalid_request',
+      400,
+      { declaration: { kind: 'ranges', ranges: [{ start_line: 1, end_line: 900 }] } },
+    ],
   ])('answers %s with %i', async (code, status, extra) => {
     const response = await visitor.submit(extra);
     expect(response.status).toBe(status);

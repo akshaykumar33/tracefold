@@ -72,6 +72,7 @@ async function readAnalysis(tx: Transaction, id: string): Promise<Analysis> {
     ...jobFields(job),
     created_at: analysis.createdAt.toISOString(),
     language: analysis.language,
+    declaration: analysis.declaration,
     source: { status: sourceStatus(artifact), expires_at: artifact.expiresAt.toISOString() },
     report: analysis.report,
   };
