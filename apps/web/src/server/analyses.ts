@@ -19,7 +19,7 @@ import { insertGuest, type NewGuest } from './session';
 /** Queued work older than this is abandoned rather than run late. */
 const JOB_LIFETIME_MS = 10 * 60_000;
 
-export const NOTHING_RUNNING = { leaseToken: null, leaseExpiresAt: null } as const;
+const NOTHING_RUNNING = { leaseToken: null, leaseExpiresAt: null } as const;
 
 type Artifact = typeof sourceArtifacts.$inferSelect;
 type Job = typeof jobs.$inferSelect;

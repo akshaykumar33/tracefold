@@ -4,9 +4,9 @@ import { analysisService, requireUv } from './uv.mjs';
 
 requireUv();
 const web = new URL('../apps/web/', import.meta.url);
-const windows = process.platform === 'win32';
 const children = [
-  spawn('pnpm', ['dev'], { cwd: web, stdio: 'inherit', shell: windows }),
+  // One string, because pnpm is a .cmd file on Windows and needs a shell.
+  spawn('pnpm dev', { cwd: web, stdio: 'inherit', shell: true }),
   spawn('uv', ['run', '--env-file', '../../.env', 'python', '-m', 'tracefold_analysis.worker'], {
     cwd: analysisService,
     stdio: 'inherit',

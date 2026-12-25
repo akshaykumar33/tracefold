@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreBinaries": ["uv"],
+  "workspaces": {
+    ".": {},
+    "apps/web": { "entry": ["test/empty.ts", "screenshots/*.spec.ts"] },
+    "packages/*": {}
+  }
+}
