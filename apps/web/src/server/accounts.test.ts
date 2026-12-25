@@ -146,9 +146,10 @@ describe('signing in', () => {
   it('limits guesses from one address', async () => {
     const person = new Person();
     const statuses: number[] = [];
-    for (let i = 0; i < 5; i += 1) statuses.push((await person.signIn('wrong password')).status);
+    // Three are allowed in each window, and these can span two of them.
+    for (let i = 0; i < 7; i += 1) statuses.push((await person.signIn('wrong password')).status);
     expect(statuses).toContain(401);
-    expect(statuses.at(-1)).toBe(429);
+    expect(statuses).toContain(429);
   });
 
   it('limits emails to one address, whoever asks', async () => {

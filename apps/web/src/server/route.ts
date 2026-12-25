@@ -11,7 +11,7 @@ import { describeError, log } from './log';
 const MAX_BODY_BYTES = 640_000;
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-type Params = Record<string, string>;
+type Params = Record<string, string | string[]>;
 type Handler = (request: NextRequest, params: Params) => Promise<NextResponse> | NextResponse;
 
 /**
