@@ -65,7 +65,7 @@ export const includedPlans = {
   trial: { name: 'Trial', analyses: 50, refactorings: 10 },
   ended: { name: 'Trial ended', analyses: 0, refactorings: 0 },
 } as const satisfies Record<string, Allowance>;
-const TRIAL_SEATS = 3;
+export const TRIAL_SEATS = 3;
 
 export type PlanId = PaidPlanId | keyof typeof includedPlans;
 

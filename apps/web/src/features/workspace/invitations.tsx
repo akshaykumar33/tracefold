@@ -17,7 +17,7 @@ export function Invitations({ workspace }: { workspace: Workspace }) {
     queryFn: () => api.invitations(workspace.id),
   });
   const refresh = () =>
-    ['invitations', 'audit'].forEach(
+    ['invitations', 'audit', 'usage'].forEach(
       (key) => void queryClient.invalidateQueries({ queryKey: [key, workspace.id] }),
     );
   const revoke = useMutation({

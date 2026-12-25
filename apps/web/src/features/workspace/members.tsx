@@ -32,8 +32,8 @@ function MemberRow({ workspace, member, isSelf }: RowProps) {
   const queryClient = useQueryClient();
   const refresh = () =>
     Promise.all(
-      [['members', workspace.id], ['audit', workspace.id], ['me']].map((queryKey) =>
-        queryClient.invalidateQueries({ queryKey }),
+      [['members', workspace.id], ['audit', workspace.id], ['usage', workspace.id], ['me']].map(
+        (queryKey) => queryClient.invalidateQueries({ queryKey }),
       ),
     );
   const change = useMutation({
