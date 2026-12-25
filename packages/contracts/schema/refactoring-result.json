@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "number",
+      "const": 1
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "minimal",
+        "idiomatic"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "no_changes",
+        "unparseable",
+        "rejected_by_verification"
+      ]
+    },
+    "transformations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "safety": {
+            "type": "string",
+            "enum": [
+              "equivalent",
+              "needs_review"
+            ]
+          },
+          "line": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "rule",
+          "safety",
+          "line"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "type": "string",
+            "enum": [
+              "syntax",
+              "structure",
+              "comments",
+              "types",
+              "tests",
+              "differential"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "not_run"
+            ]
+          }
+        },
+        "required": [
+          "check",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "engine_version",
+    "mode",
+    "outcome",
+    "transformations",
+    "checks"
+  ],
+  "additionalProperties": false
+}

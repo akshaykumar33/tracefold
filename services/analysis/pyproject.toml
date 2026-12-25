@@ -1,0 +1,46 @@
+[project]
+name = "tracefold-analysis"
+version = "0.1.0"
+description = "Static analysis and refactoring worker for Tracefold"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "cryptography==51.0.1",
+    "libcst==1.10.0",
+    "psycopg[binary]==3.3.11",
+    "pydantic-settings==2.16.4",
+    "tree-sitter==0.27.0",
+    "tree-sitter-javascript==0.25.0",
+    "tree-sitter-typescript==0.23.2",
+]
+
+[dependency-groups]
+dev = [
+    "hypothesis==6.179.0",
+    "jsonschema==4.26.0",
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "types-jsonschema",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["database: needs the local PostgreSQL server"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PL", "RUF", "S", "PT"]
+ignore = ["PLR2004", "PLR0911"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S102", "S311"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]

@@ -6,3 +6,4 @@ prompts
 packages/database/migrations
 packages/contracts/schema
 services/analysis/.venv
+services/analysis/uv.lock

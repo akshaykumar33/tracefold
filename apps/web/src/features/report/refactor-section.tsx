@@ -1,0 +1,104 @@
+'use client';
+
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { isFinished, type Refactoring, type RefactoringMode } from '@tracefold/contracts';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { Button } from '@/components/button';
+import { Notice } from '@/components/notice';
+import { api } from '@/lib/api-client';
+import { jobErrors } from './job-errors';
+import { Proposal } from './proposal';
+import { useRefactoring } from './queries';
+
+const modes: { value: RefactoringMode; label: string; help: string }[] = [
+  {
+    value: 'minimal',
+    label: 'Minimal',
+    help: 'Only rewrites that mean the same thing.',
+  },
+  {
+    value: 'idiomatic',
+    label: 'Idiomatic',
+    help: 'Also suggests changes that depend on how the code is used. Each one is labelled.',
+  },
+];
+
+function Outcome({ refactoring, source }: { refactoring: Refactoring; source: string }) {
+  if (!isFinished(refactoring.status)) {
+    return (
+      <p role="status" className="text-sm text-muted">
+        Preparing and checking a proposal
+      </p>
+    );
+  }
+  if (!refactoring.result) {
+    return (
+      <Notice tone="error" title="The refactoring did not finish">
+        {refactoring.error ? jobErrors[refactoring.error] : 'It was cancelled or took too long.'}
+      </Notice>
+    );
+  }
+  return <Proposal refactoring={refactoring} result={refactoring.result} source={source} />;
+}
+
+export function RefactorSection({ analysisId, source }: { analysisId: string; source: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const queryClient = useQueryClient();
+  // In the address, so reloading the page keeps the proposal on screen.
+  const refactoringId = useSearchParams().get('refactoring');
+  const [mode, setMode] = useState<RefactoringMode>('minimal');
+  const refactoring = useRefactoring(refactoringId);
+  const start = useMutation({
+    mutationFn: () => api.createRefactoring(analysisId, mode),
+    onSuccess: (created) => {
+      queryClient.setQueryData(['refactoring', created.id], created);
+      router.replace(`${pathname}?refactoring=${created.id}`, { scroll: false });
+    },
+  });
+  const isWorking =
+    start.isPending || (refactoring.data !== undefined && !isFinished(refactoring.data.status));
+  const error = start.error ?? refactoring.error;
+
+  return (
+    <section aria-labelledby="refactor">
+      <h2 id="refactor" className="text-lg">
+        Refactor
+      </h2>
+      <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-4">
+        <fieldset className="flex flex-wrap gap-x-8 gap-y-2">
+          <legend className="sr-only">Refactoring mode</legend>
+          {modes.map(({ value, label, help }) => (
+            <label key={value} className="flex max-w-xs min-h-11 gap-3 text-sm">
+              <input
+                type="radio"
+                name="mode"
+                value={value}
+                checked={mode === value}
+                onChange={() => setMode(value)}
+                className="mt-1 size-4 shrink-0 accent-accent"
+              />
+              <span>
+                <span className="font-medium">{label}</span>
+                <span className="block text-muted">{help}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <Button variant="primary" disabled={isWorking} onClick={() => start.mutate()}>
+          {isWorking ? 'Working' : 'Propose changes'}
+        </Button>
+      </div>
+      <div className="mt-6">
+        {error ? (
+          <Notice tone="error" title="No proposal could be loaded">
+            {error.message}
+          </Notice>
+        ) : (
+          refactoring.data && <Outcome refactoring={refactoring.data} source={source} />
+        )}
+      </div>
+    </section>
+  );
+}

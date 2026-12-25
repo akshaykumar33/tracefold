@@ -1,0 +1,16 @@
+name: Feature
+description: A problem the product should solve
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who has which problem?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should be possible afterwards?
+    validations:
+      required: true

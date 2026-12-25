@@ -1,0 +1,30 @@
+{
+  "findings": [
+    "high-complexity",
+    "deep-nesting",
+    "long-function",
+    "many-parameters",
+    "duplicate-block",
+    "unreachable-code",
+    "swallowed-exception",
+    "bare-except",
+    "mutable-default",
+    "none-equality",
+    "unused-import",
+    "loose-equality",
+    "var-declaration",
+    "debugger-statement",
+    "nested-ternary"
+  ],
+  "transformations": {
+    "return-condition": "equivalent",
+    "unnest-else": "equivalent",
+    "merge-nested-if": "equivalent",
+    "remove-unreachable": "equivalent",
+    "remove-pass": "equivalent",
+    "negated-operator": "equivalent",
+    "plain-string": "equivalent",
+    "none-identity": "needs_review",
+    "remove-unused-import": "needs_review"
+  }
+}

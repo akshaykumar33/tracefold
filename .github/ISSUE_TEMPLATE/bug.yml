@@ -1,0 +1,25 @@
+name: Bug
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Report security problems privately, as described in SECURITY.md.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use code you are allowed to share, and keep it as small as possible.
+    validations:
+      required: true
+  - type: input
+    id: request
+    attributes:
+      label: Request id
+      description: From the X-Request-Id header or the error, if there is one.

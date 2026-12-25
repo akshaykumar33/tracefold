@@ -7,3 +7,11 @@ onlyBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+
+# Patched versions of indirect dependencies. Remove an entry once the parent
+# package asks for a fixed version itself.
+overrides:
+  # monaco-editor pins a version with a sanitizer bypass (GHSA-hrxw-jjj6-2g2j).
+  'monaco-editor>dompurify': 3.5.2
+  # drizzle-kit's loader pins an esbuild whose dev server is open to any site.
+  '@esbuild-kit/core-utils>esbuild': ^0.25.0

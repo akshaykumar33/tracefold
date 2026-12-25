@@ -1,0 +1,62 @@
+import {
+  type Analysis,
+  type CreateAnalysis,
+  type ErrorCode,
+  errorResponseSchema,
+  type Refactoring,
+  type RefactoringMode,
+} from '@tracefold/contracts';
+
+export class RequestError extends Error {
+  constructor(
+    readonly code: ErrorCode | 'network',
+    message: string,
+  ) {
+    super(message);
+    this.name = 'RequestError';
+  }
+}
+
+async function send(method: string, path: string, body?: unknown, key?: string): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method,
+      headers: {
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(key && { 'Idempotency-Key': key }),
+      },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+    });
+  } catch {
+    throw new RequestError('network', 'Could not reach Tracefold. Check your connection.');
+  }
+  if (response.ok) return response;
+  const parsed = errorResponseSchema.safeParse(await response.json().catch(() => null));
+  if (!parsed.success) {
+    throw new RequestError('internal_error', 'Something went wrong on our side. Try again.');
+  }
+  const { code, message, issues } = parsed.data.error;
+  throw new RequestError(code, issues?.[0]?.message ?? message);
+}
+
+const json = async <T>(response: Promise<Response>): Promise<T> =>
+  (await (await response).json()) as T;
+
+export const api = {
+  /** Pass the same key when retrying, so a lost reply cannot submit twice. */
+  createAnalysis: (submission: CreateAnalysis, key: string) =>
+    json<Analysis>(send('POST', '/analyses', submission, key)),
+  analysis: (id: string) => json<Analysis>(send('GET', `/analyses/${id}`)),
+  cancelAnalysis: (id: string) => json<Analysis>(send('POST', `/analyses/${id}/cancel`)),
+  source: async (id: string) =>
+    (await json<{ source: string }>(send('GET', `/analyses/${id}/source`))).source,
+  eraseSource: async (id: string) => {
+    await send('DELETE', `/analyses/${id}/source`);
+  },
+  createRefactoring: (analysisId: string, mode: RefactoringMode) =>
+    json<Refactoring>(send('POST', `/analyses/${analysisId}/refactorings`, { mode })),
+  refactoring: (id: string) => json<Refactoring>(send('GET', `/refactorings/${id}`)),
+  decide: (id: string, decision: 'accepted' | 'rejected') =>
+    json<Refactoring>(send('POST', `/refactorings/${id}/decision`, { decision })),
+};
