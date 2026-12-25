@@ -13,7 +13,7 @@ Tracefold answers a narrower question with evidence, and says "unknown" when tha
 | ------------------ | ------------------------------------------------------------- |
 | Individual author  | Declare AI use, see structural problems, simplify code safely |
 | Reviewer or lead   | See what was declared without guessing about the rest         |
-| Organization admin | Control who sees what, and for how long (planned)             |
+| Organization admin | Control who sees what                                         |
 
 ## Requirements for the current phase
 
@@ -25,6 +25,9 @@ Tracefold answers a narrower question with evidence, and says "unknown" when tha
 6. Accept or reject it, then copy or download the result.
 7. Erase the source at any time and keep the report.
 8. Do all of this by keyboard, on a phone, and in either theme.
+9. Start without an account, and keep that work when signing up.
+10. Find earlier reports.
+11. Share a workspace with a team, where each role sees and does only what it should.
 
 ## Not goals
 

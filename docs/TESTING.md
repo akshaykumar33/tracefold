@@ -14,15 +14,16 @@ end-to-end worker would take jobs that the API tests queue.
 
 ## Where a test goes
 
-| You changed                       | Test it in                                            |
-| --------------------------------- | ----------------------------------------------------- |
-| A shared shape                    | `packages/contracts/src/contracts.test.ts`            |
-| A table, policy or trigger        | `packages/database/test/isolation.test.ts`            |
-| An endpoint                       | `apps/web/src/server/api.test.ts`, on a real database |
-| A metric or finding               | `services/analysis/tests/test_analysis.py`            |
-| A transformation                  | `services/analysis/tests/test_refactoring.py`         |
-| Queue behaviour                   | `services/analysis/tests/test_worker.py`              |
-| Something only a browser can show | `apps/web/e2e`                                        |
+| You changed                       | Test it in                                                 |
+| --------------------------------- | ---------------------------------------------------------- |
+| A shared shape                    | `packages/contracts/src/contracts.test.ts`                 |
+| A table, policy or trigger        | `packages/database/test/isolation.test.ts`                 |
+| An endpoint for analysis          | `apps/web/src/server/api.test.ts`, on a real database      |
+| Accounts, roles or invitations    | `apps/web/src/server/accounts.test.ts`, on a real database |
+| A metric or finding               | `services/analysis/tests/test_analysis.py`                 |
+| A transformation                  | `services/analysis/tests/test_refactoring.py`              |
+| Queue behaviour                   | `services/analysis/tests/test_worker.py`                   |
+| Something only a browser can show | `apps/web/e2e`                                             |
 
 Property tests use Hypothesis to generate programs, run both versions and compare them.
 
