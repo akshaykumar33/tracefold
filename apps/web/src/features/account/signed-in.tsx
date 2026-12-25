@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { buttonClass } from '@/components/button';
 import { Notice } from '@/components/notice';
+import { Skeleton } from '@/components/skeleton';
 import { useMe } from './queries';
 
 export type SignedInMe = Me & { user: NonNullable<Me['user']> };
@@ -21,7 +22,7 @@ export function SignedIn({
   const pathname = usePathname();
   const { data: me, error } = useMe();
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <h1 className="text-xl">{title}</h1>
       <div className="mt-8">
         {error && !me ? (
@@ -29,9 +30,16 @@ export function SignedIn({
             {error.message}
           </Notice>
         ) : !me ? (
-          <p role="status" className="text-muted">
-            Loading
-          </p>
+          <Skeleton label="Loading">
+            <div className="grid gap-10">
+              {['a', 'b', 'c'].map((key) => (
+                <div key={key} className="grid gap-x-10 gap-y-5 md:grid-cols-[16rem_minmax(0,1fr)]">
+                  <div className="skeleton h-7 w-32" />
+                  <div className="skeleton h-40" />
+                </div>
+              ))}
+            </div>
+          </Skeleton>
         ) : me.user ? (
           children({ ...me, user: me.user })
         ) : (
@@ -60,12 +68,12 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-x-10 gap-y-5 border-t border-line py-8 md:grid-cols-[16rem_minmax(0,1fr)]">
+    <section className="grid gap-x-10 gap-y-5 py-5 md:grid-cols-[16rem_minmax(0,1fr)]">
       <div>
         <h2 className="text-lg">{title}</h2>
         {description && <p className="mt-2 text-sm text-muted">{description}</p>}
       </div>
-      <div className="min-w-0">{children}</div>
+      <div className="panel min-w-0 p-5 sm:p-6">{children}</div>
     </section>
   );
 }

@@ -1,4 +1,19 @@
-# Tracefold
+<p align="center">
+  <img src="apps/web/src/app/icon.svg" width="72" height="72" alt="">
+</p>
+
+<h1 align="center">Tracefold</h1>
+
+<p align="center"><strong>Evidence about code, without guesses.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/akshaykumar33/tracefold/actions/workflows/ci.yml"><img src="https://github.com/akshaykumar33/tracefold/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/screenshots/report-dark.png">
+  <img src="apps/web/public/screenshots/report-light.png" alt="A Tracefold report: 12 of 28 lines declared as AI-assisted, 16 unknown, no model score, and findings listed beside the code.">
+</picture>
 
 Tracefold reports on source code for people who need to know what is in it: how it is structured,
 which parts its author says AI helped with, and how it could be simplified safely.
@@ -15,6 +30,15 @@ say the likelihood is unavailable. [Model evaluation](docs/MODEL_EVALUATION.md) 
 model must meet first.
 
 This is a local preview. Nothing has been deployed. See [STATUS](docs/STATUS.md) for what works.
+
+## How it is built
+
+| Part            | Made with                                                          |
+| --------------- | ------------------------------------------------------------------ |
+| Web app and API | Next.js, React, TypeScript, Tailwind CSS, Motion, Monaco           |
+| Analysis worker | Python, LibCST, tree-sitter. It parses code and never runs it      |
+| Database        | PostgreSQL with row-level security between workspaces, and Drizzle |
+| Contracts       | Zod schemas that generate the types and the OpenAPI document       |
 
 ## Quick start
 

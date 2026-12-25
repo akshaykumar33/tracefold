@@ -2,9 +2,12 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { type AnalysisSummary, isFinished, languages } from '@tracefold/contracts';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Button, buttonClass } from '@/components/button';
+import { Mark } from '@/components/mark';
 import { Notice } from '@/components/notice';
+import { Skeleton } from '@/components/skeleton';
 import { useActiveWorkspace } from '@/features/account/queries';
 import { api } from '@/lib/api-client';
 
@@ -31,7 +34,7 @@ export function History() {
   });
   const all = analyses.data?.pages.flatMap(({ data }) => data);
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-xl">Reports</h1>
@@ -50,15 +53,21 @@ export function History() {
           </Notice>
         )}
         {analyses.isPending && (
-          <p role="status" className="text-muted">
-            Loading
-          </p>
+          <Skeleton label="Loading">
+            <div className="grid gap-3">
+              {['a', 'b', 'c', 'd'].map((key) => (
+                <div key={key} className="skeleton h-18" />
+              ))}
+            </div>
+          </Skeleton>
         )}
         {all?.length === 0 && (
-          <div>
-            <p className="max-w-[60ch] text-muted">
-              No reports yet. Submit a file to see its structure, what is worth fixing, and which
-              lines were declared as AI-assisted.
+          <div className="panel p-8 sm:p-12">
+            <Mark className="size-12" />
+            <h2 className="mt-6 text-lg">No reports yet</h2>
+            <p className="mt-2 max-w-[60ch] text-muted">
+              Submit a file to see its structure, what is worth fixing, and which lines were
+              declared as AI-assisted.
             </p>
             <Link href="/analyze" className={`${buttonClass()} mt-6`}>
               Analyze code
@@ -66,12 +75,12 @@ export function History() {
           </div>
         )}
         {all && all.length > 0 && (
-          <ul className="border-t border-line">
+          <ul className="grid gap-3">
             {all.map((analysis) => (
-              <li key={analysis.id} className="border-b border-line">
+              <li key={analysis.id}>
                 <Link
                   href={`/analyses/${analysis.id}`}
-                  className="grid gap-x-6 gap-y-1 px-2 py-4 text-sm hover:bg-sunken sm:grid-cols-[9rem_1fr_9rem_auto]"
+                  className="group panel grid items-center gap-x-6 gap-y-1 p-5 text-sm transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-float sm:grid-cols-[8rem_1fr_8rem_auto_1.25rem]"
                 >
                   <span className="font-semibold">{labelOf(analysis.language)}</span>
                   <span>{outcome(analysis)}</span>
@@ -82,6 +91,10 @@ export function History() {
                       timeStyle: 'short',
                     })}
                   </time>
+                  <ArrowRight
+                    aria-hidden
+                    className="size-5 text-muted transition-transform group-hover:translate-x-1 max-sm:hidden"
+                  />
                 </Link>
               </li>
             ))}

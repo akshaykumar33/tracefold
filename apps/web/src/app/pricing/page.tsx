@@ -37,7 +37,7 @@ function Allowance({ of }: { of: { analyses: number; refactorings: number } }) {
 
 export default function PricingPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
       <h1 className="text-2xl">Pricing</h1>
       <p className="mt-3 max-w-[65ch] text-muted">
         Plans differ only in how much you can run. Every report has the same measurements and
@@ -53,10 +53,10 @@ export default function PricingPage() {
         <h2 id="one-person" className="text-xl">
           For one person
         </h2>
-        <div className="mt-6 grid overflow-hidden rounded-md border border-line md:grid-cols-[3fr_2fr]">
+        <div className="mt-6 panel grid shadow-float md:grid-cols-[3fr_2fr]">
           <div className="bg-surface p-6 sm:p-8">
             <h3 className="text-lg">{free.name}</h3>
-            <p className="mt-2 text-2xl font-semibold">₹0</p>
+            <p className="mt-3 text-3xl font-bold tracking-tight">₹0</p>
             <Allowance of={free} />
             <Link href="/sign-up" className={`mt-6 ${buttonClass()}`}>
               Create an account
@@ -64,8 +64,9 @@ export default function PricingPage() {
           </div>
           <div className="border-t border-line bg-sunken p-6 sm:p-8 md:border-t-0 md:border-l">
             <h3 className="text-lg">{pro.name}</h3>
-            <p className="mt-2 text-2xl font-semibold">
-              {price(pro)} <span className="text-sm font-normal text-muted">a month</span>
+            <p className="mt-3 text-3xl font-bold tracking-tight">
+              {price(pro)}{' '}
+              <span className="text-sm font-normal tracking-normal text-muted">a month</span>
             </p>
             <Allowance of={pro} />
           </div>
@@ -84,7 +85,12 @@ export default function PricingPage() {
           An organization shares one allowance. Each seat adds to it, and anyone can use what is
           left.
         </p>
-        <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Team plans">
+        <div
+          className="panel mt-6 overflow-x-auto px-6 py-2"
+          tabIndex={0}
+          role="region"
+          aria-label="Team plans"
+        >
           <table className="w-full min-w-xl text-left text-sm">
             <thead>
               <tr className="border-b border-line-strong text-muted">
@@ -112,9 +118,9 @@ export default function PricingPage() {
             </tbody>
           </table>
         </div>
-        <div className="mt-8 max-w-[65ch] border-l-4 border-accent pl-6">
+        <div className="panel mt-6 bg-accent-wash p-6 sm:p-8">
           <h3 className="text-lg">Every organization starts with a trial</h3>
-          <p className="mt-2 text-muted">
+          <p className="mt-2 max-w-[65ch] text-muted">
             It lasts {TRIAL_DAYS} days, for up to {TRIAL_SEATS} people, with {trial.analyses}{' '}
             analyses and {trial.refactorings} refactorings a month. Afterwards reports stay
             readable, but new work needs a plan.

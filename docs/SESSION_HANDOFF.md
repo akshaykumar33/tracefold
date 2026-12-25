@@ -7,19 +7,22 @@ Updated 2026-12-25.
 Phases 0 and 1 are complete locally, and so is Phase 2 except for the parts listed in the
 [roadmap](ROADMAP.md). [STATUS](STATUS.md) has the evidence. Work is on
 `feat/accounts-and-workspaces`, stacked on `feat/analysis-vertical-slice` and
-`chore/repo-foundation`. There is no remote and no `main` branch yet.
+`chore/repo-foundation`. The repository is public at
+[akshaykumar33/tracefold](https://github.com/akshaykumar33/tracefold). `main` starts at
+`chore/repo-foundation`, and each later branch has a pull request.
 
 Phase 3 is on `feat/plans-and-usage`, stacked on those. Plans, usage and seat limits, the pricing page
 and the owner's `pnpm plan:set` command work. Payments wait for a provider. See [BILLING](BILLING.md).
 
 API keys and the guide at `/docs/api` are on `feat/api-keys`, stacked on that. See
 [ACCESS](ACCESS.md#api-keys). Custom roles are on `feat/custom-roles`, and
-the command palette on `feat/command-palette`, each stacked on the one before.
+the command palette on `feat/command-palette`, each stacked on the one before. The visual redesign is on
+`feat/interface-redesign`, stacked on those. See [DESIGN_SYSTEM](DESIGN_SYSTEM.md).
 
 ## Next
 
-1. **Owner:** create the GitHub repository, then push and open the pull requests in order. That runs
-   CI for the first time.
+1. **Owner:** review and merge the pull requests in order, oldest first. Each one contains the ones
+   before it until those are merged.
 2. **Owner:** confirm prices, trial length and trial limits, and choose a payment provider.
 3. **Owner:** choose a mail provider. Until then, messages are only written to files.
 4. Work that needs none of these: a load test, then the parts of Phase 5 that do not run customer code.

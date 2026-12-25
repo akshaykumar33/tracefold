@@ -1,12 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll } from './checks';
+import { expectAccessible, expectNoSidewaysScroll, openPalette } from './checks';
 import { createOrganization, signUp } from './people';
 
 test('goes anywhere with the keyboard', async ({ page }) => {
   await page.goto('/pricing');
-  await page.keyboard.press('Control+k');
-  const field = page.getByRole('combobox', { name: 'Go to a page or action' });
-  await expect(field).toBeFocused();
+  const field = await openPalette(page);
   await expectAccessible(page);
   await field.fill('nowhere');
   await expect(page.getByText('Nothing matches.')).toBeVisible();

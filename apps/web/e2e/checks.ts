@@ -16,3 +16,16 @@ export const expectNoSidewaysScroll = async (page: Page) =>
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     ),
   ).toBe(0);
+
+/**
+ * Opens the command palette, and returns its field. The page can finish loading
+ * before React listens to the keyboard, so an early key press may be lost.
+ */
+export async function openPalette(page: Page) {
+  const field = page.getByRole('combobox', { name: 'Go to a page or action' });
+  await expect(async () => {
+    await page.keyboard.press('Control+k');
+    await expect(field).toBeFocused({ timeout: 1000 });
+  }).toPass();
+  return field;
+}
