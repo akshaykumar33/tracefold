@@ -113,7 +113,13 @@ function TakeOutput({ output }: { output: string }) {
   );
 }
 
-function Decision({ refactoring, output }: { refactoring: Refactoring; output: string }) {
+interface DecisionProps {
+  refactoring: Refactoring;
+  output: string;
+  canDecide: boolean;
+}
+
+function Decision({ refactoring, output, canDecide }: DecisionProps) {
   const queryClient = useQueryClient();
   const decide = useMutation({
     mutationFn: (decision: 'accepted' | 'rejected') => api.decide(refactoring.id, decision),
@@ -121,7 +127,7 @@ function Decision({ refactoring, output }: { refactoring: Refactoring; output: s
   });
   return (
     <div className="grid gap-4 border-t border-line p-4">
-      {refactoring.decision === 'pending' && (
+      {refactoring.decision === 'pending' && canDecide && (
         <div className="flex flex-wrap gap-3">
           <Button
             variant="primary"
@@ -153,10 +159,12 @@ export function Proposal({
   refactoring,
   result,
   source,
+  canDecide,
 }: {
   refactoring: Refactoring;
   result: RefactoringResult;
   source: string;
+  canDecide: boolean;
 }) {
   switch (result.outcome) {
     case 'no_changes':
@@ -189,7 +197,7 @@ export function Proposal({
             <div className="h-[55vh] min-h-80">
               <DiffViewer original={source} modified={refactoring.output} />
             </div>
-            <Decision refactoring={refactoring} output={refactoring.output} />
+            <Decision refactoring={refactoring} output={refactoring.output} canDecide={canDecide} />
           </div>
           <div className="grid gap-8">
             <Changes result={result} />

@@ -6,7 +6,7 @@ import {
 } from '@tracefold/contracts';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { findAccess } from '@/server/access';
+import { findAccess, withActions } from '@/server/access';
 import { createAnalysis, listAnalyses } from '@/server/analyses';
 import { ApiError } from '@/server/errors';
 import { limitSubmissions } from '@/server/rate-limit';
@@ -40,7 +40,7 @@ export const POST = route('POST /analyses', async (request) => {
 
   const owner = access?.workspaceId ?? newGuest();
   const analysis = await createAnalysis(owner, submission, key);
-  const response = NextResponse.json(analysis, {
+  const response = NextResponse.json(withActions(analysis, access), {
     status: 202,
     headers: { Location: `/api/v1/analyses/${analysis.id}` },
   });

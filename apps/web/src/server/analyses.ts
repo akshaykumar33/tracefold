@@ -29,6 +29,7 @@ const JOB_LIFETIME_MS = 10 * 60_000;
 
 const NOTHING_RUNNING = { leaseToken: null, leaseExpiresAt: null } as const;
 
+type StoredAnalysis = Omit<Analysis, 'allowed_actions'>;
 type Artifact = typeof sourceArtifacts.$inferSelect;
 type Job = typeof jobs.$inferSelect;
 
@@ -75,7 +76,7 @@ export async function selectAnalysis(tx: Transaction, id: string) {
   return row;
 }
 
-async function readAnalysis(tx: Transaction, id: string): Promise<Analysis> {
+async function readAnalysis(tx: Transaction, id: string): Promise<StoredAnalysis> {
   const { analysis, job, artifact } = await selectAnalysis(tx, id);
   return {
     id: analysis.id,
@@ -102,7 +103,7 @@ export function createAnalysis(
   owner: string | NewGuest,
   submission: Submission,
   idempotencyKey: string | null,
-): Promise<Analysis> {
+): Promise<StoredAnalysis> {
   const guest = typeof owner === 'string' ? null : owner;
   const workspaceId = typeof owner === 'string' ? owner : owner.workspaceId;
   return withWorkspace(database(), workspaceId, async (tx) => {
@@ -178,10 +179,10 @@ export function listAnalyses(
   });
 }
 
-export const getAnalysis = (workspaceId: string, id: string): Promise<Analysis> =>
+export const getAnalysis = (workspaceId: string, id: string): Promise<StoredAnalysis> =>
   withWorkspace(database(), workspaceId, (tx) => readAnalysis(tx, id));
 
-export function cancelAnalysis(workspaceId: string, id: string): Promise<Analysis> {
+export function cancelAnalysis(workspaceId: string, id: string): Promise<StoredAnalysis> {
   return withWorkspace(database(), workspaceId, async (tx) => {
     const { analysis } = await selectAnalysis(tx, id);
     const cancelled = await tx

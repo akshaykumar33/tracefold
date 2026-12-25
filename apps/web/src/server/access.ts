@@ -1,5 +1,11 @@
 import 'server-only';
-import { type Permission, rolePermissions, type Workspace } from '@tracefold/contracts';
+import {
+  type Analysis,
+  guestPermissions,
+  type Permission,
+  rolePermissions,
+  type Workspace,
+} from '@tracefold/contracts';
 import { sql } from 'drizzle-orm';
 import type { NextRequest } from 'next/server';
 import { auth } from './auth';
@@ -14,10 +20,11 @@ export interface Access {
   workspaceId: string;
   /** Null for an anonymous visitor, who may do anything in their own workspace. */
   userId: string | null;
+  permissions: readonly Permission[];
 }
 
 /** The signed-in person. Does not extend the session; `GET /me` does that. */
-export async function findUser(request: NextRequest) {
+async function findUser(request: NextRequest) {
   const session = await auth().api.getSession({
     headers: request.headers,
     query: { disableRefresh: true },
@@ -79,12 +86,25 @@ export async function findAccess(
     const workspace = await findSignedInWorkspace(request, user.id, resourceId);
     if (workspace) {
       check(workspace, permission);
-      return { workspaceId: workspace.id, userId: user.id };
+      return {
+        workspaceId: workspace.id,
+        userId: user.id,
+        permissions: rolePermissions[workspace.role],
+      };
     }
   }
   const guest = await findGuestWorkspace(request);
-  return guest ? { workspaceId: guest, userId: null } : null;
+  return guest ? { workspaceId: guest, userId: null, permissions: guestPermissions } : null;
 }
+
+/** Adds what this caller may do, which the stored analysis does not know. */
+export const withActions = (
+  analysis: Omit<Analysis, 'allowed_actions'>,
+  access: Pick<Access, 'permissions'> | null,
+): Analysis => ({
+  ...analysis,
+  allowed_actions: [...(access?.permissions ?? guestPermissions)],
+});
 
 /** For one resource. Not having access looks the same as it not existing. */
 export async function requireAccess(

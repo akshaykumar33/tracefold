@@ -13,18 +13,20 @@ export const workspaceRoleSchema = z.enum([
 ]);
 export type WorkspaceRole = z.infer<typeof workspaceRoleSchema>;
 
-export type Permission =
-  | 'analysis:read'
-  | 'analysis:create'
-  | 'source:read'
-  | 'source:erase'
-  | 'refactoring:create'
-  | 'refactoring:decide'
-  | 'member:read'
-  | 'member:manage'
-  | 'audit:read'
-  | 'workspace:update'
-  | 'workspace:delete';
+export const permissionSchema = z.enum([
+  'analysis:read',
+  'analysis:create',
+  'source:read',
+  'source:erase',
+  'refactoring:create',
+  'refactoring:decide',
+  'member:read',
+  'member:manage',
+  'audit:read',
+  'workspace:update',
+  'workspace:delete',
+]);
+export type Permission = z.infer<typeof permissionSchema>;
 
 const reviewer: Permission[] = [
   'analysis:read',
@@ -49,6 +51,9 @@ export const rolePermissions: Record<WorkspaceRole, readonly Permission[]> = {
   reviewer,
   viewer: ['analysis:read', 'member:read'],
 };
+
+/** A visitor without an account works alone, so managing members does not apply. */
+export const guestPermissions: readonly Permission[] = developer;
 
 export const roles: Record<WorkspaceRole, { label: string; summary: string }> = {
   owner: { label: 'Owner', summary: 'Everything, including deleting the workspace' },

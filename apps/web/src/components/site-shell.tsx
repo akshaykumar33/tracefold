@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { ThemeChoice } from '@/lib/browser-state';
+import { AccountNav } from '@/features/account/account-nav';
 import { OfflineNotice } from './offline-notice';
 import { ThemeSelect } from './theme-select';
 
@@ -35,7 +36,10 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
             <Mark />
             Tracefold
           </Link>
-          <nav aria-label="Main" className="-mx-2 flex">
+          <nav
+            aria-label="Main"
+            className="order-last -mx-2 flex w-full sm:order-none sm:mr-auto sm:w-auto"
+          >
             {pages.map(({ href, label }) => (
               <Link
                 key={href}
@@ -46,6 +50,7 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
               </Link>
             ))}
           </nav>
+          <AccountNav />
         </div>
       </header>
       <OfflineNotice />

@@ -1,7 +1,12 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { isFinished, type Refactoring, type RefactoringMode } from '@tracefold/contracts';
+import {
+  type Analysis,
+  isFinished,
+  type Refactoring,
+  type RefactoringMode,
+} from '@tracefold/contracts';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/button';
@@ -24,7 +29,13 @@ const modes: { value: RefactoringMode; label: string; help: string }[] = [
   },
 ];
 
-function Outcome({ refactoring, source }: { refactoring: Refactoring; source: string }) {
+interface OutcomeProps {
+  refactoring: Refactoring;
+  source: string;
+  canDecide: boolean;
+}
+
+function Outcome({ refactoring, source, canDecide }: OutcomeProps) {
   if (!isFinished(refactoring.status)) {
     return (
       <p role="status" className="text-sm text-muted">
@@ -39,10 +50,13 @@ function Outcome({ refactoring, source }: { refactoring: Refactoring; source: st
       </Notice>
     );
   }
-  return <Proposal refactoring={refactoring} result={refactoring.result} source={source} />;
+  const { result } = refactoring;
+  return <Proposal {...{ refactoring, result, source, canDecide }} />;
 }
 
-export function RefactorSection({ analysisId, source }: { analysisId: string; source: string }) {
+export function RefactorSection({ analysis, source }: { analysis: Analysis; source: string }) {
+  const canStart = analysis.allowed_actions.includes('refactoring:create');
+  const canDecide = analysis.allowed_actions.includes('refactoring:decide');
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
@@ -51,7 +65,7 @@ export function RefactorSection({ analysisId, source }: { analysisId: string; so
   const [mode, setMode] = useState<RefactoringMode>('minimal');
   const refactoring = useRefactoring(refactoringId);
   const start = useMutation({
-    mutationFn: () => api.createRefactoring(analysisId, mode),
+    mutationFn: () => api.createRefactoring(analysis.id, mode),
     onSuccess: (created) => {
       queryClient.setQueryData(['refactoring', created.id], created);
       router.replace(`${pathname}?refactoring=${created.id}`, { scroll: false });
@@ -60,43 +74,48 @@ export function RefactorSection({ analysisId, source }: { analysisId: string; so
   const isWorking =
     start.isPending || (refactoring.data !== undefined && !isFinished(refactoring.data.status));
   const error = start.error ?? refactoring.error;
+  if (!canStart && !refactoringId) return null;
 
   return (
     <section aria-labelledby="refactor">
       <h2 id="refactor" className="text-lg">
         Refactor
       </h2>
-      <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-4">
-        <fieldset className="flex flex-wrap gap-x-8 gap-y-2">
-          <legend className="sr-only">Refactoring mode</legend>
-          {modes.map(({ value, label, help }) => (
-            <label key={value} className="flex max-w-xs min-h-11 gap-3 text-sm">
-              <input
-                type="radio"
-                name="mode"
-                value={value}
-                checked={mode === value}
-                onChange={() => setMode(value)}
-                className="mt-1 size-4 shrink-0 accent-accent"
-              />
-              <span>
-                <span className="font-medium">{label}</span>
-                <span className="block text-muted">{help}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <Button variant="primary" disabled={isWorking} onClick={() => start.mutate()}>
-          {isWorking ? 'Working' : 'Propose changes'}
-        </Button>
-      </div>
+      {canStart && (
+        <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-4">
+          <fieldset className="flex flex-wrap gap-x-8 gap-y-2">
+            <legend className="sr-only">Refactoring mode</legend>
+            {modes.map(({ value, label, help }) => (
+              <label key={value} className="flex max-w-xs min-h-11 gap-3 text-sm">
+                <input
+                  type="radio"
+                  name="mode"
+                  value={value}
+                  checked={mode === value}
+                  onChange={() => setMode(value)}
+                  className="mt-1 size-4 shrink-0 accent-accent"
+                />
+                <span>
+                  <span className="font-medium">{label}</span>
+                  <span className="block text-muted">{help}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          <Button variant="primary" disabled={isWorking} onClick={() => start.mutate()}>
+            {isWorking ? 'Working' : 'Propose changes'}
+          </Button>
+        </div>
+      )}
       <div className="mt-6">
         {error ? (
           <Notice tone="error" title="No proposal could be loaded">
             {error.message}
           </Notice>
         ) : (
-          refactoring.data && <Outcome refactoring={refactoring.data} source={source} />
+          refactoring.data && (
+            <Outcome refactoring={refactoring.data} source={source} canDecide={canDecide} />
+          )
         )}
       </div>
     </section>

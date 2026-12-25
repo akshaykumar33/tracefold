@@ -17,7 +17,7 @@ import { soleOwnerships } from './workspaces';
 
 /** Set by our own route after reading the trusted proxy's header. */
 export const ADDRESS_HEADER = 'x-tracefold-address';
-export const MIN_PASSWORD_LENGTH = 12;
+const MIN_PASSWORD_LENGTH = 12;
 
 const HOUR = 3_600;
 const DAY = 24 * HOUR;

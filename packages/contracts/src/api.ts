@@ -6,6 +6,7 @@ import {
   refactoringModeSchema,
   refactoringResultSchema,
 } from './report';
+import { permissionSchema } from './workspaces';
 
 export const MAX_SOURCE_BYTES = 100_000;
 export const MAX_DECLARED_RANGES = 500;
@@ -88,6 +89,8 @@ export const analysisSchema = z.object({
   declaration: declarationSchema,
   source: sourceStateSchema,
   report: analysisReportSchema.nullable(),
+  /** What the caller may do here, so an interface can leave out the rest. */
+  allowed_actions: z.array(permissionSchema),
 });
 export type Analysis = z.infer<typeof analysisSchema>;
 

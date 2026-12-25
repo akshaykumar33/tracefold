@@ -1,23 +1,11 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+import { expectAccessible, expectNoSidewaysScroll } from './checks';
 
-const pages = ['/', '/analyze', '/languages', '/methodology', '/missing'];
-
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })),
-  ).toEqual([]);
-}
-
-const expectNoSidewaysScroll = async (page: Page) =>
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    ),
-  ).toBe(0);
+const pages = [
+  ...['/', '/analyze', '/languages', '/methodology', '/missing'],
+  ...['/sign-in', '/sign-up', '/forgot-password', '/reset-password', '/email-confirmed'],
+  ...['/email-confirmed?error=token_expired', '/invitation', '/analyses', '/account'],
+];
 
 async function openReport(page: Page) {
   await page.goto('/analyze');
