@@ -29,6 +29,10 @@ function describe({ action, details }: AuditEvent): string {
       return 'erased the source of a report';
     case 'plan.changed':
       return `changed the plan to ${details.plan}`;
+    case 'api_key.created':
+      return `created the API key ${details.name}`;
+    case 'api_key.revoked':
+      return `revoked the API key ${details.name}`;
   }
 }
 

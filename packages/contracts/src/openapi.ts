@@ -13,8 +13,11 @@ import { languageCapabilitySchema } from './languages';
 import { usageSchema } from './plans';
 import {
   acceptedInvitationSchema,
+  apiKeyListSchema,
   auditEventListSchema,
   changeRoleSchema,
+  createApiKeySchema,
+  createdApiKeySchema,
   createInvitationSchema,
   invitationListSchema,
   invitationPreviewSchema,
@@ -78,15 +81,27 @@ const idempotencyKey = {
   schema: { type: 'string', minLength: 8, maxLength: 128 },
 };
 
+/** A key is optional, because a browser session works too. */
+const withKey = [{ apiKey: [] }, {}];
+
 export const openApiDocument = {
   openapi: '3.1.0',
   info: {
     title: 'Tracefold API',
     version: '1.0.0',
     description:
-      'Preview. A request acts in the workspace selected in the browser session, or in an anonymous workspace that the first submission creates. API keys are not available yet.',
+      'Preview. A request with an API key acts in the workspace of that key. Without one, it acts in the workspace selected in the browser session, or in an anonymous workspace that the first submission creates.',
   },
   servers: [{ url: '/api/v1' }],
+  components: {
+    securitySchemes: {
+      apiKey: {
+        type: 'http',
+        scheme: 'bearer',
+        description: 'An API key from the workspace page.',
+      },
+    },
+  },
   paths: {
     '/me': {
       get: {
@@ -98,8 +113,9 @@ export const openApiDocument = {
     '/usage': {
       get: {
         operationId: 'getUsage',
+        security: withKey,
         summary: 'Read the plan of the current workspace and what is left of it',
-        responses: { 200: reply('Usage', usageSchema), ...errors(403) },
+        responses: { 200: reply('Usage', usageSchema), ...errors(401, 403) },
       },
     },
     '/workspaces': {
@@ -179,6 +195,31 @@ export const openApiDocument = {
         responses: { 204: reply('Withdrawn'), ...errors(401, 403, 404) },
       },
     },
+    '/workspaces/{id}/api-keys': {
+      parameters: [idParameter],
+      get: {
+        operationId: 'listApiKeys',
+        summary: 'List your API keys, or every key if you manage members',
+        responses: { 200: reply('Keys', apiKeyListSchema), ...errors(401, 403, 404) },
+      },
+      post: {
+        operationId: 'createApiKey',
+        summary: 'Create an API key. This reply is the only one that contains it',
+        requestBody: body(createApiKeySchema),
+        responses: {
+          201: reply('Created', createdApiKeySchema),
+          ...errors(400, 401, 403, 404, 409),
+        },
+      },
+    },
+    '/workspaces/{id}/api-keys/{keyId}': {
+      parameters: [idParameter, pathId('keyId')],
+      delete: {
+        operationId: 'revokeApiKey',
+        summary: 'Revoke an API key at once',
+        responses: { 204: reply('Revoked'), ...errors(401, 403, 404) },
+      },
+    },
     '/workspaces/{id}/audit-events': {
       parameters: [idParameter],
       get: {
@@ -217,18 +258,20 @@ export const openApiDocument = {
     '/analyses': {
       get: {
         operationId: 'listAnalyses',
+        security: withKey,
         summary: 'List analyses in the current workspace, newest first',
         parameters: pageParameters,
-        responses: { 200: reply('One page', analysisListSchema), ...errors(400, 403) },
+        responses: { 200: reply('One page', analysisListSchema), ...errors(400, 401, 403) },
       },
       post: {
         operationId: 'createAnalysis',
+        security: withKey,
         summary: 'Submit source code for static analysis',
         parameters: [idempotencyKey],
         requestBody: body(createAnalysisSchema),
         responses: {
           202: reply('Accepted; poll the analysis until it finishes', analysisSchema),
-          ...errors(400, 402, 403, 409, 413, 422, 429, 503),
+          ...errors(400, 401, 402, 403, 409, 413, 422, 429, 503),
         },
       },
     },
@@ -236,41 +279,46 @@ export const openApiDocument = {
       parameters: [idParameter],
       get: {
         operationId: 'getAnalysis',
+        security: withKey,
         summary: 'Read the status and report of an analysis',
-        responses: { 200: reply('Analysis', analysisSchema), ...errors(403, 404) },
+        responses: { 200: reply('Analysis', analysisSchema), ...errors(401, 403, 404) },
       },
     },
     '/analyses/{id}/cancel': {
       parameters: [idParameter],
       post: {
         operationId: 'cancelAnalysis',
+        security: withKey,
         summary: 'Cancel an analysis that has not finished',
-        responses: { 200: reply('Analysis', analysisSchema), ...errors(403, 404, 409) },
+        responses: { 200: reply('Analysis', analysisSchema), ...errors(401, 403, 404, 409) },
       },
     },
     '/analyses/{id}/source': {
       parameters: [idParameter],
       get: {
         operationId: 'getAnalysisSource',
+        security: withKey,
         summary: 'Read the submitted source while it is retained',
-        responses: { 200: reply('Source', sourceSchema), ...errors(403, 404, 410) },
+        responses: { 200: reply('Source', sourceSchema), ...errors(401, 403, 404, 410) },
       },
       delete: {
         operationId: 'deleteAnalysisSource',
+        security: withKey,
         summary: 'Erase the submitted source and every refactored copy of it',
-        responses: { 204: reply('Erased, or already gone'), ...errors(403, 404) },
+        responses: { 204: reply('Erased, or already gone'), ...errors(401, 403, 404) },
       },
     },
     '/analyses/{id}/refactorings': {
       parameters: [idParameter],
       post: {
         operationId: 'createRefactoring',
+        security: withKey,
         summary: 'Propose a behavior-preserving refactoring',
         parameters: [idempotencyKey],
         requestBody: body(createRefactoringSchema),
         responses: {
           202: reply('Accepted; poll the refactoring until it finishes', refactoringSchema),
-          ...errors(400, 402, 403, 404, 409, 410, 422, 429, 503),
+          ...errors(400, 401, 402, 403, 404, 409, 410, 422, 429, 503),
         },
       },
     },
@@ -278,17 +326,22 @@ export const openApiDocument = {
       parameters: [idParameter],
       get: {
         operationId: 'getRefactoring',
+        security: withKey,
         summary: 'Read the status, checks and proposed output',
-        responses: { 200: reply('Refactoring', refactoringSchema), ...errors(403, 404) },
+        responses: { 200: reply('Refactoring', refactoringSchema), ...errors(401, 403, 404) },
       },
     },
     '/refactorings/{id}/decision': {
       parameters: [idParameter],
       post: {
         operationId: 'decideRefactoring',
+        security: withKey,
         summary: 'Accept or reject a proposed refactoring',
         requestBody: body(decideRefactoringSchema),
-        responses: { 200: reply('Refactoring', refactoringSchema), ...errors(400, 403, 404, 409) },
+        responses: {
+          200: reply('Refactoring', refactoringSchema),
+          ...errors(400, 401, 403, 404, 409),
+        },
       },
     },
   },

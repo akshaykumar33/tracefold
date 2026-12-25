@@ -8,6 +8,7 @@ import {
 } from '@tracefold/contracts';
 import { sql } from 'drizzle-orm';
 import type { NextRequest } from 'next/server';
+import { bearerToken, findApiKey } from './api-keys';
 import { auth } from './auth';
 import { database } from './database';
 import { ApiError, notFound } from './errors';
@@ -32,7 +33,14 @@ async function findUser(request: NextRequest) {
   return session?.user ?? null;
 }
 
+/** Keys are for work, not for managing who may do it. */
+export function refuseApiKey(request: NextRequest): void {
+  if (bearerToken(request) === null) return;
+  throw new ApiError('forbidden', 'An API key cannot do this. Sign in with a browser.');
+}
+
 export async function requireUser(request: NextRequest) {
+  refuseApiKey(request);
   const user = await findUser(request);
   if (!user) throw new ApiError('sign_in_required', 'Sign in to continue.');
   return user;
@@ -81,6 +89,13 @@ export async function findAccess(
   permission: Permission,
   resourceId?: string,
 ): Promise<Access | null> {
+  // A key wins over a cookie, and a bad one is refused instead of ignored.
+  const token = bearerToken(request);
+  if (token !== null) {
+    const access = await findApiKey(token);
+    if (access.permissions.includes(permission)) return access;
+    throw new ApiError('forbidden', 'This API key, or the role of its owner, does not allow this.');
+  }
   const user = await findUser(request);
   if (user) {
     const workspace = await findSignedInWorkspace(request, user.id, resourceId);

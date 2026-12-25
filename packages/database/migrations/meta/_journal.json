@@ -43,6 +43,20 @@
       "when": 1798196314897,
       "tag": "0005_usage_security",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798204920572,
+      "tag": "0006_api_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798204922577,
+      "tag": "0007_api_keys_security",
+      "breakpoints": true
     }
   ]
 }

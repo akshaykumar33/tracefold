@@ -1,5 +1,6 @@
 import type {
   AnalysisReport,
+  ApiKeyAccess,
   AuditAction,
   Declaration,
   JobError,
@@ -206,6 +207,36 @@ export const invitations = pgTable(
       sql`${table.role} in ('admin', 'billing_manager', 'developer', 'reviewer', 'viewer')`,
     ),
     check('invitations_email_check', sql`${table.email} = lower(${table.email})`),
+  ],
+);
+
+/**
+ * For programs. A key acts for the member who made it, and goes when they
+ * leave. Only a hash is stored.
+ */
+export const apiKeys = pgTable(
+  'api_keys',
+  {
+    id: generatedId(),
+    workspaceId: workspaceId(),
+    userId: userId(),
+    name: text('name').notNull(),
+    access: text('access').$type<ApiKeyAccess>().notNull(),
+    tokenHash: bytea('token_hash').notNull().unique(),
+    hint: text('hint').notNull(),
+    createdAt: createdAt(),
+    expiresAt: moment('expires_at').notNull(),
+    lastUsedAt: moment('last_used_at'),
+  },
+  (table) => [
+    index('api_keys_member_idx').on(table.workspaceId, table.userId),
+    index('api_keys_user_idx').on(table.userId),
+    foreignKey({
+      name: 'api_keys_member_fk',
+      columns: [table.workspaceId, table.userId],
+      foreignColumns: [workspaceMembers.workspaceId, workspaceMembers.userId],
+    }).onDelete('cascade'),
+    check('api_keys_access_check', sql`${table.access} in ('read', 'write')`),
   ],
 );
 

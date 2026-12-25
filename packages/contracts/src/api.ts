@@ -144,6 +144,7 @@ export const errorCodeSchema = z.enum([
   'payload_too_large',
   'cross_origin_request',
   'sign_in_required',
+  'invalid_api_key',
   'plan_limit_reached',
   'forbidden',
   'not_found',

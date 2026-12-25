@@ -25,6 +25,7 @@ export const permissionSchema = z.enum([
   'audit:read',
   'workspace:update',
   'workspace:delete',
+  'api_key:create',
 ]);
 export type Permission = z.infer<typeof permissionSchema>;
 
@@ -34,12 +35,13 @@ const reviewer: Permission[] = [
   'refactoring:decide',
   'member:read',
 ];
-const developer: Permission[] = [
+const contributor: Permission[] = [
   ...reviewer,
   'analysis:create',
   'source:erase',
   'refactoring:create',
 ];
+const developer: Permission[] = [...contributor, 'api_key:create'];
 const admin: Permission[] = [...developer, 'member:manage', 'audit:read', 'workspace:update'];
 
 /** The one definition of what each role may do. The server enforces it. */
@@ -53,7 +55,19 @@ export const rolePermissions: Record<WorkspaceRole, readonly Permission[]> = {
 };
 
 /** A visitor without an account works alone, so managing members does not apply. */
-export const guestPermissions: readonly Permission[] = developer;
+export const guestPermissions: readonly Permission[] = contributor;
+
+export const apiKeyAccessSchema = z.enum(['read', 'write']);
+export type ApiKeyAccess = z.infer<typeof apiKeyAccessSchema>;
+
+/**
+ * The most a key can do. What its creator may do at that moment limits it
+ * further. No key can manage members, settings or other keys.
+ */
+export const apiKeyPermissions: Record<ApiKeyAccess, readonly Permission[]> = {
+  read: ['analysis:read', 'source:read', 'member:read'],
+  write: contributor,
+};
 
 export const roles: Record<WorkspaceRole, { label: string; summary: string }> = {
   owner: { label: 'Owner', summary: 'Everything, including deleting the workspace' },
@@ -137,6 +151,34 @@ export type InvitationPreview = z.infer<typeof invitationPreviewSchema>;
 
 export const acceptedInvitationSchema = z.object({ workspace_id: id });
 
+export const apiKeyDaysSchema = z.union([z.literal(30), z.literal(90), z.literal(365)]);
+
+export const createApiKeySchema = z.strictObject({
+  name: workspaceNameSchema,
+  access: apiKeyAccessSchema,
+  expires_in_days: apiKeyDaysSchema.default(90),
+});
+export type CreateApiKey = z.infer<typeof createApiKeySchema>;
+
+export const apiKeySchema = z.object({
+  id,
+  name: z.string(),
+  access: apiKeyAccessSchema,
+  /** The last characters, to tell keys apart. */
+  hint: z.string(),
+  created_by: z.string(),
+  created_at: timestamp,
+  expires_at: timestamp,
+  /** Accurate to a few minutes. Null if the key was never used. */
+  last_used_at: timestamp.nullable(),
+});
+export type ApiKey = z.infer<typeof apiKeySchema>;
+export const apiKeyListSchema = z.object({ data: z.array(apiKeySchema) });
+
+/** The only reply that contains the key itself. */
+export const createdApiKeySchema = apiKeySchema.extend({ token: z.string() });
+export type CreatedApiKey = z.infer<typeof createdApiKeySchema>;
+
 export const auditActionSchema = z.enum([
   'workspace.created',
   'workspace.renamed',
@@ -148,6 +190,8 @@ export const auditActionSchema = z.enum([
   'member.left',
   'source.erased',
   'plan.changed',
+  'api_key.created',
+  'api_key.revoked',
 ]);
 export type AuditAction = z.infer<typeof auditActionSchema>;
 

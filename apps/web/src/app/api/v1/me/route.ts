@@ -1,10 +1,11 @@
 import type { Me } from '@tracefold/contracts';
 import { NextResponse } from 'next/server';
-import { workspacesFor } from '@/server/access';
+import { refuseApiKey, workspacesFor } from '@/server/access';
 import { auth } from '@/server/auth';
 import { route } from '@/server/route';
 
 export const GET = route('GET /me', async (request) => {
+  refuseApiKey(request);
   // Unlike other requests this one extends an ageing session, so pass on the
   // renewed cookie.
   const { headers, response: session } = await auth().api.getSession({
