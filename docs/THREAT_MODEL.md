@@ -14,6 +14,7 @@ more than their role allows, someone guessing passwords or submitting input buil
 | Learning who has an account      | Same reply either way, and the owner of the address is told    | `accounts.test.ts`                      |
 | Stolen reset or invitation link  | Single use, short life, kept out of logs and `Referer`         | `accounts.test.ts`, e2e                 |
 | Sign-in link leading elsewhere   | Only paths on this site are followed                           | `next-path.test.ts`                     |
+| Stolen API key                   | Limited to work in one workspace, expires, revoked at once     | `api-keys.test.ts`, e2e                 |
 | Moving ciphertext between rows   | Workspace and artifact ids are authenticated                   | `crypto.test.ts`, `test_worker.py`      |
 | Submitted code executing         | It is only parsed                                              | By design; there is no code path        |
 | Parser hang or crash             | Child process, 20 s deadline, no credentials                   | `test_isolation.py`                     |
@@ -36,4 +37,6 @@ more than their role allows, someone guessing passwords or submitting input buil
 - Expired source is unreadable at once, but its ciphertext is cleared only while a worker runs.
 - A visitor who clears cookies gets a new daily allowance, and anyone with an account can start
   another organization with its own trial. The hourly limit per address is the only brake.
+- A stolen API key works until someone revokes it or it expires. The workspace sees when a key was last
+  used, but not from where.
 - No independent security review has been done.

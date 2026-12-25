@@ -32,6 +32,7 @@ A person can belong to several workspaces, with one role in each.
 | Read source                    | yes   | yes           | yes       | yes      |        |                 |
 | Decide on refactorings         | yes   | yes           | yes       | yes      |        |                 |
 | Submit code, refactor, erase   | yes   | yes           | yes       |          |        |                 |
+| Create API keys                | yes   | yes           | yes       |          |        |                 |
 | Manage members, see activity   | yes   | yes           |           |          |        |                 |
 | Rename the workspace           | yes   | yes           |           |          |        |                 |
 | Delete it, or appoint an owner | yes   |               |           |          |        |                 |
@@ -40,6 +41,21 @@ A workspace always keeps an owner. A database trigger enforces this, even when t
 
 Invitations are for one address, work once, and expire after 7 days. The token is stored as a hash
 and travels in the part of the link that browsers do not send to servers.
+
+## API keys
+
+A key lets a program act for the member who made it, in one workspace.
+
+- It has 256 random bits and starts with `tracefold_`, so a leak is easy to recognise. It is shown once
+  and stored as a keyed hash.
+- It is for reading, or for reading, submitting, refactoring and erasing. The member's current role
+  limits it further, so a demotion takes effect at once.
+- It cannot see or manage members, settings, accounts or keys. A stolen key cannot make another one.
+- It expires after 30, 90 or 365 days, and is deleted when the member leaves.
+- Members see and revoke their own keys. Whoever manages members sees and can revoke everyone's.
+- Creating and revoking are in the activity log. A member can have 20 keys in a workspace.
+
+[ADR 0010](adr/0010-api-keys-act-for-a-member.md) has the reasons.
 
 ## Tenancy
 
@@ -62,4 +78,4 @@ tables, which belong to no workspace. The worker cannot.
 
 ## Not built
 
-OAuth, single sign-on, passkeys, custom roles and API keys.
+OAuth, single sign-on, passkeys and custom roles.

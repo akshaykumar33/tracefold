@@ -25,6 +25,8 @@ The reference is generated from `packages/contracts`: run the app and open
 | `PATCH`, `DELETE …/members/{userId}`      | Changes a role, or removes someone                  |
 | `GET`, `POST …/invitations`               | Lists or sends invitations                          |
 | `DELETE …/invitations/{invitationId}`     | Withdraws one                                       |
+| `GET`, `POST …/api-keys`                  | Lists or creates API keys                           |
+| `DELETE …/api-keys/{keyId}`               | Revokes one                                         |
 | `GET …/audit-events`                      | Changes to the workspace, newest first              |
 | `POST /api/v1/invitations/preview`        | What an invitation offers                           |
 | `POST /api/v1/invitations/accept`         | Joins the workspace                                 |
@@ -35,7 +37,15 @@ Its errors have a different shape: `{ "code", "message" }`.
 
 `GET /api/health/live` says the process is up. `GET /api/health/ready` also checks the database.
 
-## Example
+## Example with a key
+
+Create a key on the workspace page. The page `/docs/api` explains this for customers.
+
+```sh
+curl -s http://localhost:3100/api/v1/usage -H "Authorization: Bearer $TRACEFOLD_KEY"
+```
+
+## Example without an account
 
 ```sh
 curl -s -c cookies.txt http://localhost:3100/api/v1/analyses \
@@ -49,7 +59,10 @@ Then poll `GET /api/v1/analyses/{id}` with `-b cookies.txt` until `status` is `S
 ## Conventions
 
 - **Identity.** Signing in sets an `HttpOnly` cookie. Without an account, the first submission sets one
-  for a 24-hour workspace. API keys are planned.
+  for a 24-hour workspace. A program sends `Authorization: Bearer` with an API key instead.
+- **API keys.** A key works on usage, analyses and refactorings, in its own workspace. Everything else
+  answers `403`. A wrong key answers `401`, even if the request also has a valid cookie. See
+  [ACCESS](ACCESS.md#api-keys).
 - **Active workspace.** New analyses and the list use the workspace chosen last. Everything else
   follows the resource, so a link works whichever workspace is active.
 - **Permissions.** `allowed_actions` on an analysis lists what the caller may do. See
@@ -83,7 +96,7 @@ Branch on `code`, never on `message`.
 | Status | Codes                                             |
 | ------ | ------------------------------------------------- |
 | 400    | `invalid_request`                                 |
-| 401    | `sign_in_required`                                |
+| 401    | `sign_in_required`, `invalid_api_key`             |
 | 402    | `plan_limit_reached`                              |
 | 403    | `cross_origin_request`, `forbidden`               |
 | 404    | `not_found`                                       |

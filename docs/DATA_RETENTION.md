@@ -9,6 +9,7 @@
 | Sessions, with the browser's name         | 24 hours without an account, 7 days after last use with one                              |
 | Confirmation and reset links              | One hour                                                                                 |
 | Unanswered invitations                    | 7 days                                                                                   |
+| API keys, as a hash                       | Until revoked, or until the member leaves. Expired keys stay listed                      |
 | Audit log                                 | Until the workspace is deleted. A deleted account no longer appears by name as the actor |
 | Idempotency keys                          | Until they expire                                                                        |
 | Hashed client address                     | About one day                                                                            |

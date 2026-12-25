@@ -10,6 +10,6 @@ Order follows the project brief. A phase is done when its features are tested an
 | 3 Commercial              | Plans, seats, metering, payments                                | Tested locally. Payments remain               | Prices, a payment provider account           |
 | 4 AI intelligence         | Data set, model, calibration, release gates                     | Not started                                   | Agreed gates, licensed data, compute budget  |
 | 5 Advanced refactoring    | More rules and languages, sandboxed type checks and tests       | Not started                                   | A decision on running customer code          |
-| 6 Integrations            | GitHub, editor extension, API keys, documentation site          | Not started                                   | Application registrations                    |
+| 6 Integrations            | GitHub, editor extension, API keys, documentation site          | API keys and guide tested locally             | Application registrations                    |
 | 7 Hardening               | Load tests, observability, external security review, deployment | Not started                                   | Cloud account and budget                     |
 | 8 Enterprise              | Single sign-on, provisioning, data residency                    | Not started                                   | A customer who needs it                      |
