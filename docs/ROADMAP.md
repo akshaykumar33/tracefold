@@ -4,7 +4,7 @@ Order follows the project brief. A phase is done when its features are tested an
 
 | Phase                     | Scope                                                           | State                             | Needs from the owner                         |
 | ------------------------- | --------------------------------------------------------------- | --------------------------------- | -------------------------------------------- |
-| 0 Foundation              | Repository, policy, tooling, CI definition                      | Local work done                   | A GitHub repository, to run CI               |
+| 0 Foundation              | Repository, policy, tooling, CI definition                      | Local work done                   | A first passing CI run                       |
 | 1 Vertical slice          | Analyse, report, refactor, compare, erase                       | Tested locally                    | Nothing                                      |
 | 2 Accounts and workspaces | Sign-in, organizations, invitations, roles, audit log           | Tested locally. OAuth remains     | OAuth and email credentials, for those parts |
 | 3 Commercial              | Plans, seats, metering, payments                                | Tested locally. Payments remain   | Prices, a payment provider account           |
