@@ -25,6 +25,7 @@ end-to-end worker would take jobs that the API tests queue.
 | A metric or finding               | `services/analysis/tests/test_analysis.py`                 |
 | A transformation                  | `services/analysis/tests/test_refactoring.py`              |
 | Queue behaviour                   | `services/analysis/tests/test_worker.py`                   |
+| Custom roles                      | `apps/web/src/server/roles.test.ts`, on a real database    |
 | API keys                          | `apps/web/src/server/api-keys.test.ts`, on a real database |
 | Something only a browser can show | `apps/web/e2e`                                             |
 

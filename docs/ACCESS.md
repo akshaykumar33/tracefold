@@ -35,7 +35,21 @@ A person can belong to several workspaces, with one role in each.
 | Create API keys                | yes   | yes           | yes       |          |        |                 |
 | Manage members, see activity   | yes   | yes           |           |          |        |                 |
 | Rename the workspace           | yes   | yes           |           |          |        |                 |
+| Define custom roles            | yes   | yes           |           |          |        |                 |
 | Delete it, or appoint an owner | yes   |               |           |          |        |                 |
+
+### Custom roles
+
+An organization can define up to 20 roles from the same permissions. Two can never be part of one:
+deleting the workspace, and defining roles. A constraint in the database refuses them as well.
+
+- A permission brings what it needs. Deciding on refactorings includes reading the source, for example.
+- **Nobody can give, change or remove a role that allows more than their own.** Without this rule, managing
+  members would be a way to gain everything else. It is also why only an owner can appoint an owner.
+- A change applies to everyone with the role on their next request, and to their API keys.
+- A role that a member or a pending invitation has cannot be deleted.
+
+`permissionsOf` in `apps/web/src/server/roles.ts` is the only place that turns a role into permissions.
 
 A workspace always keeps an owner. A database trigger enforces this, even when two leave at once.
 
@@ -78,4 +92,4 @@ tables, which belong to no workspace. The worker cannot.
 
 ## Not built
 
-OAuth, single sign-on, passkeys and custom roles.
+OAuth, single sign-on and passkeys.

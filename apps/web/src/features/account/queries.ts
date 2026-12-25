@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { rolePermissions, type Permission, type Workspace } from '@tracefold/contracts';
+import type { Permission, Workspace } from '@tracefold/contracts';
 import { api } from '@/lib/api-client';
 
 export const useMe = () => useQuery({ queryKey: ['me'], queryFn: api.me });
@@ -12,4 +12,4 @@ export function useActiveWorkspace(): Workspace | undefined {
 }
 
 export const can = (workspace: Workspace, permission: Permission): boolean =>
-  rolePermissions[workspace.role].includes(permission);
+  workspace.permissions.includes(permission);

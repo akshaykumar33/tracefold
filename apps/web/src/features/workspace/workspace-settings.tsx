@@ -13,6 +13,7 @@ import { api } from '@/lib/api-client';
 import { leaveTo } from '@/lib/next-path';
 import { Activity } from './activity';
 import { ApiKeys } from './api-keys';
+import { CustomRoles } from './custom-roles';
 import { Invitations } from './invitations';
 import { Members } from './members';
 
@@ -69,6 +70,14 @@ function Settings({ workspace, me }: { workspace: Workspace; me: SignedInMe }) {
       {isOrganization && can(workspace, 'member:manage') && (
         <Section title="Invite someone" description="They get an email with a link for 7 days.">
           <Invitations workspace={workspace} />
+        </Section>
+      )}
+      {isOrganization && can(workspace, 'role:manage') && (
+        <Section
+          title="Custom roles"
+          description="For when none of the built-in roles fits. Only owners and administrators can define them."
+        >
+          <CustomRoles workspace={workspace} />
         </Section>
       )}
       <ApiKeys workspace={workspace} />

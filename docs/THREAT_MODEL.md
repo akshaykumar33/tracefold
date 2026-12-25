@@ -10,6 +10,7 @@ more than their role allows, someone guessing passwords or submitting input buil
 | Reading another workspace's code | Row-level security, `404` for anything outside the workspace   | `isolation.test.ts`, `api.test.ts`, e2e |
 | Stolen database copy             | AES-256-GCM, key held outside the database                     | `crypto.test.ts`, `test_worker.py`      |
 | Doing more than a role allows    | Permission check on every request, in the resource's workspace | `accounts.test.ts`, e2e                 |
+| Giving oneself a stronger role   | Nobody can hand out more than they have                        | `roles.test.ts`, `contracts.test.ts`    |
 | Guessing passwords or codes      | Limits per address and per account, optional second factor     | `accounts.test.ts`                      |
 | Learning who has an account      | Same reply either way, and the owner of the address is told    | `accounts.test.ts`                      |
 | Stolen reset or invitation link  | Single use, short life, kept out of logs and `Referer`         | `accounts.test.ts`, e2e                 |

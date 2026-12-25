@@ -1,11 +1,12 @@
 'use client';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { type AuditEvent, roles, type WorkspaceRole } from '@tracefold/contracts';
+import { type AuditEvent, type BuiltInRole, roles } from '@tracefold/contracts';
 import { Button } from '@/components/button';
 import { api } from '@/lib/api-client';
 
-const roleLabel = (role: string | undefined) => roles[role as WorkspaceRole]?.label ?? role;
+/** A custom role is recorded by its name, which is never that of a built-in one. */
+const roleLabel = (role: string | undefined) => roles[role as BuiltInRole]?.label ?? role;
 
 function describe({ action, details }: AuditEvent): string {
   switch (action) {
@@ -33,6 +34,12 @@ function describe({ action, details }: AuditEvent): string {
       return `created the API key ${details.name}`;
     case 'api_key.revoked':
       return `revoked the API key ${details.name}`;
+    case 'role.created':
+      return `created the role ${details.role}`;
+    case 'role.changed':
+      return `changed the role ${details.role}`;
+    case 'role.deleted':
+      return `deleted the role ${details.role}`;
   }
 }
 

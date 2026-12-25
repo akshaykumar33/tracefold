@@ -4,6 +4,13 @@ import { createAnalysisSchema, MAX_SOURCE_BYTES } from './api';
 import { languageForFilename } from './languages';
 import { openApiDocument } from './openapi';
 import { generatedFiles, serialize } from './schemas';
+import {
+  changeRoleSchema,
+  covers,
+  grantablePermissionSchema,
+  rolePermissions,
+  saveCustomRoleSchema,
+} from './workspaces';
 
 describe('generated schemas', () => {
   it.each(Object.keys(generatedFiles))('%s matches the Zod source', (name) => {
@@ -69,4 +76,38 @@ it('gives every operation a unique operationId', () => {
   const ids = [...text.matchAll(/"operationId":"(\w+)"/g)].map((match) => match[1]);
   expect(ids.length).toBeGreaterThan(8);
   expect(new Set(ids).size).toBe(ids.length);
+});
+
+describe('custom roles', () => {
+  const save = (name: string, permissions: string[] = []) =>
+    saveCustomRoleSchema.safeParse({ name, permissions });
+
+  it('add what a permission needs, so a role is never half usable', () => {
+    expect(save('Auditor', ['refactoring:decide']).data?.permissions).toEqual([
+      ...['analysis:read', 'source:read', 'refactoring:decide', 'member:read'],
+    ]);
+  });
+
+  it.each(['workspace:delete', 'role:manage'])('cannot allow %s', (permission) => {
+    expect(save('Auditor', [permission]).success).toBe(false);
+  });
+
+  it.each(['owner', 'Administrator', 'CUSTOM', ' Viewer '])('cannot be called %j', (name) => {
+    expect(save(name).success).toBe(false);
+  });
+
+  it('allow nothing that those who define them lack', () => {
+    for (const role of ['owner', 'admin'] as const) {
+      expect(covers(rolePermissions[role], grantablePermissionSchema.options)).toBe(true);
+    }
+  });
+
+  it('are named exactly when the role is custom', () => {
+    const custom_role_id = '4faf2db8-e27a-4db8-bf99-30be25ab5a1a';
+    const parses = (body: object) => changeRoleSchema.safeParse(body).success;
+    expect(parses({ role: 'viewer' })).toBe(true);
+    expect(parses({ role: 'custom', custom_role_id })).toBe(true);
+    expect(parses({ role: 'custom' })).toBe(false);
+    expect(parses({ role: 'viewer', custom_role_id })).toBe(false);
+  });
 });

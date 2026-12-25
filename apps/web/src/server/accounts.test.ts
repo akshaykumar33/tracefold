@@ -1,10 +1,11 @@
-import type {
-  AnalysisList,
-  AuditEventList,
-  Invitation,
-  Member,
-  Workspace,
-  WorkspaceRole,
+import {
+  type AnalysisList,
+  type AuditEventList,
+  type Invitation,
+  type Member,
+  rolePermissions,
+  type Workspace,
+  type WorkspaceRole,
 } from '@tracefold/contracts';
 import { analyses, createDatabase, sessions, users } from '@tracefold/database';
 import { testDatabaseUrls } from '@tracefold/database/testing';
@@ -336,6 +337,7 @@ describe('invitations', () => {
     const preview = await new Visitor().call(postPreview, { method: 'POST', body: { token } });
     expect(await preview.json()).toEqual({
       ...{ workspace_name: 'Team', email: guest.email, role: 'reviewer' },
+      ...{ role_name: 'Reviewer', permissions: rolePermissions.reviewer },
     });
     expect((await accept(stranger, token)).status).toBe(403);
     expect((await accept(guest, token)).status).toBe(200);

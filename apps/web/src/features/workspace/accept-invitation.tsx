@@ -3,6 +3,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { roles } from '@tracefold/contracts';
 import Link from 'next/link';
+import { listPermissions } from './role-select';
 import { useEffect } from 'react';
 import { Button, buttonClass } from '@/components/button';
 import { Notice } from '@/components/notice';
@@ -59,11 +60,12 @@ export function AcceptInvitation() {
       </AuthPage>
     );
   }
-  const { workspace_name, email, role } = invitation.data;
+  const { workspace_name, email, role, role_name, permissions } = invitation.data;
   return (
     <AuthPage title={`Join ${workspace_name}`}>
       <p className="text-muted">
-        {email} was invited as {roles[role].label}. {roles[role].summary}.
+        {email} was invited as {role_name}.{' '}
+        {role === 'custom' ? listPermissions(permissions) : roles[role].summary}.
       </p>
       {!me.user ? (
         <div className="grid gap-4">

@@ -6,6 +6,7 @@ import {
   apiKeys,
   auditEvents,
   createDatabase,
+  customRoles,
   invitations,
   sessions,
   users,
@@ -121,7 +122,7 @@ describe('API keys', () => {
     expect(await useKey(app, theirs.tokenHash)).toEqual([
       {
         ...{ workspace_id: theirs.workspaceId, user_id: theirs.user },
-        ...{ access: 'write', role: 'developer' },
+        ...{ access: 'write', role: 'developer', custom_permissions: null },
       },
     ]);
     expect(await useKey(app, randomBytes(32))).toEqual([]);
@@ -153,6 +154,61 @@ describe('API keys', () => {
     const { tokenHash } = await createKey();
     expect(await failure(useKey(worker, tokenHash))).toContain('permission denied');
     expect(await failure(worker.select().from(apiKeys))).toContain('permission denied');
+  });
+});
+
+describe('custom roles', () => {
+  async function createRole(permissions: string[] = ['member:read']) {
+    const user = await createUser();
+    const workspaceId = await createOrganization([[user, 'owner']]);
+    const id = randomUUID();
+    const role = { id, workspaceId, name: 'Auditor', permissions: permissions as ['member:read'] };
+    await withWorkspace(app, workspaceId, (tx) => tx.insert(customRoles).values(role));
+    return { id, workspaceId, user };
+  }
+
+  it('stay in their workspace', async () => {
+    const [mine, theirs] = [await createRole(), await createRole()];
+    const visible = await withWorkspace(app, mine.workspaceId, (tx) =>
+      tx.select().from(customRoles),
+    );
+    expect(visible.map(({ id }) => id)).toEqual([mine.id]);
+    expect(await app.select().from(customRoles)).toEqual([]);
+
+    const member = { userId: await createUser(), role: 'custom' as const };
+    const borrow = withWorkspace(app, mine.workspaceId, (tx) =>
+      tx
+        .insert(workspaceMembers)
+        .values({ ...member, workspaceId: mine.workspaceId, customRoleId: theirs.id }),
+    );
+    expect(await failure(borrow)).toContain('workspace_members_custom_role_fk');
+  });
+
+  it.each(['workspace:delete', 'role:manage'])(
+    'are refused if they allow %s',
+    async (permission) => {
+      expect(await failure(createRole([permission]))).toContain('custom_roles_permissions_check');
+    },
+  );
+
+  it('cannot be deleted while a member has one, unless the workspace goes too', async () => {
+    const { id, workspaceId } = await createRole();
+    const userId = await createUser();
+    await withWorkspace(app, workspaceId, (tx) =>
+      tx.insert(workspaceMembers).values({ workspaceId, userId, role: 'custom', customRoleId: id }),
+    );
+    const { rows } = await app.execute(
+      sql`select role, custom_name, custom_permissions from workspaces_of(${userId})`,
+    );
+    expect(rows).toEqual([
+      { role: 'custom', custom_name: 'Auditor', custom_permissions: ['member:read'] },
+    ]);
+    const remove = withWorkspace(app, workspaceId, (tx) => tx.delete(customRoles));
+    expect(await failure(remove)).toContain('workspace_members_custom_role_fk');
+    await withWorkspace(app, workspaceId, (tx) =>
+      tx.delete(workspaces).where(eq(workspaces.id, workspaceId)),
+    );
+    expect(await owner.select().from(customRoles).where(eq(customRoles.id, id))).toEqual([]);
   });
 });
 

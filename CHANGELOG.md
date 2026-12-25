@@ -17,6 +17,7 @@ Nothing has been released yet.
 - Organizations with invitations, six roles and an audit log.
 - Plans with monthly allowances and seats, a trial for organizations, usage on the workspace and
   analyzer pages, a pricing page, and a command to set a plan.
+- Custom roles, which can never allow more than whoever hands them out has.
 - API keys that expire, for reading or for submitting too, and a guide to the API.
 - A versioned HTTP API with an OpenAPI document.
 - Landing, analyzer, report, language and methodology pages, in light and dark themes.

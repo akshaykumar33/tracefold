@@ -19,12 +19,15 @@ import {
   createApiKeySchema,
   createdApiKeySchema,
   createInvitationSchema,
+  customRoleListSchema,
+  customRoleSchema,
   invitationListSchema,
   invitationPreviewSchema,
   invitationSchema,
   invitationTokenSchema,
   memberListSchema,
   meSchema,
+  saveCustomRoleSchema,
   saveWorkspaceSchema,
   workspaceSchema,
 } from './workspaces';
@@ -168,6 +171,34 @@ export const openApiDocument = {
         operationId: 'removeMember',
         summary: 'Remove a member, or leave the workspace',
         responses: { 204: reply('Removed'), ...errors(401, 403, 404, 409) },
+      },
+    },
+    '/workspaces/{id}/roles': {
+      parameters: [idParameter],
+      get: {
+        operationId: 'listCustomRoles',
+        summary: 'List the roles this workspace defined itself',
+        responses: { 200: reply('Roles', customRoleListSchema), ...errors(401, 403, 404) },
+      },
+      post: {
+        operationId: 'createCustomRole',
+        summary: 'Define a role. Permissions that the chosen ones need are added',
+        requestBody: body(saveCustomRoleSchema),
+        responses: { 201: reply('Created', customRoleSchema), ...errors(400, 401, 403, 404, 409) },
+      },
+    },
+    '/workspaces/{id}/roles/{roleId}': {
+      parameters: [idParameter, pathId('roleId')],
+      put: {
+        operationId: 'saveCustomRole',
+        summary: 'Change a role, for everyone who has it, at once',
+        requestBody: body(saveCustomRoleSchema),
+        responses: { 200: reply('Saved', customRoleSchema), ...errors(400, 401, 403, 404, 409) },
+      },
+      delete: {
+        operationId: 'deleteCustomRole',
+        summary: 'Delete a role that nobody has',
+        responses: { 204: reply('Deleted'), ...errors(401, 403, 404, 409) },
       },
     },
     '/workspaces/{id}/invitations': {

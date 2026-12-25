@@ -7,7 +7,6 @@ import {
   type CreateApiKey,
   type CreatedApiKey,
   type Permission,
-  rolePermissions,
   type Workspace,
   type WorkspaceRole,
 } from '@tracefold/contracts';
@@ -18,6 +17,7 @@ import { recordEvent } from './audit';
 import { keyedHash } from './crypto';
 import { database } from './database';
 import { ApiError, notFound } from './errors';
+import { permissionsOf } from './roles';
 import { lockWorkspace } from './usage';
 
 /** Lets people and secret scanners recognise a leaked key. */
@@ -36,6 +36,7 @@ interface KeyRow extends Record<string, unknown> {
   user_id: string;
   access: ApiKeyAccess;
   role: WorkspaceRole;
+  custom_permissions: string[] | null;
 }
 
 /** What a key may do now: its own limit, and what its owner's role allows. */
@@ -50,8 +51,9 @@ export async function findApiKey(token: string) {
   if (!key) {
     throw new ApiError('invalid_api_key', 'This API key is wrong, expired or was revoked.');
   }
+  const held = permissionsOf(key.role, key.custom_permissions);
   const permissions: readonly Permission[] = apiKeyPermissions[key.access].filter((permission) =>
-    rolePermissions[key.role].includes(permission),
+    held.includes(permission),
   );
   return { workspaceId: key.workspace_id, userId: key.user_id, permissions };
 }
@@ -71,9 +73,7 @@ const toApiKey = (row: typeof apiKeys.$inferSelect, createdBy: string): ApiKey =
 const isManageable = (workspace: Workspace, userId: string) =>
   and(
     eq(apiKeys.workspaceId, workspace.id),
-    rolePermissions[workspace.role].includes('member:manage')
-      ? undefined
-      : eq(apiKeys.userId, userId),
+    workspace.permissions.includes('member:manage') ? undefined : eq(apiKeys.userId, userId),
   );
 
 export function listApiKeys(workspace: Workspace, userId: string): Promise<ApiKey[]> {

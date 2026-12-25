@@ -3,7 +3,7 @@ import { z } from 'zod';
 const id = z.uuid();
 const timestamp = z.iso.datetime();
 
-export const workspaceRoleSchema = z.enum([
+export const builtInRoleSchema = z.enum([
   'owner',
   'admin',
   'billing_manager',
@@ -11,6 +11,10 @@ export const workspaceRoleSchema = z.enum([
   'reviewer',
   'viewer',
 ]);
+export type BuiltInRole = z.infer<typeof builtInRoleSchema>;
+
+/** `custom` stands for a role that the workspace defined itself. */
+export const workspaceRoleSchema = z.enum([...builtInRoleSchema.options, 'custom']);
 export type WorkspaceRole = z.infer<typeof workspaceRoleSchema>;
 
 export const permissionSchema = z.enum([
@@ -26,6 +30,7 @@ export const permissionSchema = z.enum([
   'workspace:update',
   'workspace:delete',
   'api_key:create',
+  'role:manage',
 ]);
 export type Permission = z.infer<typeof permissionSchema>;
 
@@ -42,10 +47,16 @@ const contributor: Permission[] = [
   'refactoring:create',
 ];
 const developer: Permission[] = [...contributor, 'api_key:create'];
-const admin: Permission[] = [...developer, 'member:manage', 'audit:read', 'workspace:update'];
+const admin: Permission[] = [
+  ...developer,
+  'member:manage',
+  'audit:read',
+  'workspace:update',
+  'role:manage',
+];
 
 /** The one definition of what each role may do. The server enforces it. */
-export const rolePermissions: Record<WorkspaceRole, readonly Permission[]> = {
+export const rolePermissions: Record<BuiltInRole, readonly Permission[]> = {
   owner: [...admin, 'workspace:delete'],
   admin,
   billing_manager: ['member:read'],
@@ -53,6 +64,39 @@ export const rolePermissions: Record<WorkspaceRole, readonly Permission[]> = {
   reviewer,
   viewer: ['analysis:read', 'member:read'],
 };
+
+/** Whether someone with `held` may hand out `given`. Nobody can give more than they have. */
+export const covers = (held: readonly Permission[], given: readonly Permission[]): boolean =>
+  given.every((permission) => held.includes(permission));
+
+/**
+ * What a custom role can allow. Deleting the workspace stays with owners, and
+ * defining roles with owners and administrators, who hold all of these.
+ */
+export const grantablePermissionSchema = permissionSchema.exclude([
+  'workspace:delete',
+  'role:manage',
+]);
+export type GrantablePermission = z.infer<typeof grantablePermissionSchema>;
+
+/** A permission that is useless, or misleading, without another. */
+const prerequisites: Partial<Record<GrantablePermission, GrantablePermission[]>> = {
+  'analysis:create': ['analysis:read'],
+  'source:read': ['analysis:read'],
+  'source:erase': ['analysis:read'],
+  'refactoring:create': ['analysis:read', 'source:read'],
+  'refactoring:decide': ['analysis:read', 'source:read'],
+  'api_key:create': ['analysis:read'],
+};
+
+/** Adds what the chosen permissions need. Every member can see the others. */
+export function withPrerequisites(chosen: readonly GrantablePermission[]): GrantablePermission[] {
+  const all = new Set<GrantablePermission>(['member:read']);
+  for (const permission of chosen) {
+    for (const each of [permission, ...(prerequisites[permission] ?? [])]) all.add(each);
+  }
+  return grantablePermissionSchema.options.filter((permission) => all.has(permission));
+}
 
 /** A visitor without an account works alone, so managing members does not apply. */
 export const guestPermissions: readonly Permission[] = contributor;
@@ -69,7 +113,7 @@ export const apiKeyPermissions: Record<ApiKeyAccess, readonly Permission[]> = {
   write: contributor,
 };
 
-export const roles: Record<WorkspaceRole, { label: string; summary: string }> = {
+export const roles: Record<BuiltInRole, { label: string; summary: string }> = {
   owner: { label: 'Owner', summary: 'Everything, including deleting the workspace' },
   admin: { label: 'Administrator', summary: 'Manage members and all work' },
   billing_manager: { label: 'Billing manager', summary: 'See members, but no code or reports' },
@@ -84,11 +128,59 @@ export const workspaceNameSchema = z
   .min(1, 'Enter a name.')
   .max(80, 'Use at most 80 characters.');
 
+/** The role someone has, in a reply. */
+const heldRole = {
+  role: workspaceRoleSchema,
+  /** Set when `role` is `custom`. */
+  custom_role_id: id.nullable(),
+  /** To show to people. */
+  role_name: z.string(),
+  permissions: z.array(permissionSchema),
+};
+
+/** The role to give someone, in a request. */
+const givenRole = {
+  role: workspaceRoleSchema,
+  custom_role_id: id.optional(),
+};
+const namesOneRole = ({
+  role,
+  custom_role_id,
+}: {
+  role: WorkspaceRole;
+  custom_role_id?: string | undefined;
+}) => (role === 'custom') === (custom_role_id !== undefined);
+const roleIssue = {
+  path: ['custom_role_id'],
+  message: 'Send custom_role_id together with the role "custom", and only then.',
+};
+
+const isBuiltInName = (name: string) =>
+  [...builtInRoleSchema.options, 'custom', ...Object.values(roles).map(({ label }) => label)].some(
+    (taken) => taken.toLowerCase() === name.toLowerCase(),
+  );
+
+export const saveCustomRoleSchema = z.strictObject({
+  name: workspaceNameSchema.refine((name) => !isBuiltInName(name), 'This is a built-in role.'),
+  /** What these need is added to them. */
+  permissions: z.array(grantablePermissionSchema).max(20).transform(withPrerequisites),
+});
+export type SaveCustomRole = z.input<typeof saveCustomRoleSchema>;
+
+export const customRoleSchema = z.object({
+  id,
+  name: z.string(),
+  permissions: z.array(permissionSchema),
+  members: z.int(),
+});
+export type CustomRole = z.infer<typeof customRoleSchema>;
+export const customRoleListSchema = z.object({ data: z.array(customRoleSchema) });
+
 export const workspaceSchema = z.object({
   id,
   name: z.string(),
   kind: z.enum(['personal', 'organization']),
-  role: workspaceRoleSchema,
+  ...heldRole,
 });
 export type Workspace = z.infer<typeof workspaceSchema>;
 
@@ -113,25 +205,30 @@ export const memberSchema = z.object({
   user_id: id,
   name: z.string(),
   email: z.string(),
-  role: workspaceRoleSchema,
+  ...heldRole,
   joined_at: timestamp,
 });
 export type Member = z.infer<typeof memberSchema>;
 export const memberListSchema = z.object({ data: z.array(memberSchema) });
 
-export const changeRoleSchema = z.strictObject({ role: workspaceRoleSchema });
+export const changeRoleSchema = z.strictObject(givenRole).refine(namesOneRole, roleIssue);
+export type ChangeRole = z.input<typeof changeRoleSchema>;
 
 export const invitableRoleSchema = workspaceRoleSchema.exclude(['owner']);
-export const createInvitationSchema = z.strictObject({
-  email: z.email('Enter an email address.').max(254).toLowerCase(),
-  role: invitableRoleSchema,
-});
+export const createInvitationSchema = z
+  .strictObject({
+    ...givenRole,
+    email: z.email('Enter an email address.').max(254).toLowerCase(),
+    role: invitableRoleSchema,
+  })
+  .refine(namesOneRole, roleIssue);
 export type CreateInvitation = z.infer<typeof createInvitationSchema>;
 
 export const invitationSchema = z.object({
   id,
   email: z.string(),
   role: invitableRoleSchema,
+  role_name: z.string(),
   created_at: timestamp,
   expires_at: timestamp,
 });
@@ -146,6 +243,8 @@ export const invitationPreviewSchema = z.object({
   workspace_name: z.string(),
   email: z.string(),
   role: invitableRoleSchema,
+  role_name: z.string(),
+  permissions: z.array(permissionSchema),
 });
 export type InvitationPreview = z.infer<typeof invitationPreviewSchema>;
 
@@ -192,6 +291,9 @@ export const auditActionSchema = z.enum([
   'plan.changed',
   'api_key.created',
   'api_key.revoked',
+  'role.created',
+  'role.changed',
+  'role.deleted',
 ]);
 export type AuditAction = z.infer<typeof auditActionSchema>;
 

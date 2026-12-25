@@ -5,7 +5,10 @@ import {
   type AuditEventList,
   type CreateAnalysis,
   type CreateApiKey,
+  type ChangeRole,
   type CreatedApiKey,
+  type CustomRole,
+  type SaveCustomRole,
   type ErrorCode,
   type CreateInvitation,
   errorResponseSchema,
@@ -17,7 +20,6 @@ import {
   type RefactoringMode,
   type Usage,
   type Workspace,
-  type WorkspaceRole,
 } from '@tracefold/contracts';
 
 export class RequestError extends Error {
@@ -86,8 +88,8 @@ export const api = {
   selectWorkspace: (id: string) => ok(send('POST', `/workspaces/${id}/select`)),
   members: async (id: string) =>
     (await json<{ data: Member[] }>(send('GET', `/workspaces/${id}/members`))).data,
-  changeRole: (id: string, userId: string, role: WorkspaceRole) =>
-    ok(send('PATCH', `/workspaces/${id}/members/${userId}`, { role })),
+  changeRole: (id: string, userId: string, role: ChangeRole) =>
+    ok(send('PATCH', `/workspaces/${id}/members/${userId}`, role)),
   removeMember: (id: string, userId: string) =>
     ok(send('DELETE', `/workspaces/${id}/members/${userId}`)),
   invitations: async (id: string) =>
@@ -96,6 +98,14 @@ export const api = {
     json<Invitation>(send('POST', `/workspaces/${id}/invitations`, invitation)),
   revokeInvitation: (id: string, invitationId: string) =>
     ok(send('DELETE', `/workspaces/${id}/invitations/${invitationId}`)),
+  customRoles: async (id: string) =>
+    (await json<{ data: CustomRole[] }>(send('GET', `/workspaces/${id}/roles`))).data,
+  createCustomRole: (id: string, role: SaveCustomRole) =>
+    json<CustomRole>(send('POST', `/workspaces/${id}/roles`, role)),
+  saveCustomRole: (id: string, roleId: string, role: SaveCustomRole) =>
+    json<CustomRole>(send('PUT', `/workspaces/${id}/roles/${roleId}`, role)),
+  deleteCustomRole: (id: string, roleId: string) =>
+    ok(send('DELETE', `/workspaces/${id}/roles/${roleId}`)),
   apiKeys: async (id: string) =>
     (await json<{ data: ApiKey[] }>(send('GET', `/workspaces/${id}/api-keys`))).data,
   createApiKey: (id: string, key: CreateApiKey) =>

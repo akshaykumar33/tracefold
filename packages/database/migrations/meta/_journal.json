@@ -57,6 +57,20 @@
       "when": 1798204922577,
       "tag": "0007_api_keys_security",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798205403596,
+      "tag": "0008_custom_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798205405865,
+      "tag": "0009_custom_roles_security",
+      "breakpoints": true
     }
   ]
 }
