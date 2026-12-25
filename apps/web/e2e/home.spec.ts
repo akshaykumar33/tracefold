@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { openPalette } from './checks';
 
-test.beforeEach(({ page }) => page.goto('/'));
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  // Once this works, the demos respond too.
+  const field = await openPalette(page);
+  await page.keyboard.press('Escape');
+  await expect(field).toBeHidden();
+});
 
 test('counts the lines that are declared, by keyboard and mouse', async ({ page }) => {
   const lines = page.getByRole('group', { name: 'Lines written with help from AI' });
