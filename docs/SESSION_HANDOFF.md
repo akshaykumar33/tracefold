@@ -14,7 +14,8 @@ and the owner's `pnpm plan:set` command work. Payments wait for a provider. See 
 
 API keys and the guide at `/docs/api` are on `feat/api-keys`, stacked on that. See
 [ACCESS](ACCESS.md#api-keys). Custom roles are on `feat/custom-roles`, and
-the command palette on `feat/command-palette`, each stacked on the one before.
+the command palette on `feat/command-palette`, each stacked on the one before. The visual redesign is on
+`feat/interface-redesign`, stacked on those. See [DESIGN_SYSTEM](DESIGN_SYSTEM.md).
 
 ## Next
 

@@ -22,3 +22,5 @@ Nothing has been released yet.
 - A command palette for pages, workspaces and themes, on Ctrl+K or ⌘K.
 - A versioned HTTP API with an OpenAPI document.
 - Landing, analyzer, report, language and methodology pages, in light and dark themes.
+- Landing page demos built on the bundled example: layers of evidence, declaring lines, and a checked
+  refactoring.

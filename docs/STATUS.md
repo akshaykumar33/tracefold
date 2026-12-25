@@ -23,6 +23,7 @@ verified, Blocked.
 | Anonymous workspaces and isolation               | Integration tested         |
 | Rate limits and idempotent submission            | Locally tested             |
 | Command palette                                  | Integration tested         |
+| Landing page demos                               | Integration tested         |
 | Light and dark themes, keyboard use, 320 px      | Integration tested         |
 | Public pages, sitemap, OpenAPI document          | Implemented                |
 | CI workflow                                      | Implemented, never run     |
