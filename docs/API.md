@@ -25,6 +25,8 @@ The reference is generated from `packages/contracts`: run the app and open
 | `PATCH`, `DELETE …/members/{userId}`      | Changes a role, or removes someone                  |
 | `GET`, `POST …/invitations`               | Lists or sends invitations                          |
 | `DELETE …/invitations/{invitationId}`     | Withdraws one                                       |
+| `GET`, `POST …/roles`                     | Lists or defines custom roles                       |
+| `PUT`, `DELETE …/roles/{roleId}`          | Changes or deletes one                              |
 | `GET`, `POST …/api-keys`                  | Lists or creates API keys                           |
 | `DELETE …/api-keys/{keyId}`               | Revokes one                                         |
 | `GET …/audit-events`                      | Changes to the workspace, newest first              |
@@ -67,6 +69,8 @@ Then poll `GET /api/v1/analyses/{id}` with `-b cookies.txt` until `status` is `S
   follows the resource, so a link works whichever workspace is active.
 - **Permissions.** `allowed_actions` on an analysis lists what the caller may do. See
   [ACCESS](ACCESS.md#roles).
+- **Roles.** To give a custom role, send `"role": "custom"` with its `custom_role_id`. Replies carry
+  `role_name` and `permissions` for every kind of role.
 - **Lists.** Send `limit` and the previous reply's `next_cursor` as `cursor`. It is null on the last page.
 - **Isolation.** Another workspace's resource answers `404`, the same as one that does not exist.
 - **Idempotency.** `Idempotency-Key` is optional on both submission endpoints: 8 to 128 visible
