@@ -1,0 +1,62 @@
+[
+  {
+    "id": "python",
+    "label": "Python",
+    "extensions": [
+      ".py",
+      ".pyi"
+    ],
+    "parser": "CPython ast + LibCST",
+    "analysis": true,
+    "refactoring": true,
+    "detection": false
+  },
+  {
+    "id": "javascript",
+    "label": "JavaScript",
+    "extensions": [
+      ".js",
+      ".mjs",
+      ".cjs"
+    ],
+    "parser": "tree-sitter (javascript)",
+    "analysis": true,
+    "refactoring": false,
+    "detection": false
+  },
+  {
+    "id": "jsx",
+    "label": "JavaScript JSX",
+    "extensions": [
+      ".jsx"
+    ],
+    "parser": "tree-sitter (javascript)",
+    "analysis": true,
+    "refactoring": false,
+    "detection": false
+  },
+  {
+    "id": "typescript",
+    "label": "TypeScript",
+    "extensions": [
+      ".ts",
+      ".mts",
+      ".cts"
+    ],
+    "parser": "tree-sitter (typescript)",
+    "analysis": true,
+    "refactoring": false,
+    "detection": false
+  },
+  {
+    "id": "tsx",
+    "label": "TypeScript TSX",
+    "extensions": [
+      ".tsx"
+    ],
+    "parser": "tree-sitter (tsx)",
+    "analysis": true,
+    "refactoring": false,
+    "detection": false
+  }
+]
