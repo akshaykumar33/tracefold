@@ -18,6 +18,8 @@ const securityHeaders = {
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // AGENTS.md at the repository root is the only policy file.
+  agentRules: false,
   reactStrictMode: true,
   transpilePackages: ['@tracefold/contracts', '@tracefold/database'],
   serverExternalPackages: ['pg'],
