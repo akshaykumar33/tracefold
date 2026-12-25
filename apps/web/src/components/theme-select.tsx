@@ -1,13 +1,14 @@
 'use client';
 
-import { chooseTheme, type ThemeChoice } from '@/lib/browser-state';
+import { chooseTheme, type ThemeChoice, useThemeChoice } from '@/lib/browser-state';
 
 export function ThemeSelect({ initial }: { initial: ThemeChoice }) {
+  const choice = useThemeChoice(initial);
   return (
     <label className="flex items-center gap-2 text-sm text-muted">
       Theme
       <select
-        defaultValue={initial}
+        value={choice}
         onChange={(event) => chooseTheme(event.target.value as ThemeChoice)}
         className="min-h-11 rounded-md border border-line-strong bg-surface px-2 text-ink"
       >
