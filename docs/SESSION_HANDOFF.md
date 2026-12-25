@@ -13,7 +13,8 @@ Phase 3 is on `feat/plans-and-usage`, stacked on those. Plans, usage and seat li
 and the owner's `pnpm plan:set` command work. Payments wait for a provider. See [BILLING](BILLING.md).
 
 API keys and the guide at `/docs/api` are on `feat/api-keys`, stacked on that. See
-[ACCESS](ACCESS.md#api-keys). Custom roles are on `feat/custom-roles`, stacked on that.
+[ACCESS](ACCESS.md#api-keys). Custom roles are on `feat/custom-roles`, and
+the command palette on `feat/command-palette`, each stacked on the one before.
 
 ## Next
 
@@ -21,7 +22,7 @@ API keys and the guide at `/docs/api` are on `feat/api-keys`, stacked on that. S
    CI for the first time.
 2. **Owner:** confirm prices, trial length and trial limits, and choose a payment provider.
 3. **Owner:** choose a mail provider. Until then, messages are only written to files.
-4. Work that needs none of these: a command palette.
+4. Work that needs none of these: a load test, then the parts of Phase 5 that do not run customer code.
 
 ## Worth knowing
 

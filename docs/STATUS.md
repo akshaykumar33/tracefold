@@ -22,6 +22,7 @@ verified, Blocked.
 | Cancel an analysis                               | Locally tested             |
 | Anonymous workspaces and isolation               | Integration tested         |
 | Rate limits and idempotent submission            | Locally tested             |
+| Command palette                                  | Integration tested         |
 | Light and dark themes, keyboard use, 320 px      | Integration tested         |
 | Public pages, sitemap, OpenAPI document          | Implemented                |
 | CI workflow                                      | Implemented, never run     |
@@ -53,9 +54,9 @@ Run on Windows 11, Node 24.14, Python 3.13 and PostgreSQL 18.
 
 | Check                              | Result                                       |
 | ---------------------------------- | -------------------------------------------- |
-| Contracts, database and API suites | 34, 48 and 99 passed                         |
+| Contracts, database and API suites | 34, 48 and 105 passed                        |
 | Worker: ruff, mypy, pytest         | Passed                                       |
-| End to end in Chromium             | 71 passed, including axe in two themes       |
+| End to end in Chromium             | 74 passed, including axe in two themes       |
 | Production build                   | Passed                                       |
 | Dependency audit                   | No known vulnerabilities after two overrides |
 
