@@ -8,9 +8,12 @@ are reported as `not_run`.
 """
 
 import ast
+import copy
 import io
+import re
 import tokenize
 from collections import Counter
+from collections.abc import Iterator
 
 from ..languages.python import parse_tree, unused_import_aliases
 
@@ -170,10 +173,117 @@ def _drop_unused_imports(tree: ast.Module) -> None:
                 tree.body.remove(statement)
 
 
-def _normal_form(tree: ast.Module, *, include_reviewable: bool) -> str:
+type _Function = ast.FunctionDef | ast.AsyncFunctionDef
+
+_NESTED_SCOPES = (
+    *(ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda),
+    *(ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp),
+)
+# With one of these in reach, the name of a local variable can matter.
+_READS_NAMES = {"locals", "vars", "dir", "eval", "exec"}
+_READS_NAMES |= {"f_locals", "_getframe", "currentframe", "stack"}
+
+
+def _in_order(node: ast.AST) -> Iterator[ast.AST]:
+    yield node
+    for child in ast.iter_child_nodes(node):
+        yield from _in_order(child)
+
+
+def _functions(tree: ast.AST) -> list[_Function]:
+    return [n for n in _in_order(tree) if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)]
+
+
+def _drop_added_docstrings(before: ast.Module, after: ast.Module) -> None:
+    """Forget the docstring of each function that had none before."""
+    pairs = zip(_functions(before), _functions(after), strict=False)
+    for old, new in pairs:
+        had_none = ast.get_docstring(old, clean=False) is None
+        if had_none and ast.get_docstring(new, clean=False) is not None and len(new.body) > 1:
+            del new.body[0]
+
+
+def _docstring(node: ast.AST) -> ast.stmt | None:
+    if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+        return None
+    return node.body[0] if ast.get_docstring(node, clean=False) is not None else None
+
+
+def _own_variables(function: _Function) -> list[str]:
+    """Variables that only this function binds, and only by plain assignment.
+
+    Anything harder to be sure about keeps its name, so renaming it shows up as
+    a difference.
+    """
+    bound: list[str] = []
+    excluded = {
+        argument.arg for argument in ast.walk(function.args) if isinstance(argument, ast.arg)
+    }
+
+    def visit(node: ast.AST, *, is_nested: bool) -> None:
+        if isinstance(node, ast.Attribute) and node.attr in _READS_NAMES:
+            raise LookupError
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            # Code inside a string, such as a query, can refer to a variable.
+            excluded.update(re.findall(r"\w+", node.value))
+        if isinstance(node, ast.Name):
+            if node.id in _READS_NAMES:
+                raise LookupError
+            if not isinstance(node.ctx, ast.Load):
+                if is_nested:
+                    excluded.add(node.id)
+                else:
+                    bound.append(node.id)
+            return
+        # Every other name in the syntax tree is a plain string in some field.
+        for _, value in ast.iter_fields(node):
+            for item in value if isinstance(value, list) else [value]:
+                if isinstance(item, str) and not isinstance(node, _NOT_VARIABLES):
+                    excluded.update((item, item.split(".")[0]))
+        for child in ast.iter_child_nodes(node):
+            if child is not _docstring(node):
+                visit(child, is_nested=is_nested or isinstance(node, _NESTED_SCOPES))
+
+    try:
+        for statement in function.body:
+            if statement is not _docstring(function):
+                visit(statement, is_nested=False)
+    except LookupError:
+        return []
+    return [name for name in dict.fromkeys(bound) if name not in excluded]
+
+
+# Their strings are attribute names, argument names, or text.
+_NOT_VARIABLES = (ast.Attribute, ast.keyword, ast.MatchClass, ast.Constant)
+
+
+def _number_variables(tree: ast.AST) -> None:
+    """Replace the names of local variables by numbers, in order of appearance.
+
+    Two functions that differ only in what they call their variables become the
+    same. A clash, such as a new name that hides a global, does not.
+    """
+    count = 0
+    for function in _functions(tree):
+        numbered = {}
+        for name in _own_variables(function):
+            numbered[name] = f"${count}"
+            count += 1
+        for statement in function.body:
+            for node in ast.walk(statement):
+                if isinstance(node, ast.Name) and node.id in numbered:
+                    node.id = numbered[node.id]
+
+
+def _normal_form(tree: ast.Module, *, include_reviewable: bool, include_names: bool) -> str:
     if include_reviewable:
         _drop_unused_imports(tree)
-    return ast.dump(_Normalizer(include_reviewable=include_reviewable).visit(tree))
+    normal = _Normalizer(include_reviewable=include_reviewable).visit(tree)
+    if include_names:
+        # The normalizer can use one node in two places. Numbering needs a tree.
+        normal = copy.deepcopy(normal)
+        _number_variables(normal)
+    return ast.dump(normal)
 
 
 def _comments(source: str) -> Counter[str]:
@@ -181,15 +291,22 @@ def _comments(source: str) -> Counter[str]:
     return Counter(token.string for token in tokens if token.type == tokenize.COMMENT)
 
 
-def verify(original: str, output: str, *, include_reviewable: bool) -> dict[str, str]:
+def verify(
+    original: str, output: str, *, include_reviewable: bool, include_names: bool = False
+) -> dict[str, str]:
+    """`include_names` also accepts renamed local variables and added docstrings."""
     statuses = dict.fromkeys(CHECKS, "not_run")
     before, after = parse_tree(original), parse_tree(output)
     if before is None or after is None:
         return {**statuses, "syntax": "failed"}
 
-    is_same = _normal_form(before, include_reviewable=include_reviewable) == _normal_form(
-        after, include_reviewable=include_reviewable
+    if include_names:
+        _drop_added_docstrings(before, after)
+    first, second = (
+        _normal_form(tree, include_reviewable=include_reviewable, include_names=include_names)
+        for tree in (before, after)
     )
+    is_same = first == second
     keeps_comments = _comments(original) == _comments(output)
     return {
         **statuses,

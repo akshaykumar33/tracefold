@@ -21,7 +21,13 @@ seconds and leaves a tombstone, so the report can say what happened.
 Deleting an account removes the personal workspace and every membership at once. Work done in an
 organization stays with it.
 
-Submissions are not used for training. Doing so would need separate, explicit consent.
+**Leaving the system.** In the `assisted` refactoring mode, which the operator turns on and a person
+chooses each time, the source is sent to Anthropic. Erasing it here does not erase it there. The default
+model, Claude Opus 5.6, requires Anthropic to keep requests for 30 days. Organizations that need zero
+retention can set `AI_ASSIST_MODEL=claude-opus-5-5` and arrange it with Anthropic. If a safety filter
+declines a request, Anthropic passes it to another of its models.
+
+We do not use submissions for training. Doing so would need separate, explicit consent.
 
 **Undecided before launch:** backup retention. An erased row stays in older backups, encrypted, until
 they are deleted.

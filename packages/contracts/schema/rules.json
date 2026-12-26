@@ -24,6 +24,8 @@
     "remove-pass": "equivalent",
     "negated-operator": "equivalent",
     "plain-string": "equivalent",
+    "rename-local": "equivalent",
+    "add-docstring": "needs_review",
     "none-identity": "needs_review",
     "remove-unused-import": "needs_review"
   }

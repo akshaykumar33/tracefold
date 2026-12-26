@@ -152,6 +152,7 @@ export const errorCodeSchema = z.enum([
   'conflict',
   'idempotency_key_reused',
   'refactoring_unsupported',
+  'assistance_unavailable',
   'rate_limited',
   'service_unavailable',
   'internal_error',

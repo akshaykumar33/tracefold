@@ -17,8 +17,10 @@ passes. [STATUS](STATUS.md) has the evidence, and the [roadmap](ROADMAP.md) has 
 
 1. **Owner:** confirm prices, trial length and trial limits, and choose a payment provider.
 2. **Owner:** choose a mail provider. Until then, messages are only written to files.
-3. **Owner:** create Google and GitHub sign-in credentials, and choose a license.
-4. Work that needs none of these: a load test, then the parts of Phase 5 that do not run customer code.
+3. **Owner:** set an Anthropic API key and approve one paid call. The `assisted` mode has only been
+   tested against a stand-in. See [ENVIRONMENT](ENVIRONMENT.md#ai-assistance).
+4. **Owner:** create Google and GitHub sign-in credentials, and choose a license.
+5. Work that needs none of these: a load test, then the parts of Phase 5 that do not run customer code.
 
 ## Worth knowing
 

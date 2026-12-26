@@ -9,11 +9,14 @@ import time
 from datetime import UTC, datetime
 from typing import Any
 
+import anthropic
 import psycopg
 
+from .assist import Assistant
 from .crypto import SourceCipher
 from .isolation import IsolatedRunner, TaskCrashed, TaskTimedOut
 from .queue import Job, JobQueue, Work
+from .refactoring.suggest import Assistance
 from .settings import Settings
 
 logger = logging.getLogger("tracefold.worker")
@@ -44,22 +47,29 @@ def _log(level: int, event: str, *, exc_info: bool = False, **fields: Any) -> No
     logger.log(level, event, extra={"fields": fields}, exc_info=exc_info)
 
 
-def _execute(queue: JobQueue, runner: IsolatedRunner, job: Job, work: Work) -> bool:
+def _execute(
+    queue: JobQueue, runner: IsolatedRunner, job: Job, work: Work, assistant: Assistant | None
+) -> bool:
     if job.kind == "analysis":
         report = runner.run("analyze", work.language, work.source, work.declaration)
         return queue.complete_analysis(job, report)
-    result, output = runner.run("refactor", work.source, work.mode)
+    assistance = None
+    if work.mode == "assisted":
+        assistance = assistant.suggest(work.source) if assistant else Assistance()
+    result, output = runner.run("refactor", work.source, work.mode, assistance)
     return queue.complete_refactoring(job, result, output)
 
 
-def process(queue: JobQueue, runner: IsolatedRunner, job: Job) -> str:
+def process(
+    queue: JobQueue, runner: IsolatedRunner, job: Job, assistant: Assistant | None = None
+) -> str:
     """Run one job and return how it ended."""
     try:
         work = queue.load(job)
         if work is None:
             queue.fail(job, "source_unavailable")
             return "source_unavailable"
-        return "succeeded" if _execute(queue, runner, job, work) else "discarded"
+        return "succeeded" if _execute(queue, runner, job, work, assistant) else "discarded"
     except TaskTimedOut:
         # The same input would time out again, so retrying only wastes a slot.
         queue.fail(job, "timed_out")
@@ -78,7 +88,11 @@ def process(queue: JobQueue, runner: IsolatedRunner, job: Job) -> str:
 
 
 def _drain(
-    queue: JobQueue, runner: IsolatedRunner, settings: Settings, stop: threading.Event
+    queue: JobQueue,
+    runner: IsolatedRunner,
+    assistant: Assistant | None,
+    settings: Settings,
+    stop: threading.Event,
 ) -> None:
     next_maintenance = 0.0
     while not stop.is_set():
@@ -92,7 +106,7 @@ def _drain(
             stop.wait(settings.poll_interval_seconds)
             continue
         started = time.monotonic()
-        outcome = process(queue, runner, job)
+        outcome = process(queue, runner, job, assistant)
         _log(
             logging.INFO,
             "job_finished",
@@ -104,7 +118,15 @@ def _drain(
         )
 
 
+def _assistant(settings: Settings) -> Assistant | None:
+    if not (settings.ai_assist_enabled and settings.anthropic_api_key):
+        return None
+    client = anthropic.Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
+    return Assistant(client, settings.ai_assist_model)
+
+
 def run(settings: Settings, stop: threading.Event) -> None:
+    assistant = _assistant(settings)
     cipher = SourceCipher(
         settings.source_encryption_key.get_secret_value(), settings.source_encryption_key_id
     )
@@ -117,7 +139,7 @@ def run(settings: Settings, stop: threading.Event) -> None:
                     connect_timeout=5,
                 ) as connection:
                     _log(logging.INFO, "worker_connected")
-                    _drain(JobQueue(connection, cipher), runner, settings, stop)
+                    _drain(JobQueue(connection, cipher), runner, assistant, settings, stop)
             except psycopg.OperationalError:
                 # A job in progress keeps its lease and is requeued on expiry.
                 _log(logging.WARNING, "database_unavailable", exc_info=True)

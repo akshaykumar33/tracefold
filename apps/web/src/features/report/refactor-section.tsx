@@ -29,6 +29,11 @@ const modes: { value: RefactoringMode; label: string; help: string }[] = [
     label: 'Idiomatic',
     help: 'Also suggests changes that depend on how the code is used. Each one is labelled.',
   },
+  {
+    value: 'assisted',
+    label: 'Idiomatic with AI',
+    help: 'Also asks Claude for clearer variable names and missing docstrings. This sends your code to Anthropic.',
+  },
 ];
 
 interface OutcomeProps {
@@ -60,7 +65,14 @@ function Outcome({ refactoring, source, canDecide }: OutcomeProps) {
   return <Proposal {...{ refactoring, result, source, canDecide }} />;
 }
 
-export function RefactorSection({ analysis, source }: { analysis: Analysis; source: string }) {
+interface RefactorSectionProps {
+  analysis: Analysis;
+  source: string;
+  /** Whether the server offers the mode that uses a language model. */
+  canAssist: boolean;
+}
+
+export function RefactorSection({ analysis, source, canAssist }: RefactorSectionProps) {
   const canStart = analysis.allowed_actions.includes('refactoring:create');
   const canDecide = analysis.allowed_actions.includes('refactoring:decide');
   const router = useRouter();
@@ -77,6 +89,7 @@ export function RefactorSection({ analysis, source }: { analysis: Analysis; sour
       router.replace(`${pathname}?refactoring=${created.id}`, { scroll: false });
     },
   });
+  const offered = modes.filter(({ value }) => value !== 'assisted' || canAssist);
   const isWorking =
     start.isPending || (refactoring.data !== undefined && !isFinished(refactoring.data.status));
   const error = start.error ?? refactoring.error;
@@ -91,7 +104,7 @@ export function RefactorSection({ analysis, source }: { analysis: Analysis; sour
         <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-4">
           <fieldset className="flex flex-wrap gap-3">
             <legend className="sr-only">Refactoring mode</legend>
-            {modes.map(({ value, label, help }) => (
+            {offered.map(({ value, label, help }) => (
               <label key={value} className="choice flex max-w-sm min-h-11 gap-3 p-4 text-sm">
                 <input
                   type="radio"

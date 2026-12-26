@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
+  type Assistance,
   type Refactoring,
   type RefactoringResult,
   transformationRules,
@@ -72,6 +73,14 @@ function Changes({ result }: { result: RefactoringResult }) {
     </section>
   );
 }
+
+const assistanceMessages: Record<Assistance['status'], string> = {
+  applied:
+    'Claude suggested the names and descriptions. Our checks confirmed that nothing else changed.',
+  nothing_to_add: 'Claude had nothing to add that we could use. Only our own rules were applied.',
+  withheld: 'Claude’s suggestions did not pass our checks, so only our own rules were applied.',
+  unavailable: 'Claude did not give a usable answer, so only our own rules were applied.',
+};
 
 function TakeOutput({ source, output }: { source: string; output: string }) {
   const [message, setMessage] = useState('');
@@ -170,6 +179,7 @@ export function Proposal({
       return (
         <Notice title="Nothing to change">
           None of the rules in this mode apply to your code.
+          {result.assistance && <p>{assistanceMessages[result.assistance.status]}</p>}
         </Notice>
       );
     case 'unparseable':
@@ -204,6 +214,9 @@ export function Proposal({
             />
           </div>
           <div className="grid gap-8">
+            {result.assistance && (
+              <p className="text-sm text-muted">{assistanceMessages[result.assistance.status]}</p>
+            )}
             <Changes result={result} />
             <Checks result={result} />
           </div>

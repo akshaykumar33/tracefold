@@ -25,6 +25,8 @@ more than their role allows, someone guessing passwords or submitting input buil
 | Script injection                 | React escaping, nonce-based CSP                                | e2e                                     |
 | Flooding                         | Hourly limit per address, body limit, short timeouts           | `api.test.ts`                           |
 | Getting past a plan's limits     | Counted and checked in one statement; plans are read-only here | `usage.test.ts`, `plans.test.ts`        |
+| Source sent to a third party     | Off by default, chosen each time, named in the interface       | `api.test.ts`, `test_worker.py`, e2e    |
+| Instructions hidden in the code  | The model returns names and sentences, never code; all checked | `test_assistance.py`                    |
 | Misleading authorship claims     | No score without a validated model                             | `test_analysis.py`                      |
 
 ## Remaining risks
@@ -40,4 +42,5 @@ more than their role allows, someone guessing passwords or submitting input buil
   another organization with its own trial. The hourly limit per address is the only brake.
 - A stolen API key works until someone revokes it or it expires. The workspace sees when a key was last
   used, but not from where.
+- In `assisted` mode, a docstring may be untrue. It is marked as needing review, and nothing more.
 - No independent security review has been done.

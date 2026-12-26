@@ -15,6 +15,12 @@ it('applies defaults', () => {
   expect(parseEnv(valid)).toMatchObject({ SOURCE_TTL_MINUTES: 60, SUBMISSIONS_PER_HOUR: 60 });
 });
 
+it('keeps AI assistance off unless it is turned on', () => {
+  expect(parseEnv(valid).AI_ASSIST_ENABLED).toBe(false);
+  expect(parseEnv({ ...valid, AI_ASSIST_ENABLED: 'false' }).AI_ASSIST_ENABLED).toBe(false);
+  expect(parseEnv({ ...valid, AI_ASSIST_ENABLED: 'true' }).AI_ASSIST_ENABLED).toBe(true);
+});
+
 it('names every bad variable without printing its value', () => {
   const broken = { ...valid, SESSION_SECRET: 'hunter2', DATABASE_URL: '' };
   expect(() => parseEnv(broken)).toThrow(/DATABASE_URL.*SESSION_SECRET/);
