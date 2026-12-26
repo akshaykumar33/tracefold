@@ -12,16 +12,22 @@ const themes = [
 
 /** Written out, because both have to show whichever theme the page is in. */
 const swatches = {
-  light: { page: '#e8ecf7', sheet: '#fbfcfe', ink: '#0b1449', line: '#8a94c4' },
-  dark: { page: '#091237', sheet: '#101c4b', ink: '#eef1fb', line: '#7c89c0' },
+  light: {
+    bar: 'var(--color-cobalt)',
+    page: '#f2f4f8',
+    sheet: '#fcfdfe',
+    ink: '#0e172d',
+    line: '#8d93a5',
+  },
+  dark: { bar: '#2e3238', page: '#0d0f13', sheet: '#17191e', ink: '#eff0f3', line: '#82858e' },
 };
 
 /** A sheet in miniature, in the colours the choice would give. */
 function Preview({ theme }: { theme: keyof typeof swatches }) {
-  const { page, sheet, ink, line } = swatches[theme];
+  const { bar, page, sheet, ink, line } = swatches[theme];
   return (
     <span className="block h-full" style={{ background: page }}>
-      <span className="block h-2.5 bg-cobalt" />
+      <span className="block h-2.5" style={{ background: bar }} />
       <span className="mx-2 mt-2 block h-1.5 w-7" style={{ background: ink }} />
       <span className="mx-2 mt-1.5 grid gap-1 p-1.5" style={{ background: sheet }}>
         <span className="block h-1 w-9" style={{ background: line }} />
@@ -95,7 +101,7 @@ export function ThemeSwitch({ initial }: { initial: ThemeChoice }) {
         {themes.map(({ value, label, icon: Icon }) => (
           <label
             key={value}
-            className="flex min-h-10 items-center gap-2 rounded-[7px] px-3 text-sm font-medium text-muted transition-colors duration-150 hover:text-ink has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            className="flex min-h-10 items-center gap-2 rounded-[7px] px-3 text-sm font-medium text-muted transition-colors duration-150 hover:text-ink has-checked:bg-fill has-checked:text-on-fill has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
           >
             <input
               type="radio"

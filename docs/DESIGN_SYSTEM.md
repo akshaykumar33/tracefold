@@ -3,11 +3,13 @@
 The product looks like carbon-copy forms: the same code on a white, a canary and a pink sheet, each
 holding one kind of evidence. Tokens are in `apps/web/src/app/globals.css`.
 
-- **Colour.** Cobalt is the brand and the only accent. The page is a pale blue-grey, or a deep navy in
-  the dark theme. Each token is a `light-dark()` pair.
+- **Colour.** Cobalt is the brand and the only accent. The page is a pale cool grey, or a
+  neutral near-black in the dark theme. Each token is a `light-dark()` pair. `accent` is for text
+  and lines, `fill` goes behind `on-fill` text.
 - **Evidence.** Canary is declared AI, carnation is findings, green is a check that passed, and
   hatching is unknown. Unknown is never a solid colour, because that would look like an answer.
   Always add text. Do not use canary or carnation for anything else.
+- **Header and footer.** `chrome` is cobalt in the light theme and the page colour in the dark one.
 - **Coloured areas.** `on-cobalt`, `on-canary` and `on-carnation` set the background and every token
   inside it. A native dialog or popover inside one needs `own-paper` to go back to the theme.
 - **Type.** Mona Sans, wide and heavy for headings, and Geist Mono for code. Use only the scale's
