@@ -13,7 +13,8 @@
       "type": "string",
       "enum": [
         "minimal",
-        "idiomatic"
+        "idiomatic",
+        "assisted"
       ]
     },
     "outcome": {
@@ -24,6 +25,31 @@
         "unparseable",
         "rejected_by_verification"
       ]
+    },
+    "assistance": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "applied",
+            "nothing_to_add",
+            "withheld",
+            "unavailable"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "model"
+      ],
+      "additionalProperties": false
     },
     "transformations": {
       "type": "array",

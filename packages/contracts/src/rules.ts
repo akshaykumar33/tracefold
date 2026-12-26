@@ -104,6 +104,16 @@ export const transformationRules: Record<
     reason: 'The string has no placeholders.',
     safety: 'equivalent',
   },
+  'rename-local': {
+    title: 'Give a variable a clearer name',
+    reason: 'Only this function can see it, and every use was renamed.',
+    safety: 'equivalent',
+  },
+  'add-docstring': {
+    title: 'Describe the function',
+    reason: 'A language model wrote this sentence. Check that it is true.',
+    safety: 'needs_review',
+  },
   'none-identity': {
     title: 'Compare None by identity',
     reason: 'Differs from == only when a class overrides equality, as NumPy arrays do.',

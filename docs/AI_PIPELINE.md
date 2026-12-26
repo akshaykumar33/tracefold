@@ -1,6 +1,6 @@
 # Analysis and refactoring pipeline
 
-No machine learning model is involved in anything on this page.
+No machine learning model is involved, except in the `assisted` refactoring mode.
 
 ## Analysis
 
@@ -26,8 +26,27 @@ removing unused imports, which depend on how the code is used and are marked `ne
 
 Types, tests and differential execution are reported as `not_run`.
 
+### With a language model
+
+`assisted` is `idiomatic` plus names and descriptions suggested by Claude. It is off unless the
+operator [turns it on](ENVIRONMENT.md#ai-assistance), and nothing is sent in the other modes.
+
+1. The worker sends the source to Anthropic and asks for clearer names for local variables, and for
+   docstrings where there are none. The model never returns code.
+2. `suggest.py` drops every suggestion that is not certain to be harmless: parameters, globals, names
+   already in use, names that appear in a string or comment, and functions that use `locals` or `eval`.
+3. The verifier numbers each function's own variables in both versions, so consistent renaming
+   disappears and anything else still differs.
+4. `assistance.status` in the result says what happened: `applied`, `nothing_to_add`, `withheld` or
+   `unavailable`. In the last three, only the rules were used.
+
+See [ADR 0011](adr/0011-a-model-suggests-words-not-code.md).
+
+### Tests
+
 Tests execute the original and refactored forms of generated programs and compare the results. They
-run only programs that the tests themselves generate.
+run only programs that the tests themselves generate. For names, tests rename every variable they can in
+standard library modules and compare the compiled instructions. No test contacts Anthropic.
 
 ## Adding a transformation
 

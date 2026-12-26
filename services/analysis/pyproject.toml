@@ -4,6 +4,7 @@ version = "0.2.0"
 description = "Static analysis and refactoring worker for Tracefold"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "anthropic==2.25.0",
     "cryptography==51.0.1",
     "libcst==1.10.0",
     "psycopg[binary]==3.3.11",

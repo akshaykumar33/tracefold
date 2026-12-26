@@ -11,9 +11,11 @@ from cryptography.exceptions import InvalidTag
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
+from tracefold_analysis.assist import CONNECT_TIMEOUT_SECONDS, TIMEOUT_SECONDS
 from tracefold_analysis.crypto import SourceCipher
 from tracefold_analysis.isolation import _TASKS, TaskCrashed, TaskTimedOut
-from tracefold_analysis.queue import Job, JobQueue
+from tracefold_analysis.queue import LEASE_SECONDS, Job, JobQueue
+from tracefold_analysis.refactoring.suggest import Assistance, FunctionSuggestion
 from tracefold_analysis.settings import Settings
 from tracefold_analysis.worker import JsonFormatter, process
 
@@ -35,7 +37,13 @@ class InlineRunner:
 
 
 class Submission:
-    def __init__(self, owner: Connection, kind: str = "analysis", source: str = SOURCE) -> None:
+    def __init__(
+        self,
+        owner: Connection,
+        kind: str = "analysis",
+        source: str = SOURCE,
+        mode: str = "minimal",
+    ) -> None:
         self.owner = owner
         self.workspace, self.artifact, self.analysis, analysis_job = (uuid4() for _ in range(4))
         self.job = analysis_job
@@ -61,8 +69,8 @@ class Submission:
             self._insert_job(self.job, "refactoring")
             owner.execute(
                 "INSERT INTO refactorings (id, workspace_id, analysis_id, job_id, mode)"
-                " VALUES (%s, %s, %s, %s, 'minimal')",
-                (uuid4(), self.workspace, self.analysis, self.job),
+                " VALUES (%s, %s, %s, %s, %s)",
+                (uuid4(), self.workspace, self.analysis, self.job, mode),
             )
 
     def _insert_job(self, job_id: UUID, kind: str) -> None:
@@ -98,6 +106,10 @@ class Submission:
     @property
     def report(self) -> Any:
         return self.value("SELECT report FROM analyses WHERE id = %s", self.analysis)
+
+    @property
+    def refactoring(self) -> Any:
+        return self.value("SELECT result FROM refactorings WHERE job_id = %s", self.job)
 
     @property
     def output_count(self) -> int:
@@ -142,6 +154,54 @@ def test_stores_refactored_output_encrypted(owner: Connection, queue: JobQueue) 
     assert shares_expiry
     output = CIPHER.decrypt(nonce, ciphertext, submission.workspace, artifact_id)
     assert output == "def f(a, b):\n    return a not in b\n"
+
+
+class FakeAssistant:
+    """Records what would have been sent."""
+
+    def __init__(self) -> None:
+        self.sent: list[str] = []
+
+    def suggest(self, source: str) -> Assistance:
+        self.sent.append(source)
+        return Assistance("claude-test", (FunctionSuggestion(1, "Look for a in b."),))
+
+
+@pytest.mark.parametrize("mode", ["minimal", "idiomatic"])
+def test_source_is_sent_only_in_assisted_mode(
+    owner: Connection, queue: JobQueue, mode: str
+) -> None:
+    submission = Submission(owner, "refactoring", mode=mode)
+    assistant = FakeAssistant()
+    process(queue, InlineRunner(), claim(queue), assistant)  # type: ignore[arg-type]
+    assert assistant.sent == []
+    assert "assistance" not in submission.refactoring
+
+
+def test_assisted_mode_uses_the_suggestions(owner: Connection, queue: JobQueue) -> None:
+    submission = Submission(owner, "refactoring", mode="assisted")
+    assistant = FakeAssistant()
+    process(queue, InlineRunner(), claim(queue), assistant)  # type: ignore[arg-type]
+    assert assistant.sent == [SOURCE]
+    assert submission.refactoring["assistance"] == {"status": "applied", "model": "claude-test"}
+
+
+def test_assisted_mode_without_a_provider_uses_the_rules(
+    owner: Connection, queue: JobQueue
+) -> None:
+    submission = Submission(owner, "refactoring", mode="assisted")
+    assert run_next(queue) == "succeeded"
+    assert submission.refactoring["assistance"] == {"status": "unavailable", "model": None}
+    assert submission.refactoring["outcome"] == "proposed"
+
+
+def test_a_job_that_waits_for_the_provider_still_ends_within_its_lease() -> None:
+    slowest = (
+        CONNECT_TIMEOUT_SECONDS
+        + TIMEOUT_SECONDS
+        + Settings.model_fields["job_timeout_seconds"].default
+    )
+    assert slowest < LEASE_SECONDS
 
 
 def test_two_workers_never_claim_the_same_job(owner: Connection, queue: JobQueue) -> None:
@@ -250,6 +310,18 @@ def test_refuses_to_start_with_a_weak_key(key: str) -> None:
             source_encryption_key_id="k",
         )
     assert "32 bytes" in str(failure.value)
+
+
+def test_assistance_needs_a_key() -> None:
+    key = base64.b64encode(bytes(32)).decode()
+    with pytest.raises(ValidationError, match="ANTHROPIC_API_KEY"):
+        Settings(
+            database_worker_url="postgres://x",  # type: ignore[arg-type]
+            source_encryption_key=key,  # type: ignore[arg-type]
+            source_encryption_key_id="k",
+            ai_assist_enabled=True,
+            anthropic_api_key=None,
+        )
 
 
 def test_queue_requires_autocommit(worker_connection: Connection) -> None:

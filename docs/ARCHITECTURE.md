@@ -11,6 +11,7 @@ flowchart LR
   web -->|SMTP| mail[Mail server]
   worker[Python worker] -->|tracefold_worker role| db
   worker -->|pipe, no credentials| child[Isolated parser process]
+  worker -.->|assisted mode only| claude[Anthropic API]
 ```
 
 | Part                 | Responsibility                                                                 |
@@ -50,6 +51,7 @@ outbox is needed.
 ```mermaid
 flowchart LR
   source --> propose[LibCST transformer<br/>lists every edit]
+  source -.->|assisted mode| model[Claude suggests<br/>names, descriptions] -.-> propose
   propose --> verify[Independent ast verifier]
   verify -->|normal forms match,<br/>comments kept| proposed
   verify -->|anything else differs| withheld
@@ -57,7 +59,8 @@ flowchart LR
 ```
 
 The proposer and the verifier share no transformation code. They do share the check that finds unused
-imports. See [AI_PIPELINE](AI_PIPELINE.md).
+imports. If the version with suggestions fails, the rules are tried without them. See
+[AI_PIPELINE](AI_PIPELINE.md).
 
 ## Job states
 

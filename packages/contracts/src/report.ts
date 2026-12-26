@@ -103,7 +103,7 @@ export const analysisReportSchema = z.object({
 });
 export type AnalysisReport = z.infer<typeof analysisReportSchema>;
 
-export const refactoringModeSchema = z.enum(['minimal', 'idiomatic']);
+export const refactoringModeSchema = z.enum(['minimal', 'idiomatic', 'assisted']);
 export type RefactoringMode = z.infer<typeof refactoringModeSchema>;
 
 export const verificationCheckSchema = z.object({
@@ -120,11 +120,26 @@ export const transformationSchema = z.object({
 });
 export type Transformation = z.infer<typeof transformationSchema>;
 
+/** What a language model contributed. Only the `assisted` mode has this. */
+export const assistanceSchema = z.object({
+  status: z.enum([
+    'applied',
+    'nothing_to_add',
+    /** It made suggestions that the checks could not confirm. */
+    'withheld',
+    /** It could not be reached, or gave no usable answer. */
+    'unavailable',
+  ]),
+  model: z.string().nullable(),
+});
+export type Assistance = z.infer<typeof assistanceSchema>;
+
 export const refactoringResultSchema = z.object({
   schema_version: z.literal(1),
   engine_version: z.string(),
   mode: refactoringModeSchema,
   outcome: z.enum(['proposed', 'no_changes', 'unparseable', 'rejected_by_verification']),
+  assistance: assistanceSchema.optional(),
   transformations: z.array(transformationSchema),
   checks: z.array(verificationCheckSchema),
 });
