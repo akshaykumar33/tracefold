@@ -9,6 +9,8 @@ While the version starts with 0, any release may change the API or the database.
 
 - Three sheets that fold open on the landing page, one for each kind of evidence.
 - Dropping a file onto the analyzer opens it.
+- The landing page shows four screens of the product, and what works for each language.
+- A menu for the main pages on small screens, and links to the project in the footer.
 - The command palette finds recent reports and single settings, understands related words such as
   "billing", and starts with what you used last.
 - A picture of each theme in the header, and the theme as a switch in the footer.
@@ -23,6 +25,7 @@ While the version starts with 0, any release may change the API or the database.
 
 ### Fixed
 
+- The landing page could keep showing an old picture of the product after an update.
 - A form sent before the page had finished loading could put a password in the address. Forms now
   wait until the page is ready, and never send their fields in the address.
 

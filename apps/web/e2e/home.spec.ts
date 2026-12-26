@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openPalette } from './checks';
+import { expectAccessible, expectNoSidewaysScroll, openPalette } from './checks';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -62,4 +62,25 @@ test.describe('by touch', () => {
     await lines.getByRole('button', { name: /^20 / }).tap();
     await expect(lines.getByRole('button', { pressed: true })).toHaveCount(5);
   });
+});
+
+test('shows each screen of the product', async ({ page }) => {
+  const picture = page.getByRole('img', { name: /screen in Tracefold$/ });
+  await expect(picture).toHaveAccessibleName('The report screen in Tracefold');
+  await page.getByRole('group', { name: 'Screen to look at' }).getByText('Refactoring').click();
+  await expect(picture).toHaveAccessibleName('The refactoring screen in Tracefold');
+  await expect
+    .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+});
+
+test('opens the pages from the menu on a small screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expectNoSidewaysScroll(page);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expectAccessible(page);
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  await menu.getByRole('link', { name: 'Pricing' }).click();
+  await expect(page).toHaveURL('/pricing');
+  await expect(menu).toBeHidden();
 });

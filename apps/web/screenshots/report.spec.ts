@@ -63,6 +63,6 @@ test('captures the papers', async ({ browser }) => {
   // The fallback has gone once the scene is drawn.
   await expect(page.locator('main canvas')).toHaveAttribute('data-ready', 'true');
   await page.waitForTimeout(1000);
-  await page.screenshot({ path: 'public/screenshots/papers.png', omitBackground: true });
+  await page.screenshot({ path: 'src/features/home/screens/papers.png', omitBackground: true });
   await page.close();
 });

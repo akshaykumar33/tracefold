@@ -13,6 +13,7 @@ import {
   SignOutIcon,
   UserIcon,
 } from '@/components/icons';
+import { buttonClass } from '@/components/button';
 import { Monogram } from '@/components/monogram';
 import { api } from '@/lib/api-client';
 import { authApi } from '@/lib/auth-client';
@@ -39,10 +40,10 @@ function AccountMenu({ me }: { me: Me }) {
   const problem = select.error ?? signOut.error;
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className="-mr-2 flex min-h-11 max-w-[38vw] items-center gap-2 rounded-md px-2 text-sm font-medium transition-colors hover:bg-sunken data-popup-open:bg-sunken sm:max-w-60">
-        <Monogram name={name} className="size-7 text-xs max-sm:hidden" />
+      <Menu.Trigger className="-mr-2 flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-medium transition-colors hover:bg-sunken data-popup-open:bg-sunken sm:max-w-60">
+        <Monogram name={name} className="size-7 text-xs" />
         <span className="sr-only">Account and workspace: </span>
-        <span className="truncate">{name}</span>
+        <span className="truncate max-sm:sr-only">{name}</span>
         <CaretDownIcon weight="bold" aria-hidden className="size-3.5 shrink-0 text-muted" />
       </Menu.Trigger>
       <Menu.Portal>
@@ -118,11 +119,16 @@ export function AccountNav() {
   if (!me) return <span className="min-h-11" />;
   if (me.user) return <AccountMenu me={me} />;
   return (
-    <Link
-      href="/sign-in"
-      className="-mr-2 flex min-h-11 items-center rounded-md px-2 text-sm font-semibold text-accent hover:text-accent-hover"
-    >
-      Sign in
-    </Link>
+    <>
+      <Link
+        href="/sign-in"
+        className="flex min-h-11 items-center rounded-md px-2 text-sm font-semibold whitespace-nowrap text-accent hover:text-accent-hover lg:px-3"
+      >
+        Sign in
+      </Link>
+      <Link href="/sign-up" className={`${buttonClass()} max-lg:hidden`}>
+        Create account
+      </Link>
+    </>
   );
 }

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import type { PaperScene, PaperView } from './paper-scene';
 import { sampleFindings, sampleLines } from './sample';
+import papers from './screens/papers.png';
 
 const views: { id: PaperView; label: string; text: string }[] = [
   { id: 'all', label: 'Together', text: 'Three kinds of evidence, never blended into one score.' },
@@ -75,10 +76,8 @@ export function HeroPaper() {
       >
         {status !== 'ready' && (
           <Image
-            src="/screenshots/papers.png"
+            src={papers}
             alt=""
-            width={1280}
-            height={1280}
             sizes="(min-width: 1024px) 640px, 100vw"
             className={`pointer-events-none absolute -inset-y-12 left-0 h-[calc(100%+6rem)] w-full object-contain ${status === 'loading' ? 'late' : ''}`}
           />

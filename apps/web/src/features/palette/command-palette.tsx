@@ -412,7 +412,7 @@ export function CommandPalette() {
       >
         <MagnifyingGlassIcon weight="bold" aria-hidden className="size-4" />
         <span className="sr-only">Go to a page or action</span>
-        <span aria-hidden className="mr-6 max-lg:hidden">
+        <span aria-hidden className="mr-6 max-xl:hidden">
           Search
         </span>
         <kbd aria-hidden className="font-sans max-md:hidden">
