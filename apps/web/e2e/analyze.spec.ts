@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { applyPatch } from 'diff';
 
 const SOURCE = `def is_open(door):
     if door.state in ("open", "ajar"):
@@ -22,6 +23,14 @@ async function analyze(page: Page, name = 'door.py', content = SOURCE) {
   await expect(page.getByRole('heading', { level: 1, name: /report$/ })).toBeVisible();
 }
 
+async function download(page: Page, button: string) {
+  const started = page.waitForEvent('download');
+  await page.getByRole('button', { name: button }).click();
+  const chunks: Buffer[] = [];
+  for await (const chunk of await (await started).createReadStream()) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString();
+}
+
 test('analyzes code, reviews a refactoring and erases the source', async ({ page }) => {
   await page.goto('/analyze');
   await openSource(page, 'door.py', SOURCE);
@@ -37,11 +46,9 @@ test('analyzes code, reviews a refactoring and erases the source', async ({ page
   await expect(page.getByText('Your tests. Not run')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Proposed code' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Accept changes' }).click();
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download' }).click();
-  const chunks: Buffer[] = [];
-  for await (const chunk of await (await download).createReadStream()) chunks.push(chunk as Buffer);
-  expect(Buffer.concat(chunks).toString()).toContain('return door.state in ("open", "ajar")');
+  const refactored = await download(page, 'Download file');
+  expect(refactored).toContain('return door.state in ("open", "ajar")');
+  expect(applyPatch(SOURCE, await download(page, 'Download patch'))).toBe(refactored);
 
   await page.reload();
   await expect(page.getByText('Accepted. Take the code from here.')).toBeVisible();

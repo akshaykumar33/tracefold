@@ -5,6 +5,10 @@ While the version starts with 0, any release may change the API or the database.
 
 ## Unreleased
 
+### Added
+
+- An accepted refactoring can be downloaded as a patch.
+
 ## 0.2.0 - 2026-12-26
 
 A new look for the whole product, and a security fix for forms. There are no changes to the API or the
