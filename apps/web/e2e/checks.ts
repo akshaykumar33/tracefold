@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page })
@@ -16,6 +16,13 @@ export const expectNoSidewaysScroll = async (page: Page) =>
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     ),
   ).toBe(0);
+
+/** Picks an option by the start of its text, which may go on with a hint. */
+export async function choose(page: Page, select: Locator, option: string) {
+  await select.click();
+  await page.getByRole('option', { name: new RegExp(`^${option}`) }).click();
+  await expect(select).toContainText(option);
+}
 
 /**
  * Opens the command palette, and returns its field. The page can finish loading

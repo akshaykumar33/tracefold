@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, CircleDashed, Minus } from 'lucide-react';
+import { CheckIcon, CircleDashedIcon, MinusIcon } from '@/components/icons';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { Button } from '@/components/button';
@@ -21,11 +21,11 @@ const submitted = [
 ];
 const proposed = [...shared, { id: 'return', text: '    return user.role in roles' }];
 
-const waiting = { icon: CircleDashed, label: 'Waiting', color: 'text-muted' };
+const waiting = { icon: CircleDashedIcon, label: 'Waiting', color: 'text-muted' };
 const outcomes = {
-  passed: { icon: Check, label: 'Passed', color: 'text-success' },
-  failed: { icon: Minus, label: 'Failed', color: 'text-danger' },
-  not_run: { icon: Minus, label: 'Not run', color: 'text-muted' },
+  passed: { icon: CheckIcon, label: 'Passed', color: 'text-success' },
+  failed: { icon: MinusIcon, label: 'Failed', color: 'text-danger' },
+  not_run: { icon: MinusIcon, label: 'Not run', color: 'text-muted' },
 };
 const move = { type: 'spring', stiffness: 260, damping: 30 } as const;
 
@@ -34,7 +34,7 @@ export function ProofDemo() {
   const lines = isProposed ? proposed : submitted;
   return (
     <div className="grid items-stretch gap-4 lg:grid-cols-[3fr_2fr]">
-      <div className="panel flex min-w-0 flex-col justify-between">
+      <div className="panel folded flex min-w-0 flex-col justify-between">
         <div
           role="region"
           aria-label="Example code"
@@ -50,7 +50,7 @@ export function ProofDemo() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -24 }}
                 transition={move}
-                className={id === 'return' ? 'w-fit rounded-md bg-accent-wash pr-3' : 'w-fit'}
+                className={id === 'return' ? 'w-fit bg-accent-wash pr-3' : 'w-fit'}
               >
                 <CodeLine text={text} />
               </motion.div>
@@ -66,10 +66,7 @@ export function ProofDemo() {
           </p>
         </div>
       </div>
-      <ul
-        aria-label="Checks on the proposal"
-        className="panel grid content-center gap-1 bg-accent-wash p-6"
-      >
+      <ul aria-label="Checks on the proposal" className="panel grid content-center gap-1 p-6">
         {sampleChecks.map(({ check, status }, index) => {
           const { icon: Icon, label, color } = isProposed ? outcomes[status] : waiting;
           return (
@@ -81,7 +78,7 @@ export function ProofDemo() {
                 transition={{ ...move, delay: isProposed ? index * 0.05 : 0 }}
                 className={`shrink-0 ${color}`}
               >
-                <Icon aria-hidden className="size-5" />
+                <Icon weight="duotone" aria-hidden className="size-5" />
               </motion.span>
               <span className="flex-1">{checkLabels[check]}</span>
               <span className={`font-medium ${color}`}>{label}</span>

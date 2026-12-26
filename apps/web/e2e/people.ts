@@ -63,7 +63,7 @@ export async function openMenu(page: Page) {
 
 export async function signOut(page: Page) {
   await openMenu(page);
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
 }
 

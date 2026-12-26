@@ -6,7 +6,7 @@ import {
   findingRules,
   type LineRange,
 } from '@tracefold/contracts';
-import { CircleAlert, Info } from 'lucide-react';
+import { InfoIcon, WarningIcon } from '@/components/icons';
 
 const lineLabel = ({ start_line, end_line }: LineRange) =>
   start_line === end_line ? `Line ${start_line}` : `Lines ${start_line}-${end_line}`;
@@ -22,10 +22,11 @@ function detail({ values }: Finding): string | null {
 function FindingItem({ finding, onSelect }: { finding: Finding; onSelect?: () => void }) {
   const rule = findingRules[finding.rule];
   const isWarning = finding.severity === 'warning';
-  const Icon = isWarning ? CircleAlert : Info;
+  const Icon = isWarning ? WarningIcon : InfoIcon;
   return (
     <li className="flex gap-3 border-t border-line p-4 transition-colors first:border-t-0 hover:bg-sunken">
       <Icon
+        weight="duotone"
         role="img"
         aria-label={isWarning ? 'Warning' : 'Suggestion'}
         className={`mt-0.5 size-5 shrink-0 ${isWarning ? 'text-danger' : 'text-muted'}`}
@@ -58,7 +59,10 @@ export function Findings({ report, onSelect }: FindingsProps) {
   const heading = total === 0 ? 'No findings' : `${total} finding${total === 1 ? '' : 's'}`;
   return (
     <section aria-labelledby="findings" className="flex min-h-0 flex-col">
-      <h2 id="findings" className="border-b border-line p-4 text-base">
+      <h2
+        id="findings"
+        className={`border-b border-line p-4 text-base ${total > 0 ? 'on-carnation' : ''}`}
+      >
         {heading}
       </h2>
       {total === 0 ? (

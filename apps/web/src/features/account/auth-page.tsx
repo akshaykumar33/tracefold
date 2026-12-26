@@ -1,11 +1,14 @@
-import { FileClock, KeyRound, Users } from 'lucide-react';
+import { ClockCounterClockwiseIcon, KeyIcon, UsersThreeIcon } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { Mark } from '@/components/mark';
 
 const reasons = [
-  { icon: FileClock, text: 'Reports stay until you remove them, not for 24 hours.' },
-  { icon: Users, text: 'Share them with a team, with a role for each person.' },
-  { icon: KeyRound, text: 'Use the same analysis from your own scripts, with API keys.' },
+  {
+    icon: ClockCounterClockwiseIcon,
+    text: 'Reports stay until you remove them, not for 24 hours.',
+  },
+  { icon: UsersThreeIcon, text: 'Share them with a team, with a role for each person.' },
+  { icon: KeyIcon, text: 'Use the same analysis from your own scripts, with API keys.' },
 ];
 
 export function AuthPage({ title, children }: { title: string; children: ReactNode }) {
@@ -16,14 +19,18 @@ export function AuthPage({ title, children }: { title: string; children: ReactNo
           <h1 className="text-xl">{title}</h1>
           <div className="mt-6 grid gap-6">{children}</div>
         </div>
-        <div className="hidden flex-col justify-between gap-12 border-l border-line bg-accent-wash p-10 lg:flex">
+        <div className="on-cobalt hidden flex-col justify-between gap-12 p-10 lg:flex">
           <Mark className="size-20" />
           <div>
             <h2 className="text-lg">What an account adds</h2>
             <ul className="mt-5 grid gap-4 text-sm">
               {reasons.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex gap-3">
-                  <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
+                  <Icon
+                    weight="duotone"
+                    aria-hidden
+                    className="mt-0.5 size-5 shrink-0 text-accent"
+                  />
                   {text}
                 </li>
               ))}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll } from './checks';
+import { choose, expectAccessible, expectNoSidewaysScroll } from './checks';
 import { createOrganization, signUp } from './people';
 
 test('defines a role, offers it in invitations and changes it', async ({ browser }) => {
@@ -17,7 +17,7 @@ test('defines a role, offers it in invitations and changes it', async ({ browser
   await expect(row).toContainText('Read reports, Read source code, Accept or reject refactorings');
   await expect(row).toContainText('0 members');
 
-  await page.getByLabel(/^Role(?! (of|name))/).selectOption({ label: 'Code auditor' });
+  await choose(page, page.getByRole('combobox', { name: 'Role', exact: true }), 'Code auditor');
   await expect(page.locator('#role-summary')).toContainText('Accept or reject refactorings');
 
   await row.getByRole('button', { name: 'Edit Code auditor' }).click();

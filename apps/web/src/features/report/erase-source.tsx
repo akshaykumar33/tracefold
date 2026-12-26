@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Trash2 } from 'lucide-react';
+import { TrashIcon } from '@/components/icons';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { api } from '@/lib/api-client';
 
@@ -23,7 +23,7 @@ export function EraseSource({ analysisId, onErased }: EraseSourceProps) {
     <ConfirmDialog
       trigger={
         <>
-          <Trash2 aria-hidden className="size-4" />
+          <TrashIcon weight="bold" aria-hidden className="size-4" />
           Erase source
         </>
       }

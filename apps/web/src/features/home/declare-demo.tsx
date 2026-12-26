@@ -37,7 +37,7 @@ export function DeclareDemo() {
   const count = declared.size;
   const unknown = sampleLines.length - count;
   return (
-    <div className="panel grid shadow-float lg:grid-cols-[7fr_5fr]">
+    <div className="panel folded grid lg:grid-cols-[7fr_5fr]">
       <div
         role="group"
         aria-label="Lines written with help from AI"
@@ -65,41 +65,49 @@ export function DeclareDemo() {
           );
         })}
       </div>
-      <div className="flex flex-col justify-between gap-8 border-t border-line bg-sunken p-6 sm:p-8 lg:border-t-0 lg:border-l">
-        <div>
-          <div aria-hidden className="flex h-10 gap-1">
-            {sampleLines.map(({ number }) => (
+      <div className="flex flex-col border-t border-line lg:border-t-0 lg:border-l">
+        <div aria-hidden className="flex h-14 border-b border-line lg:mr-9">
+          {sampleLines.map(({ number }) => (
+            <span
+              key={number}
+              className="relative flex-1 overflow-hidden border-line not-first:border-l hatched"
+            >
               <span
-                key={number}
-                className="relative flex-1 overflow-hidden rounded-[4px] border border-line-strong hatched"
-              >
-                <span
-                  className={`absolute inset-0 origin-bottom bg-declared transition-transform duration-200 ${declared.has(number) ? '' : 'scale-y-0'}`}
-                />
-              </span>
+                className={`absolute inset-0 origin-bottom bg-declared transition-transform duration-200 ${declared.has(number) ? '' : 'scale-y-0'}`}
+              />
+            </span>
+          ))}
+        </div>
+        <div role="status" className="grid flex-1">
+          <dl className="grid grid-cols-2 lg:grid-cols-1">
+            {[
+              {
+                name: 'Declared',
+                value: count,
+                text: 'You said AI helped here.',
+                paper: 'on-canary',
+              },
+              {
+                name: 'Unknown',
+                value: unknown,
+                text: 'Nobody has said. That is not “human”.',
+                paper: 'bg-sunken',
+              },
+            ].map(({ name, value, text, paper }) => (
+              <div key={name} className={`flex flex-col justify-center p-5 sm:p-7 ${paper}`}>
+                <dt className="text-sm font-medium text-muted">{name}</dt>
+                <dd>
+                  <span className="mr-1.5 figure text-3xl">{value}</span>{' '}
+                  <span className="text-sm text-muted">
+                    of {sampleLines.length} lines. {text}
+                  </span>
+                </dd>
+              </div>
             ))}
-          </div>
-          <div role="status">
-            <dl className="mt-6 grid grid-cols-2 gap-6">
-              {[
-                { name: 'Declared', value: count, text: 'You said AI helped here.' },
-                { name: 'Unknown', value: unknown, text: 'Nobody has said. That is not “human”.' },
-              ].map(({ name, value, text }) => (
-                <div key={name}>
-                  <dt className="text-sm font-medium text-muted">{name}</dt>
-                  <dd>
-                    <span className="text-2xl font-bold tracking-tight tabular-nums">{value}</span>{' '}
-                    <span className="text-sm text-muted">
-                      of {sampleLines.length} lines. {text}
-                    </span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          </dl>
         </div>
         <Button
-          className="justify-self-start self-start"
+          className="m-4 self-start"
           disabled={count === 0}
           onClick={() => setDeclared(new Set())}
         >

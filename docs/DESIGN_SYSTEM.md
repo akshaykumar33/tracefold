@@ -1,15 +1,23 @@
 # Design system
 
-The intended character is exact, tactile and forensic: layers of evidence laid over code. Tokens are in `apps/web/src/app/globals.css`.
+The product looks like carbon-copy forms: the same code on a white, a canary and a pink sheet, each
+holding one kind of evidence. Tokens are in `apps/web/src/app/globals.css`.
 
-- **Colour.** Cool green-grey neutrals with one pine accent. Each token is a `light-dark()` pair.
-- **Authorship.** Amber is declared AI, pine is declared human, and hatching is unknown. Unknown is
-  never a solid colour, because that would look like an answer. Always add text.
-- **Type.** Schibsted Grotesk, and JetBrains Mono for code and numbers. Use only the scale's sizes.
-- **Shape.** 9 px for controls and 16 px for the panels that hold them. Small marks inside a control
-  use 4 or 6 px.
+- **Colour.** Cobalt is the brand and the only accent. The page is a pale blue-grey, or a deep navy in
+  the dark theme. Each token is a `light-dark()` pair.
+- **Evidence.** Canary is declared AI, carnation is findings, green is a check that passed, and
+  hatching is unknown. Unknown is never a solid colour, because that would look like an answer.
+  Always add text. Do not use canary or carnation for anything else.
+- **Coloured areas.** `on-cobalt`, `on-canary` and `on-carnation` set the background and every token
+  inside it. A native dialog or popover inside one needs `own-paper` to go back to the theme.
+- **Type.** Mona Sans, wide and heavy for headings, and Geist Mono for code. Use only the scale's
+  sizes.
+- **Shape.** Paper is cut square, controls have 8 px corners, and what floats has 14 px. Small marks
+  inside a control use 5 to 10 px.
 - **Depth.** `shadow-raised` for panels and `shadow-float` for the one thing a screen is about. Both
   are tinted with the page colour. Never add a glow.
+- **Icons.** Phosphor, exported from `components/icons.ts` one file at a time so that only the icons
+  in use are bundled.
 - **Motion.** Movement has to explain something: where a layer came from, what a refactoring removed,
   or that the worker is busy. Use springs from `motion/react` for anything a person can interrupt,
   and CSS scroll timelines for anything tied to scrolling. Animate only transforms and opacity.
@@ -18,12 +26,22 @@ The intended character is exact, tactile and forensic: layers of evidence laid o
 
 ## Components
 
-`Button`, `Field`, `Notice`, `Skeleton`, `Mark`, `SiteShell`, `CodeEditor` and `DiffViewer` are in
-`apps/web/src/components`. Use native elements first: the confirmation is a `<dialog>`, choices are
-radio buttons.
+`Button`, `Field`, `Select`, `Notice`, `Skeleton`, `Monogram`, `Mark`, `ThemeMenu`, `ThemeSwitch`,
+`SiteShell`, `CodeEditor` and `DiffViewer` are in `apps/web/src/components`. Use native elements
+first: the confirmation is a `<dialog>`, choices are radio buttons. The exceptions are `Select` and
+the account menu, which use Base UI for the keyboard and typing ahead. `Select` can give each option
+a hint and add a second, titled group.
+
+Everything that floats is a `menu`: frosted, and solid when the system asks for less transparency.
+Rows in it are a `menu-item`, filled with the accent when highlighted. `pop` makes a native dialog or
+popover arrive the same way. `control` is the border and states of anything typed or chosen in.
 
 The utilities `panel`, `choice`, `skeleton`, `hatched` and `link` are in `globals.css`. A `choice` is a
 label around a radio button that needs an explanation. A skeleton keeps the shape of what is coming.
+
+The folding sheets on the landing page are drawn with Three.js in `paper-scene.ts`. It loads after the
+page, draws only while something moves, and falls back to `papers.png`, which the screenshots command
+makes.
 
 The landing page demos are in `features/home`. They show the product's own example and the results it
 really returns, listed in `sample.ts`. Change that file when the example or the rules change, and run

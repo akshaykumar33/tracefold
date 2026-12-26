@@ -11,13 +11,14 @@ import {
   MAX_DECLARED_RANGES,
   MAX_SOURCE_BYTES,
 } from '@tracefold/contracts';
-import { FileUp } from 'lucide-react';
+import { FileCodeIcon, UploadSimpleIcon } from '@/components/icons';
 import { useRouter } from 'next/navigation';
 import { type ChangeEvent, type SubmitEvent, useRef, useState } from 'react';
 import { Button } from '@/components/button';
 import type { CodeEditorHandle } from '@/components/code-editor';
 import { CodeEditor } from '@/components/editors';
 import { Notice } from '@/components/notice';
+import { Select } from '@/components/select';
 import { can, useActiveWorkspace } from '@/features/account/queries';
 import { AnalysesLeft, SeePlans } from '@/features/plans/usage';
 import { api } from '@/lib/api-client';
@@ -28,6 +29,11 @@ import { EXAMPLE } from './example';
 
 const byteLength = (text: string) => new TextEncoder().encode(text).length;
 const kilobytes = (bytes: number) => `${(bytes / 1000).toFixed(1)} kB`;
+const languageOptions = languages.map(({ id, label, extensions }) => ({
+  value: id,
+  label,
+  hint: extensions.join(' '),
+}));
 const extensions = languages.flatMap((language) => language.extensions);
 
 function declarationProblem(kind: AuthorshipKind, lines: string, source: string): string | null {
@@ -52,6 +58,7 @@ export function AnalyzeForm() {
   const editor = useRef<CodeEditorHandle>(null);
   const [language, setLanguage] = useState<LanguageId>('python');
   const [source, setSource] = useState('');
+  const [isDragging, setDragging] = useState(false);
   const [kind, setKind] = useState<AuthorshipKind>('unknown');
   const [lines, setLines] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -94,9 +101,7 @@ export function AnalyzeForm() {
     submission.mutate({ language, source, declaration: toDeclaration(kind, lines) });
   }
 
-  async function openFile(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target;
-    const file = input.files?.[0];
+  async function openFile(file: File | undefined) {
     if (!file) return;
     const detected = languageForFilename(file.name);
     if (!detected) {
@@ -110,7 +115,6 @@ export function AnalyzeForm() {
       setLanguage(detected.id);
       setProblem(null);
     }
-    input.value = '';
   }
 
   function markSelection() {
@@ -130,27 +134,25 @@ export function AnalyzeForm() {
     >
       <div className="min-w-0 panel">
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-3">
-          <label className="flex items-center gap-2 text-sm font-medium">
-            Language
-            <select
-              value={language}
-              onChange={(event) => setLanguage(event.target.value as LanguageId)}
-              className="min-h-11 rounded-md border border-line-strong bg-surface px-2"
-            >
-              {languages.map(({ id, label }) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label="Language"
+            hideLabel
+            value={language}
+            onChange={setLanguage}
+            options={languageOptions}
+            className="w-48"
+          />
           <label className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line-strong px-4 text-sm font-semibold hover:border-ink hover:bg-sunken has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
-            <FileUp aria-hidden className="size-4" />
+            <UploadSimpleIcon weight="bold" aria-hidden className="size-4" />
             Open file
             <input
               type="file"
               accept={extensions.join(',')}
-              onChange={(event) => void openFile(event)}
+              onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                void openFile(event.target.files?.[0]);
+                // So that choosing the same file again is noticed.
+                event.target.value = '';
+              }}
               className="sr-only"
             />
           </label>
@@ -167,7 +169,41 @@ export function AnalyzeForm() {
           )}
           <p className="ml-auto font-mono text-xs text-muted">{kilobytes(size)}</p>
         </div>
-        <div className="h-[60vh] min-h-80">
+        <div
+          className="relative h-[60vh] min-h-80"
+          onDragOver={(event) => {
+            if (!event.dataTransfer.types.includes('Files')) return;
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setDragging(false);
+            }
+          }}
+          onDropCapture={(event) => {
+            if (!event.dataTransfer.types.includes('Files')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            setDragging(false);
+            void openFile(event.dataTransfer.files[0]);
+          }}
+        >
+          {(source === '' || isDragging) && (
+            <div
+              className={`pointer-events-none absolute inset-4 z-1 grid place-content-center justify-items-center border-2 border-dashed p-6 text-center ${
+                isDragging ? 'border-accent bg-accent-wash' : 'border-line'
+              }`}
+            >
+              <FileCodeIcon weight="duotone" aria-hidden className="size-12 text-accent" />
+              <p className="mt-4 font-semibold">
+                {isDragging ? 'Drop it to open it' : 'Paste code, or drop a file here'}
+              </p>
+              <p className="mt-1 max-w-[36ch] text-sm text-muted">
+                One file, up to {kilobytes(MAX_SOURCE_BYTES)}.
+              </p>
+            </div>
+          )}
           {isCompact ? (
             <textarea
               aria-label="Source code"

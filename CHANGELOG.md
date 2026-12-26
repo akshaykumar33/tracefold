@@ -5,6 +5,18 @@ While the version starts with 0, any release may change the API or the database.
 
 ## Unreleased
 
+### Added
+
+- Three sheets that fold open on the landing page, one for each kind of evidence.
+- Dropping a file onto the analyzer opens it.
+- A picture of each theme in the header, and the theme as a switch in the footer.
+
+### Changed
+
+- A new identity: logo, colours, type and icons.
+- Lists, menus, dialogs and the command palette are redesigned. Roles are explained in the list, and
+  workspaces are switched from the account menu.
+
 ### Fixed
 
 - A form sent before the page had finished loading could put a password in the address. Forms now

@@ -24,3 +24,24 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.close();
   });
 }
+
+/** The hero shows this picture where WebGL is slow or missing. */
+test('captures the papers', async ({ browser }) => {
+  const page = await browser.newPage({
+    reducedMotion: 'reduce',
+    viewport: { width: 960, height: 960 },
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.addStyleTag({
+    content: `
+      * { visibility: hidden; background: transparent !important; }
+      canvas { visibility: visible; position: fixed !important; inset: 0 !important;
+        width: 960px !important; height: 960px !important; }
+    `,
+  });
+  // The fallback has gone once the scene is drawn.
+  await expect(page.locator('main canvas')).toHaveAttribute('data-ready', 'true');
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: 'public/screenshots/papers.png', omitBackground: true });
+  await page.close();
+});

@@ -1,5 +1,5 @@
 import { languages, plannedLanguages } from '@tracefold/contracts';
-import { Check, Minus } from 'lucide-react';
+import { CheckIcon, MinusIcon } from '@/components/icons';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -57,9 +57,9 @@ export default function LanguagesPage() {
                   <td key={key} className="px-4 py-3">
                     <span className="flex items-center gap-2">
                       {language[key] ? (
-                        <Check aria-hidden className="size-4 text-success" />
+                        <CheckIcon weight="bold" aria-hidden className="size-4 text-success" />
                       ) : (
-                        <Minus aria-hidden className="size-4 text-muted" />
+                        <MinusIcon weight="bold" aria-hidden className="size-4 text-muted" />
                       )}
                       {language[key] ? 'Yes' : 'Not yet'}
                     </span>

@@ -34,7 +34,7 @@ export function MainNav() {
               <motion.span
                 layoutId="main-nav"
                 transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                className="absolute inset-x-0 inset-y-1.5 rounded-md bg-accent-wash"
+                className="absolute inset-x-0 inset-y-1.5 rounded-md bg-sunken"
               />
             )}
             <span className="relative">{label}</span>

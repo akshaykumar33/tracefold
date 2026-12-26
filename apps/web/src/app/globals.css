@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/schibsted-grotesk/wght.css';
-@import '@fontsource-variable/jetbrains-mono/wght.css';
+@import '@fontsource-variable/mona-sans/wdth.css';
+@import '@fontsource-variable/geist-mono/wght.css';
 
 /* Follows the chosen theme, or the system when none was chosen. */
 @custom-variant dark {
@@ -25,36 +25,58 @@
   color-scheme: dark;
 }
 
+/*
+ * Carbon-copy forms: one document, several coloured sheets. Cobalt ink is the
+ * brand, canary is declared AI and pink is a finding.
+ */
+:root {
+  --sheet-page: light-dark(oklch(0.945 0.014 268), oklch(0.2 0.065 268));
+  --sheet-surface: light-dark(oklch(0.99 0.003 268), oklch(0.245 0.075 268));
+  --sheet-sunken: light-dark(oklch(0.915 0.022 268), oklch(0.17 0.058 268));
+  --sheet-line: light-dark(oklch(0.83 0.035 268), oklch(0.37 0.085 268));
+  --sheet-line-strong: light-dark(oklch(0.56 0.07 268), oklch(0.62 0.085 268));
+  --sheet-ink: light-dark(oklch(0.23 0.1 268), oklch(0.96 0.012 268));
+  --sheet-muted: light-dark(oklch(0.44 0.07 268), oklch(0.79 0.045 268));
+  --sheet-accent: light-dark(oklch(0.47 0.245 264), oklch(0.82 0.095 262));
+  --sheet-accent-hover: light-dark(oklch(0.39 0.21 264), oklch(0.89 0.06 262));
+  --sheet-accent-wash: light-dark(oklch(0.92 0.045 264), oklch(0.33 0.12 266));
+  --sheet-on-accent: light-dark(oklch(0.99 0.003 268), oklch(0.2 0.065 268));
+}
+
 @theme {
-  --font-sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
   --color-*: initial;
-  --color-page: light-dark(oklch(0.975 0.004 190), oklch(0.185 0.012 200));
-  --color-surface: light-dark(oklch(0.993 0.002 190), oklch(0.215 0.013 200));
-  --color-sunken: light-dark(oklch(0.95 0.006 190), oklch(0.16 0.012 200));
-  --color-line: light-dark(oklch(0.88 0.008 190), oklch(0.32 0.014 200));
-  --color-line-strong: light-dark(oklch(0.6 0.014 195), oklch(0.55 0.016 200));
-  --color-ink: light-dark(oklch(0.24 0.02 205), oklch(0.93 0.008 190));
-  --color-muted: light-dark(oklch(0.46 0.018 200), oklch(0.74 0.012 195));
+  --color-page: var(--sheet-page);
+  --color-surface: var(--sheet-surface);
+  --color-sunken: var(--sheet-sunken);
+  --color-line: var(--sheet-line);
+  --color-line-strong: var(--sheet-line-strong);
+  --color-ink: var(--sheet-ink);
+  --color-muted: var(--sheet-muted);
+  --color-accent: var(--sheet-accent);
+  --color-accent-hover: var(--sheet-accent-hover);
+  --color-accent-wash: var(--sheet-accent-wash);
+  --color-on-accent: var(--sheet-on-accent);
 
-  --color-accent: light-dark(oklch(0.44 0.08 200), oklch(0.8 0.09 190));
-  --color-accent-hover: light-dark(oklch(0.37 0.075 200), oklch(0.86 0.08 190));
-  --color-accent-wash: light-dark(oklch(0.945 0.022 195), oklch(0.27 0.032 200));
-  --color-on-accent: light-dark(oklch(0.985 0.005 190), oklch(0.2 0.03 200));
+  /* The papers themselves. They are the same in both themes. */
+  --color-cobalt: oklch(0.47 0.245 264);
+  --color-canary: oklch(0.89 0.175 98);
+  --color-carnation: oklch(0.82 0.115 5);
 
   /* Authorship. Unknown is drawn as hatching, never as a solid claim. */
-  --color-declared: light-dark(oklch(0.62 0.13 75), oklch(0.78 0.13 80));
-  --color-declared-wash: light-dark(oklch(0.94 0.045 85), oklch(0.29 0.045 80));
-  --color-danger: light-dark(oklch(0.48 0.16 28), oklch(0.77 0.13 28));
-  --color-danger-wash: light-dark(oklch(0.95 0.025 28), oklch(0.27 0.05 28));
-  --color-success: light-dark(oklch(0.43 0.1 155), oklch(0.8 0.12 155));
+  --color-declared: var(--color-canary);
+  --color-declared-wash: light-dark(oklch(0.955 0.085 100), oklch(0.36 0.07 95));
+  --color-danger: light-dark(oklch(0.48 0.2 8), oklch(0.84 0.1 5));
+  --color-danger-wash: light-dark(oklch(0.94 0.04 5), oklch(0.32 0.09 2));
+  --color-success: light-dark(oklch(0.43 0.11 158), oklch(0.86 0.14 158));
 
   /* Code outside the editor. The same hues as the palettes in monaco.ts. */
-  --color-code-keyword: light-dark(#0b5160, #7fd3d8);
-  --color-code-string: light-dark(#744500, #ecc67e);
-  --color-code-number: light-dark(#8a2a1a, #f3a996);
-  --color-code-comment: light-dark(#4b5b5f, #a9b8ba);
+  --color-code-keyword: light-dark(#1b3bd6, #a9c1ff);
+  --color-code-string: light-dark(#6b4a00, #ffe27a);
+  --color-code-number: light-dark(#a3123f, #ffb0c4);
+  --color-code-comment: light-dark(#525c86, #aab3da);
 
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
@@ -64,25 +86,26 @@
   --text-base--line-height: 1.6;
   --text-lg: 1.3125rem;
   --text-lg--line-height: 1.4;
-  --text-xl: 1.875rem;
-  --text-xl--line-height: 1.2;
-  --text-2xl: 2.625rem;
-  --text-2xl--line-height: 1.1;
-  --text-3xl: 3.75rem;
-  --text-3xl--line-height: 1.02;
+  --text-xl: clamp(1.75rem, 1.6rem + 0.6vw, 2.125rem);
+  --text-xl--line-height: 1.15;
+  --text-2xl: clamp(2.125rem, 1.6rem + 2.2vw, 3.5rem);
+  --text-2xl--line-height: 1.04;
+  --text-3xl: clamp(2.5rem, 1.7rem + 3.6vw, 4.75rem);
+  --text-3xl--line-height: 0.98;
 
   --radius-*: initial;
-  /* Controls, and the panels that hold them. */
-  --radius-md: 9px;
-  --radius-lg: 16px;
+  /*
+   * Paper is cut square. What you press is rounded, and what floats above the
+   * page is rounder still, so the two are never mistaken for each other.
+   */
+  --radius-md: 8px;
+  --radius-lg: 0px;
+  --radius-float: 14px;
 
-  /* Tinted with the page, so depth never looks like dirt. */
-  --shadow-raised:
-    0 1px 2px light-dark(oklch(0.3 0.03 205 / 0.06), oklch(0.08 0.01 205 / 0.4)),
-    0 6px 20px -8px light-dark(oklch(0.3 0.03 205 / 0.12), oklch(0.08 0.01 205 / 0.55));
+  --shadow-raised: 0 1px 2px light-dark(oklch(0.3 0.12 268 / 0.1), oklch(0.08 0.04 268 / 0.5));
   --shadow-float:
-    0 2px 6px light-dark(oklch(0.3 0.03 205 / 0.07), oklch(0.08 0.01 205 / 0.4)),
-    0 28px 64px -20px light-dark(oklch(0.3 0.04 205 / 0.28), oklch(0.05 0.01 205 / 0.8));
+    0 2px 4px light-dark(oklch(0.3 0.12 268 / 0.08), oklch(0.08 0.04 268 / 0.5)),
+    0 24px 48px -24px light-dark(oklch(0.3 0.15 268 / 0.35), oklch(0.06 0.04 268 / 0.9));
 }
 
 @layer base {
@@ -98,11 +121,21 @@
     line-height: var(--text-base--line-height);
   }
   h1,
-  h2,
+  h2 {
+    font-weight: 780;
+    font-stretch: 116%;
+    letter-spacing: -0.035em;
+    word-spacing: 0.07em;
+    text-wrap: balance;
+  }
   h3 {
     font-weight: 680;
-    letter-spacing: -0.028em;
+    letter-spacing: -0.015em;
     text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-canary);
+    color: oklch(0.23 0.1 268);
   }
   p {
     text-wrap: pretty;
@@ -118,7 +151,189 @@
     cursor: pointer;
   }
   dialog::backdrop {
-    background: oklch(0.15 0.02 200 / 0.55);
+    background: oklch(0.15 0.08 268 / 0.5);
+    backdrop-filter: blur(3px);
+  }
+}
+
+/*
+ * A whole area printed on one coloured paper. Menus and dialogs opened from it,
+ * and panels marked `own-paper`, go back to the theme's own colours.
+ */
+.on-cobalt {
+  --color-page: var(--color-cobalt);
+  --color-surface: var(--color-cobalt);
+  --color-sunken: oklch(0.4 0.215 264);
+  --color-line: oklch(0.6 0.19 264);
+  --color-line-strong: oklch(0.8 0.1 264);
+  --color-ink: oklch(0.99 0.003 268);
+  --color-muted: oklch(0.91 0.045 268);
+  --color-accent: oklch(0.99 0.003 268);
+  --color-accent-hover: var(--color-canary);
+  --color-accent-wash: oklch(0.38 0.205 264);
+  --color-on-accent: oklch(0.36 0.2 264);
+}
+.on-canary,
+.on-carnation {
+  --color-ink: oklch(0.23 0.1 268);
+  --color-muted: oklch(0.32 0.1 268);
+  --color-accent: oklch(0.23 0.1 268);
+  --color-accent-hover: oklch(0.36 0.18 264);
+}
+.on-canary {
+  --color-page: var(--color-canary);
+}
+.on-carnation {
+  --color-page: var(--color-carnation);
+}
+.on-cobalt,
+.on-canary,
+.on-carnation {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+.own-paper,
+:is(.on-cobalt, .on-canary, .on-carnation) :is(dialog, [popover]) {
+  --color-page: var(--sheet-page);
+  --color-surface: var(--sheet-surface);
+  --color-sunken: var(--sheet-sunken);
+  --color-line: var(--sheet-line);
+  --color-line-strong: var(--sheet-line-strong);
+  --color-ink: var(--sheet-ink);
+  --color-muted: var(--sheet-muted);
+  --color-accent: var(--sheet-accent);
+  --color-accent-hover: var(--sheet-accent-hover);
+  --color-accent-wash: var(--sheet-accent-wash);
+  --color-on-accent: var(--sheet-on-accent);
+  color: var(--color-ink);
+}
+
+/* The turned-down corner. Only for the one panel a screen is about. */
+@utility folded {
+  --fold: 2.25rem;
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--fold);
+    height: var(--fold);
+    background: linear-gradient(to top right, var(--color-accent) 50%, transparent 51%);
+    pointer-events: none;
+  }
+}
+
+/* Large figures share the headings' wide cut. */
+@utility figure {
+  font-weight: 780;
+  font-stretch: 116%;
+  letter-spacing: -0.035em;
+  word-spacing: 0.07em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What a value is typed or chosen in. */
+@utility control {
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  transition:
+    border-color 150ms,
+    background-color 150ms;
+  &:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+  &:disabled,
+  &[data-disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* Lists, menus and dialogs that float: frosted, and lit from above. */
+@utility menu {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-float);
+  background: color-mix(in oklab, var(--color-surface) 86%, transparent);
+  color: var(--color-ink);
+  backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 light-dark(oklch(1 0 0 / 0.8), oklch(1 0 0 / 0.09)),
+    0 4px 12px -2px oklch(0.2 0.1 268 / 0.16),
+    0 28px 64px -16px light-dark(oklch(0.2 0.12 268 / 0.4), oklch(0.05 0.03 268 / 0.9));
+  transform-origin: var(--transform-origin);
+  transition:
+    scale 160ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 160ms;
+  &[data-starting-style],
+  &[data-ending-style] {
+    scale: 0.96;
+    opacity: 0;
+  }
+  &[data-side='none'] {
+    transition: none;
+  }
+  /* Behind a dialog the page is dimmed, which would show through as grey. */
+  &:is(dialog) {
+    background: color-mix(in oklab, var(--color-surface) 97%, transparent);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+  }
+}
+@utility menu-item {
+  position: relative;
+  border-radius: 9px;
+  padding-inline: 0.625rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  outline: none;
+  cursor: default;
+  user-select: none;
+  &[data-highlighted],
+  &[aria-selected='true'][data-command] {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  &[data-disabled] {
+    opacity: 0.55;
+  }
+}
+@utility menu-heading {
+  padding: 0.5rem 0.625rem 0.25rem;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.menu-hint {
+  color: var(--color-muted);
+}
+:is([data-highlighted], [aria-selected='true']) > .menu-hint {
+  color: inherit;
+}
+
+/* The browser's own popovers and dialogs arrive the same way. */
+@utility pop {
+  transition:
+    scale 180ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 180ms,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+  &:not(:popover-open, [open]) {
+    scale: 0.96;
+    opacity: 0;
+  }
+  @starting-style {
+    &:is(:popover-open, [open]) {
+      scale: 0.96;
+      opacity: 0;
+    }
   }
 }
 
@@ -243,5 +458,33 @@
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* A new theme spreads from the control that chose it. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: spread 480ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--spread-x, 50%) var(--spread-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--spread-x, 50%) var(--spread-y, 0));
+  }
+}
+
+/* A stand-in that only shows when what it stands for is slow to come. */
+.late {
+  animation: late 300ms 2.5s both;
+}
+@keyframes late {
+  from {
+    opacity: 0;
   }
 }

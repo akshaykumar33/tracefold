@@ -53,10 +53,10 @@ export default function PricingPage() {
         <h2 id="one-person" className="text-xl">
           For one person
         </h2>
-        <div className="mt-6 panel grid shadow-float md:grid-cols-[3fr_2fr]">
+        <div className="mt-6 panel folded grid md:grid-cols-[3fr_2fr]">
           <div className="bg-surface p-6 sm:p-8">
             <h3 className="text-lg">{free.name}</h3>
-            <p className="mt-3 text-3xl font-bold tracking-tight">₹0</p>
+            <p className="mt-3 figure text-3xl">₹0</p>
             <Allowance of={free} />
             <Link href="/sign-up" className={`mt-6 ${buttonClass()}`}>
               Create an account
@@ -64,7 +64,7 @@ export default function PricingPage() {
           </div>
           <div className="border-t border-line bg-sunken p-6 sm:p-8 md:border-t-0 md:border-l">
             <h3 className="text-lg">{pro.name}</h3>
-            <p className="mt-3 text-3xl font-bold tracking-tight">
+            <p className="mt-3 figure text-3xl">
               {price(pro)}{' '}
               <span className="text-sm font-normal tracking-normal text-muted">a month</span>
             </p>
@@ -118,7 +118,7 @@ export default function PricingPage() {
             </tbody>
           </table>
         </div>
-        <div className="panel mt-6 bg-accent-wash p-6 sm:p-8">
+        <div className="on-cobalt mt-6 p-6 sm:p-8">
           <h3 className="text-lg">Every organization starts with a trial</h3>
           <p className="mt-2 max-w-[65ch] text-muted">
             It lasts {TRIAL_DAYS} days, for up to {TRIAL_SEATS} people, with {trial.analyses}{' '}

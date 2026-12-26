@@ -1,6 +1,6 @@
 'use client';
 
-import { Highlighter } from 'lucide-react';
+import { HighlighterIcon } from '@/components/icons';
 import { Button } from '@/components/button';
 
 export type AuthorshipKind = 'unknown' | 'no_ai' | 'ranges';
@@ -60,7 +60,7 @@ export function AuthorshipField(props: AuthorshipFieldProps) {
             aria-describedby="ai-lines-help"
             aria-invalid={error !== null}
             autoComplete="off"
-            className="mt-1 min-h-11 w-full rounded-md border border-line-strong bg-surface px-3 font-mono text-sm aria-invalid:border-danger"
+            className="control mt-1 min-h-11 w-full px-3 font-mono text-sm"
           />
           <p
             id="ai-lines-help"
@@ -70,7 +70,7 @@ export function AuthorshipField(props: AuthorshipFieldProps) {
           </p>
           {onMarkSelection && (
             <Button className="mt-3" onClick={onMarkSelection}>
-              <Highlighter aria-hidden className="size-4" />
+              <HighlighterIcon weight="bold" aria-hidden className="size-4" />
               Add selected lines
             </Button>
           )}

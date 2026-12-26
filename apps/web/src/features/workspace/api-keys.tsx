@@ -14,17 +14,19 @@ import { Button } from '@/components/button';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Field } from '@/components/field';
 import { Notice } from '@/components/notice';
+import { Select } from '@/components/select';
 import { Form } from '@/features/account/form';
 import { can } from '@/features/account/queries';
 import { Section } from '@/features/account/signed-in';
 import { api } from '@/lib/api-client';
 
 const accessLabels = { read: 'Read reports and code', write: 'Read, submit, refactor and erase' };
-const lifetimes = [30, 90, 365] as const;
+const accesses = apiKeyAccessSchema.options.map((value) => ({
+  value,
+  label: accessLabels[value],
+}));
+const lifetimes = ['30', '90', '365'].map((value) => ({ value, label: `${value} days` }));
 const date = (moment: string) => new Date(moment).toLocaleDateString();
-
-const selectClass =
-  'mt-1.5 block min-h-11 w-full rounded-md border border-line-strong bg-surface px-2 text-base';
 
 /** The key is only in memory here. Leaving the page loses it for good. */
 function NewKey({ created }: { created: CreatedApiKey }) {
@@ -96,6 +98,8 @@ function KeyRow({ apiKey, workspaceId, onRevoked }: KeyRowProps) {
 export function ApiKeys({ workspace }: { workspace: Workspace }) {
   const queryClient = useQueryClient();
   const [created, setCreated] = useState<CreatedApiKey | null>(null);
+  const [access, setAccess] = useState<CreateApiKey['access']>('read');
+  const [days, setDays] = useState('90');
   const keys = useQuery({
     queryKey: ['api-keys', workspace.id],
     queryFn: () => api.apiKeys(workspace.id),
@@ -127,8 +131,8 @@ export function ApiKeys({ workspace }: { workspace: Workspace }) {
             action={async (value, form) => {
               const key = await api.createApiKey(workspace.id, {
                 name: value('key-name'),
-                access: apiKeyAccessSchema.parse(value('access')),
-                expires_in_days: Number(value('days')) as CreateApiKey['expires_in_days'],
+                access,
+                expires_in_days: Number(days) as CreateApiKey['expires_in_days'],
               });
               form.reset();
               setCreated(key);
@@ -143,26 +147,14 @@ export function ApiKeys({ workspace }: { workspace: Workspace }) {
               required
               maxLength={80}
             />
-            <label className="block font-medium">
-              Access
-              <select name="access" defaultValue="read" className={selectClass}>
-                {apiKeyAccessSchema.options.map((access) => (
-                  <option key={access} value={access}>
-                    {accessLabels[access]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block font-medium">
-              Expires after
-              <select name="days" defaultValue={90} className={selectClass}>
-                {lifetimes.map((days) => (
-                  <option key={days} value={days}>
-                    {days} days
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <Select label="Access" value={access} onChange={setAccess} options={accesses} />
+              </div>
+              <div>
+                <Select label="Expires after" value={days} onChange={setDays} options={lifetimes} />
+              </div>
+            </div>
           </Form>
         )}
         {created && <NewKey key={created.id} created={created} />}
