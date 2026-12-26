@@ -11,7 +11,7 @@ test('goes anywhere with the keyboard', async ({ page }) => {
   await field.fill('dark');
   await page.keyboard.press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByLabel('Theme')).toHaveValue('dark');
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
 
   await page.keyboard.press('Control+k');
   await expect(field).toHaveValue('');

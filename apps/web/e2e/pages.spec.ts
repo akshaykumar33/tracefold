@@ -61,10 +61,11 @@ test.describe('on a narrow screen', () => {
 
 test('remembers the chosen theme', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Theme').selectOption('dark');
+  await page.getByRole('group', { name: 'Theme' }).getByText('Dark').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByLabel('Theme')).toHaveValue('dark');
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
 });
 
 test('only allows scripts that carry the nonce', async ({ request }) => {
@@ -72,4 +73,39 @@ test('only allows scripts that carry the nonce', async ({ request }) => {
   const policy = first.headers()['content-security-policy'];
   expect(policy).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic';/);
   expect(policy).not.toBe(second.headers()['content-security-policy']);
+});
+
+test('switches the theme from the header', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Appearance' }).click();
+  const themes = page.getByRole('group', { name: 'Appearance' });
+  await expectAccessible(page);
+  await themes.getByText('Dark').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.keyboard.press('Escape');
+  await expect(themes).toBeHidden();
+});
+
+test('chooses a language with the keyboard, and opens a dropped file', async ({ page }) => {
+  await page.goto('/analyze');
+  const language = page.getByRole('combobox', { name: 'Language' });
+  await language.press('ArrowDown');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await expectAccessible(page);
+  await page.keyboard.type('Typ');
+  await page.keyboard.press('Enter');
+  await expect(language).toContainText('TypeScript');
+  await expect(language).toBeFocused();
+
+  const file = await page.evaluateHandle(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['answer = 42\n'], 'dropped.py'));
+    return data;
+  });
+  await page.getByText('Paste code, or drop a file here').waitFor();
+  await page.locator('.monaco-editor').first().dispatchEvent('drop', { dataTransfer: file });
+  await expect(page.locator('.view-lines')).toContainText('answer');
+  await expect(language).toContainText('Python');
 });

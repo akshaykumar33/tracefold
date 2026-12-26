@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { totp } from '../test/totp';
-import { expectAccessible, expectNoSidewaysScroll } from './checks';
+import { choose, expectAccessible, expectNoSidewaysScroll } from './checks';
 import {
   createOrganization,
   linkFor,
@@ -68,7 +68,7 @@ test('resets a forgotten password', async ({ browser }) => {
   await page.getByRole('button', { name: 'Change password' }).click();
   await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
   await signIn(page, email, 'a different long password');
-  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
 
   await page.goto('/reset-password');
   await expect(page.getByText('This link is incomplete')).toBeVisible();
@@ -109,7 +109,7 @@ test('signs in with a second factor', async ({ browser }) => {
   await page.getByRole('button', { name: 'Use a backup code' }).click();
   await page.getByLabel('Backup code').fill(backup);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
 });
 
 test('shares reports with a team according to roles', async ({ browser }) => {
@@ -123,9 +123,11 @@ test('shares reports with a team according to roles', async ({ browser }) => {
 
   await owner.page.goto('/workspace');
   await owner.page.getByLabel('Email').fill(guest.email);
-  await owner.page
-    .getByRole('combobox', { name: 'Role', exact: true })
-    .selectOption({ label: 'Viewer' });
+  await choose(
+    owner.page,
+    owner.page.getByRole('combobox', { name: 'Role', exact: true }),
+    'Viewer',
+  );
   await owner.page.getByRole('button', { name: 'Send invitation' }).click();
   await expect(owner.page.getByText('Invitation sent.')).toBeVisible();
   await expect(owner.page.getByRole('heading', { name: 'Waiting for an answer' })).toBeVisible();
@@ -149,7 +151,7 @@ test('shares reports with a team according to roles', async ({ browser }) => {
   await expect(guest.page.getByRole('button', { name: 'Analyze code' })).toBeDisabled();
 
   await owner.page.reload();
-  await owner.page.getByLabel('Role of Jonas Lindqvist').selectOption({ label: 'Developer' });
+  await choose(owner.page, owner.page.getByLabel('Role of Jonas Lindqvist'), 'Developer');
   await expect(owner.page.getByText('changed Jonas Lindqvist from Viewer to')).toBeVisible();
   await guest.page.goto(report);
   await expect(guest.page.getByRole('button', { name: 'Propose changes' })).toBeVisible();
@@ -171,12 +173,11 @@ test('switches workspaces and deletes them', async ({ browser }) => {
   await expect(page.getByRole('heading', { name: 'No reports yet' })).toBeVisible();
 
   await openMenu(page);
-  const choice = page.getByRole('combobox', { name: 'Workspace', exact: true });
-  await choice.selectOption({ index: 0 });
+  await page.getByRole('menuitemradio', { name: 'Personal' }).click();
   await expect(page.getByRole('link', { name: /^Python/ })).toBeVisible();
 
   await openMenu(page);
-  await choice.selectOption({ label: 'Quay Works' });
+  await page.getByRole('menuitemradio', { name: 'Quay Works' }).click();
   await expect(page.getByText('In Quay Works')).toBeVisible();
   await page.goto('/workspace');
   await page.getByRole('button', { name: 'Leave Quay Works' }).click();
@@ -220,7 +221,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('a form cannot put a password in the address before the page is ready', async ({
   browser,
 }) => {
-  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  const page = await (await newContext(browser)).newPage();
+  // As on a connection that drops the scripts but not the page.
+  await page.route('**/_next/static/**/*.js', (route) => route.abort());
   for (const path of ['/sign-up', '/sign-in']) {
     await page.goto(path);
     await page.getByLabel('Email').fill('someone@example.test');

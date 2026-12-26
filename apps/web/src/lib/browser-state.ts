@@ -69,12 +69,24 @@ export const useIsMac = (): boolean =>
     () => false,
   );
 
-/** Kept in a cookie so the server can render the right theme immediately. */
-export function chooseTheme(choice: ThemeChoice): void {
-  if (choice === 'system') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = choice;
+/**
+ * Kept in a cookie so the server can render the right theme immediately. The
+ * new colours spread from the control that was used, where that is supported.
+ */
+export function chooseTheme(choice: ThemeChoice, control?: Element): void {
   document.cookie = `theme=${choice}; path=/; max-age=31536000; samesite=lax`;
-  window.dispatchEvent(new Event(THEME_EVENT));
+  const root = document.documentElement;
+  function apply() {
+    if (choice === 'system') delete root.dataset.theme;
+    else root.dataset.theme = choice;
+    window.dispatchEvent(new Event(THEME_EVENT));
+  }
+  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!control || isStill || !('startViewTransition' in document)) return apply();
+  const box = control.getBoundingClientRect();
+  root.style.setProperty('--spread-x', `${box.x + box.width / 2}px`);
+  root.style.setProperty('--spread-y', `${box.y + box.height / 2}px`);
+  document.startViewTransition(apply);
 }
 
 function watchConnection(notify: () => void) {

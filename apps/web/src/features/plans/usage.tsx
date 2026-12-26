@@ -77,12 +77,20 @@ export function PlanUsage({ workspaceId }: { workspaceId: string }) {
         <p className="text-base font-semibold">{usage.plan.name}</p>
         <p className="mt-1 text-muted">{summary(usage)}</p>
       </div>
-      <dl className="flex flex-wrap gap-x-12 gap-y-4">
+      <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-3">
         {meters.map(({ key, label }) => (
           <div key={key}>
             <dt className="text-muted">{label}</dt>
             <dd className="mt-0.5 tabular-nums">
-              <span className="text-lg font-semibold">{usage[key].used}</span> of {usage[key].limit}
+              <span className="figure text-xl">{usage[key].used}</span> of {usage[key].limit}
+              <span aria-hidden className="mt-2 block h-1.5 overflow-clip rounded-full bg-sunken">
+                <span
+                  className="block h-full rounded-full bg-accent"
+                  style={{
+                    width: `${Math.min(1, usage[key].used / Math.max(1, usage[key].limit)) * 100}%`,
+                  }}
+                />
+              </span>
             </dd>
           </div>
         ))}

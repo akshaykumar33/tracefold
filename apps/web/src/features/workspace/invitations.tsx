@@ -13,7 +13,7 @@ import { Button } from '@/components/button';
 import { Field } from '@/components/field';
 import { Form } from '@/features/account/form';
 import { api } from '@/lib/api-client';
-import { listPermissions, roleFrom, RoleOptions, useCustomRoles } from './role-select';
+import { listPermissions, roleFrom, RoleSelect, useCustomRoles } from './role-select';
 
 export function Invitations({ workspace }: { workspace: Workspace }) {
   const queryClient = useQueryClient();
@@ -54,17 +54,15 @@ export function Invitations({ workspace }: { workspace: Workspace }) {
         onDone={refresh}
       >
         <Field label="Email" name="email" type="email" autoComplete="off" required />
-        <label className="block text-sm font-medium">
-          Role
-          <select
+        <div>
+          <RoleSelect
+            workspace={workspace}
+            label="Role"
             value={role}
-            onChange={(event) => setRole(event.target.value)}
-            aria-describedby="role-summary"
-            className="mt-1.5 block min-h-11 w-full rounded-md border border-line-strong bg-surface px-2 text-base"
-          >
-            <RoleOptions workspace={workspace} includeOwner={false} />
-          </select>
-        </label>
+            onChange={setRole}
+            describedBy="role-summary"
+          />
+        </div>
         <p id="role-summary" className="-mt-3 text-sm text-muted">
           {summary}.
         </p>

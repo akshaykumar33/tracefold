@@ -1,9 +1,10 @@
-/** Two offset sheets: the folded page the name refers to. */
-export function Mark({ className = 'size-5' }: { className?: string }) {
+/** One ribbon, folded into a T. It needs cobalt behind it: pass `bg-cobalt` elsewhere. */
+export function Mark({ className = 'size-7' }: { className?: string }) {
   return (
-    <span aria-hidden className={`relative block ${className}`}>
-      <span className="absolute top-0 left-0 h-4/5 w-3/5 rounded-[12%] bg-declared" />
-      <span className="absolute right-0 bottom-0 h-4/5 w-3/5 rounded-[12%] bg-accent" />
-    </span>
+    <svg aria-hidden viewBox="0 0 32 32" className={className}>
+      <path fill="#fbfcff" d="M3 5h26l-8.5 8.5H3z" />
+      <path fill="#ffdc2e" d="M12 13.5h8.5V28H12z" />
+      <path fill="#ffa3b8" d="M20.5 13.5 29 5v8.5L20.5 22z" />
+    </svg>
   );
 }

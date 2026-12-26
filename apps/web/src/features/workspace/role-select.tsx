@@ -11,6 +11,7 @@ import {
   roles,
   type Workspace,
 } from '@tracefold/contracts';
+import { Select } from '@/components/select';
 import { api } from '@/lib/api-client';
 
 export const permissionLabels: Record<GrantablePermission, string> = {
@@ -46,35 +47,37 @@ export function roleFrom(value: string): ChangeRole {
   return builtIn.success ? { role: builtIn.data } : { role: 'custom', custom_role_id: value };
 }
 
-/** Only the roles this person may hand out. The server checks it again. */
-export function RoleOptions({
-  workspace,
-  includeOwner,
-}: {
+interface RoleSelectProps {
   workspace: Workspace;
-  includeOwner: boolean;
-}) {
+  label: string;
+  hideLabel?: boolean;
+  includeOwner?: boolean;
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  describedBy?: string;
+  className?: string;
+}
+
+/** Only the roles this person may hand out. The server checks it again. */
+export function RoleSelect({ workspace, includeOwner = false, ...select }: RoleSelectProps) {
   const custom = useCustomRoles(workspace.id).data ?? [];
   const mine = custom.filter(({ permissions }) => covers(workspace.permissions, permissions));
+  const builtIn = builtInRoleSchema.options
+    .filter((role) => includeOwner || role !== 'owner')
+    .filter((role) => covers(workspace.permissions, rolePermissions[role]));
   return (
-    <>
-      {builtInRoleSchema.options
-        .filter((role) => includeOwner || role !== 'owner')
-        .filter((role) => covers(workspace.permissions, rolePermissions[role]))
-        .map((role) => (
-          <option key={role} value={role}>
-            {roles[role].label}
-          </option>
-        ))}
-      {mine.length > 0 && (
-        <optgroup label="Your roles">
-          {mine.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </optgroup>
-      )}
-    </>
+    <Select
+      {...select}
+      options={builtIn.map((role) => ({
+        value: role as string,
+        label: roles[role].label,
+        hint: roles[role].summary,
+      }))}
+      more={{
+        label: 'Your roles',
+        options: mine.map(({ id, name }) => ({ value: id, label: name })),
+      }}
+    />
   );
 }

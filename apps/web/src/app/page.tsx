@@ -1,11 +1,11 @@
 import { languages } from '@tracefold/contracts';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons';
 import Image from 'next/image';
 import Link from 'next/link';
 import { buttonClass } from '@/components/button';
 import { CodeLine } from '@/features/home/code-line';
 import { DeclareDemo } from '@/features/home/declare-demo';
-import { LayerStack } from '@/features/home/layer-stack';
+import { HeroPaper } from '@/features/home/hero-paper';
 import { ProofDemo } from '@/features/home/proof-demo';
 import { sampleLines } from '@/features/home/sample';
 
@@ -18,33 +18,35 @@ const screenshots = [
 const AnalyzeLink = () => (
   <Link href="/analyze" className={buttonClass()}>
     Analyze code
-    <ArrowRight aria-hidden className="size-4" />
+    <ArrowRightIcon weight="bold" aria-hidden className="size-4" />
   </Link>
 );
 
 export default function HomePage() {
   return (
     <div className="overflow-x-clip">
-      <section className="mx-auto grid max-w-7xl items-center gap-x-8 gap-y-6 px-4 pt-10 pb-20 sm:px-6 lg:grid-cols-2 lg:pt-8">
-        <div>
-          <h1 className="text-2xl sm:text-3xl">Evidence about code, without guesses</h1>
-          <p className="mt-6 max-w-[40ch] text-lg text-muted">
-            Tracefold measures structure, records declared AI use and checks every refactoring. It
-            never invents a score.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <AnalyzeLink />
-            <Link href="/methodology" className={buttonClass('secondary')}>
-              Read the method
-            </Link>
+      <section className="on-cobalt">
+        <div className="mx-auto grid max-w-7xl items-center gap-x-4 gap-y-6 px-4 pt-10 pb-12 sm:px-6 lg:min-h-[min(46rem,calc(100dvh-4rem))] lg:grid-cols-[7fr_6fr] lg:pt-2">
+          <div className="relative z-1">
+            <h1 className="text-3xl">Evidence about code, without guesses</h1>
+            <p className="mt-7 max-w-[38ch] text-lg text-muted">
+              Tracefold measures structure, records declared AI use and checks every refactoring. It
+              never invents a score.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <AnalyzeLink />
+              <Link href="/methodology" className={buttonClass('secondary')}>
+                Read the method
+              </Link>
+            </div>
           </div>
+          <HeroPaper />
         </div>
-        <LayerStack />
       </section>
 
-      <section className="border-y border-line bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
-          <h2 className="max-w-[20ch] text-2xl">One percentage would hide the answer</h2>
+      <section>
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:py-32">
+          <h2 className="max-w-[18ch] text-2xl">One percentage would hide the answer</h2>
           <p className="mt-4 mb-10 max-w-[56ch] text-lg text-muted">
             Click the lines AI helped with, or drag across them. The report counts exactly those and
             leaves the rest unknown.
@@ -53,11 +55,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pt-8 pb-28 sm:px-6">
         <h2 className="mx-auto max-w-[22ch] text-center text-2xl">
           Every answer on one page, with its source
         </h2>
-        <div className="settle mt-12">
+        <div className="settle relative mx-auto mt-16 max-w-6xl">
+          <span aria-hidden className="absolute inset-0 -rotate-[2.2deg] bg-carnation" />
+          <span aria-hidden className="absolute inset-0 rotate-[1.6deg] bg-canary" />
           {screenshots.map(({ theme, className }) => (
             <Image
               key={theme}
@@ -65,8 +69,8 @@ export default function HomePage() {
               alt="A Tracefold report: 12 of 28 lines declared as AI-assisted, 16 unknown, no model score, and five findings listed beside the code."
               width={1280}
               height={860}
-              sizes="(min-width: 1280px) 1232px, 100vw"
-              className={`h-auto w-full rounded-lg border border-line shadow-float ${className}`}
+              sizes="(min-width: 1152px) 1152px, 100vw"
+              className={`relative h-auto w-full border border-line shadow-float ${className}`}
             />
           ))}
         </div>
@@ -81,7 +85,7 @@ export default function HomePage() {
         <ProofDemo />
       </section>
 
-      <section className="border-y border-line bg-sunken">
+      <section className="bg-sunken">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-[5fr_6fr]">
           <div
             aria-hidden
@@ -109,24 +113,26 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-24 text-center sm:px-6">
-        <h2 className="text-2xl sm:text-3xl">Try it on a file you know</h2>
-        <ul className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2">
-          {languages.map(({ id, label, extensions }) => (
-            <li
-              key={id}
-              className="flex items-baseline gap-2 rounded-md border border-line bg-surface px-4 py-2 font-semibold shadow-raised"
-            >
-              {label}
-              <span className="font-mono text-xs font-normal text-muted">{extensions[0]}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-          <AnalyzeLink />
-          <Link href="/languages" className="link inline-flex min-h-11 items-center">
-            See what each language supports
-          </Link>
+      <section className="on-cobalt">
+        <div className="mx-auto max-w-7xl border-b border-line px-4 py-24 sm:px-6 lg:py-32">
+          <h2 className="text-3xl">Try it on a file you know</h2>
+          <ul className="mt-10 flex max-w-4xl flex-wrap gap-2">
+            {languages.map(({ id, label, extensions }) => (
+              <li
+                key={id}
+                className="flex items-baseline gap-2 rounded-md border border-line px-4 py-2 font-semibold"
+              >
+                {label}
+                <span className="font-mono text-xs font-normal text-muted">{extensions[0]}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <AnalyzeLink />
+            <Link href="/languages" className="link inline-flex min-h-11 items-center">
+              See what each language supports
+            </Link>
+          </div>
         </div>
       </section>
     </div>

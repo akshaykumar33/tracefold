@@ -6,7 +6,7 @@ import { CommandPalette } from '@/features/palette/command-palette';
 import { MainNav } from './main-nav';
 import { Mark } from './mark';
 import { OfflineNotice } from './offline-notice';
-import { ThemeSelect } from './theme-select';
+import { ThemeMenu, ThemeSwitch } from './theme-picker';
 
 const footer = [
   {
@@ -35,15 +35,16 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
       >
         Skip to content
       </a>
-      <header className="top-0 z-10 border-b border-line bg-surface sm:sticky">
+      <header className="on-cobalt top-0 z-10 sm:sticky">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 sm:h-16 sm:px-6">
-          <Link href="/" className="flex min-h-11 items-center gap-2.5 font-bold tracking-tight">
+          <Link href="/" className="flex min-h-11 items-center gap-2.5 figure text-lg">
             <Mark />
             Tracefold
           </Link>
           <MainNav />
           <div className="flex items-center gap-1">
             <CommandPalette />
+            <ThemeMenu initial={theme} />
             <AccountNav />
           </div>
         </div>
@@ -52,10 +53,10 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
-      <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-16 gap-y-8 px-4 py-12 sm:px-6">
+      <footer className="on-cobalt">
+        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-16 gap-y-10 px-4 py-14 sm:px-6">
           <div className="max-w-xs">
-            <Mark className="size-8" />
+            <Mark className="size-12" />
             <p className="mt-4 text-sm text-muted">
               Evidence about code, without guesses. This is a preview build.
             </p>
@@ -79,7 +80,7 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
               </nav>
             ))}
           </div>
-          <ThemeSelect initial={theme} />
+          <ThemeSwitch initial={theme} />
         </div>
       </footer>
     </div>

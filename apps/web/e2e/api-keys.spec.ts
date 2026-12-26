@@ -1,13 +1,13 @@
 import { randomInt } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll } from './checks';
+import { choose, expectAccessible, expectNoSidewaysScroll } from './checks';
 import { ADDRESS_HEADER, signUp } from './people';
 
 test('creates a key for a program, sees it used and revokes it', async ({ browser, request }) => {
   const { page } = await signUp(browser, 'Kim');
   await page.goto('/workspace');
   await page.getByLabel('Key name').fill('Build server');
-  await page.getByLabel('Access').selectOption('write');
+  await choose(page, page.getByLabel('Access'), 'Read, submit');
   await page.getByRole('button', { name: 'Create key' }).click();
   const secret = page.getByText(/^tracefold_[\w-]{43}$/);
   await expect(secret).toBeVisible();

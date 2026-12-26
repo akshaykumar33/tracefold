@@ -6,7 +6,7 @@ import {
   type RefactoringResult,
   transformationRules,
 } from '@tracefold/contracts';
-import { Check, Copy, Download, Minus, X } from 'lucide-react';
+import { CheckIcon, CopyIcon, DownloadSimpleIcon, MinusIcon, XIcon } from '@/components/icons';
 import { useState } from 'react';
 import { Button } from '@/components/button';
 import { DiffViewer } from '@/components/editors';
@@ -15,9 +15,9 @@ import { api } from '@/lib/api-client';
 import { checkLabels } from './check-labels';
 
 const outcomes = {
-  passed: { icon: Check, label: 'Passed', color: 'text-success' },
-  failed: { icon: X, label: 'Failed', color: 'text-danger' },
-  not_run: { icon: Minus, label: 'Not run', color: 'text-muted' },
+  passed: { icon: CheckIcon, label: 'Passed', color: 'text-success' },
+  failed: { icon: XIcon, label: 'Failed', color: 'text-danger' },
+  not_run: { icon: MinusIcon, label: 'Not run', color: 'text-muted' },
 };
 
 function Checks({ result }: { result: RefactoringResult }) {
@@ -31,7 +31,7 @@ function Checks({ result }: { result: RefactoringResult }) {
           const { icon: Icon, label, color } = outcomes[status];
           return (
             <li key={check} className="flex gap-2.5">
-              <Icon aria-hidden className={`mt-0.5 size-4 shrink-0 ${color}`} />
+              <Icon weight="duotone" aria-hidden className={`mt-0.5 size-4 shrink-0 ${color}`} />
               <span>
                 {checkLabels[check]}. <span className={`font-medium ${color}`}>{label}</span>
               </span>
@@ -90,11 +90,11 @@ function TakeOutput({ output }: { output: string }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button onClick={() => void copy()}>
-        <Copy aria-hidden className="size-4" />
+        <CopyIcon weight="bold" aria-hidden className="size-4" />
         Copy code
       </Button>
       <Button onClick={download}>
-        <Download aria-hidden className="size-4" />
+        <DownloadSimpleIcon weight="bold" aria-hidden className="size-4" />
         Download
       </Button>
       <p role="status" className="text-sm text-muted">

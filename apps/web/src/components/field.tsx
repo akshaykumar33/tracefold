@@ -1,7 +1,6 @@
 import { type ComponentProps, type ReactNode, useId } from 'react';
 
-const inputClass =
-  'min-h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-base text-ink transition-colors hover:border-ink aria-invalid:border-danger';
+const inputClass = 'control min-h-11 w-full px-3.5 text-base';
 
 interface FieldProps extends ComponentProps<'input'> {
   label: string;

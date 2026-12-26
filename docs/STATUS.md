@@ -58,7 +58,7 @@ Linux, with the Docker Compose database.
 | ---------------------------------- | -------------------------------------------- |
 | Contracts, database and API suites | 34, 48 and 105 passed                        |
 | Worker: ruff, mypy, pytest         | Passed                                       |
-| End to end in Chromium             | 78 passed, including axe in two themes       |
+| End to end in Chromium             | 81 passed, including axe in two themes       |
 | Production build                   | Passed                                       |
 | Dependency audit                   | No known vulnerabilities after two overrides |
 

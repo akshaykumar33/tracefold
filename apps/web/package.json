@@ -13,14 +13,15 @@
     "screenshots": "playwright test --config playwright.screenshots.config.ts"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "5.2.8",
-    "@fontsource-variable/schibsted-grotesk": "5.2.8",
+    "@base-ui/react": "1.9.0",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/mona-sans": "5.3.1",
+    "@phosphor-icons/react": "2.1.10",
     "@tanstack/react-query": "5.108.9",
     "@tracefold/contracts": "workspace:*",
     "@tracefold/database": "workspace:*",
     "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4",
-    "lucide-react": "1.96.0",
     "monaco-editor": "0.58.0",
     "motion": "15.0.3",
     "next": "16.5.3",
@@ -28,6 +29,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
+    "three": "0.187.0",
     "uqr": "0.1.3",
     "zod": "4.6.7"
   },
@@ -38,6 +40,7 @@
     "@types/nodemailer": "8.0.2",
     "@types/react": "19.3.4",
     "@types/react-dom": "19",
+    "@types/three": "0.187.0",
     "tailwindcss": "4.3.5",
     "vitest": "5.1.2"
   }

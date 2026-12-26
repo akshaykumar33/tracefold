@@ -3,10 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { covers, type Member, type Workspace } from '@tracefold/contracts';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { Monogram } from '@/components/monogram';
 import { can } from '@/features/account/queries';
 import { api } from '@/lib/api-client';
 import { leaveTo } from '@/lib/next-path';
-import { roleFrom, RoleOptions, roleValue } from './role-select';
+import { roleFrom, RoleSelect, roleValue } from './role-select';
 
 interface RowProps {
   workspace: Workspace;
@@ -35,7 +36,8 @@ function MemberRow({ workspace, member, isSelf }: RowProps) {
   const isOrganization = workspace.kind === 'organization';
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line py-4 first:pt-0 last:border-0">
-      <div className="min-w-48 flex-1 text-sm">
+      <Monogram name={member.name} className="size-10 text-sm" />
+      <div className="min-w-40 flex-1 text-sm">
         <p className="font-medium">
           {member.name}
           {isSelf && ' (you)'}
@@ -48,15 +50,16 @@ function MemberRow({ workspace, member, isSelf }: RowProps) {
         )}
       </div>
       {mayEdit && isOrganization ? (
-        <select
-          aria-label={`Role of ${member.name}`}
+        <RoleSelect
+          workspace={workspace}
+          label={`Role of ${member.name}`}
+          hideLabel
+          includeOwner
           value={change.isPending ? change.variables : roleValue(member)}
           disabled={change.isPending}
-          onChange={(event) => change.mutate(event.target.value)}
-          className="min-h-11 rounded-md border border-line-strong bg-surface px-2 text-sm"
-        >
-          <RoleOptions workspace={workspace} includeOwner />
-        </select>
+          onChange={(value) => change.mutate(value)}
+          className="w-44"
+        />
       ) : (
         <p className="text-sm">{member.role_name}</p>
       )}

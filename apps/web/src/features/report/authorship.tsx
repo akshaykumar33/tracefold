@@ -4,12 +4,21 @@ import type { ReactNode } from 'react';
 
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
-function Measure({ name, value, children }: { name: string; value: string; children: ReactNode }) {
+interface MeasureProps {
+  name: string;
+  value: string;
+  className?: string;
+  children: ReactNode;
+}
+
+function Measure({ name, value, className = '', children }: MeasureProps) {
   return (
-    <div className="border-line p-5 not-first:border-t sm:p-6 lg:not-first:border-t-0 lg:not-first:border-l">
+    <div
+      className={`${className} border-line p-5 not-first:border-t sm:p-6 lg:not-first:border-t-0 lg:not-first:border-l`}
+    >
       <dt className="text-sm font-medium text-muted">{name}</dt>
       <dd>
-        <p className="mt-1 text-lg font-bold tracking-tight">{value}</p>
+        <p className="mt-1.5 figure text-lg">{value}</p>
         <p className="mt-1 text-sm text-muted">{children}</p>
       </dd>
     </div>
@@ -48,13 +57,17 @@ export function Authorship({ report }: { report: AnalysisReport }) {
         Authorship evidence
       </h2>
       <div className="panel mt-4">
-        <div aria-hidden className="flex h-5 border-b border-line-strong">
+        <div aria-hidden className="flex h-9 border-b border-line">
           <span className="bg-declared" style={{ width: share(ai) }} />
           <span className="bg-accent" style={{ width: share(human) }} />
           <span className="hatched flex-1" />
         </div>
         <dl className="grid lg:grid-cols-4">
-          <Measure name="Declared" value={`${ai} of ${plural(basis, 'line')}`}>
+          <Measure
+            name="Declared"
+            value={`${ai} of ${plural(basis, 'line')}`}
+            className={ai > 0 ? 'on-canary' : ''}
+          >
             {human > 0
               ? 'You stated that no AI was used.'
               : 'Lines you marked as written with help from AI.'}
