@@ -18,6 +18,7 @@ import {
   sourceUnavailable,
 } from './analyses';
 import { database } from './database';
+import { env } from './env';
 import { ApiError, notFound } from './errors';
 import { claimIdempotencyKey } from './idempotency';
 import { reserveUsage } from './usage';
@@ -59,6 +60,9 @@ export function createRefactoring(
     if (!language?.refactoring) {
       const label = language?.label ?? analysis.language;
       throw new ApiError('refactoring_unsupported', `Refactoring ${label} is not supported yet.`);
+    }
+    if (mode === 'assisted' && !env().AI_ASSIST_ENABLED) {
+      throw new ApiError('assistance_unavailable', 'AI assistance is turned off on this server.');
     }
     const id = randomUUID();
     const request = {

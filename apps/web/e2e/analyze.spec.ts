@@ -61,6 +61,46 @@ test('analyzes code, reviews a refactoring and erases the source', async ({ page
   await expect(page.getByRole('heading', { name: 'Python report' })).toBeFocused();
 });
 
+test.describe('refactoring with AI', () => {
+  const source = `def total(prices):
+    x = sum(prices)
+    if x == None:
+        return 0
+    return x
+`;
+
+  async function propose(page: Page, content: string) {
+    await page.goto('/analyze');
+    await openSource(page, 'prices.py', content);
+    await page.getByRole('button', { name: 'Analyze code' }).click();
+    await page.getByLabel('Idiomatic with AI').check();
+    await expect(page.getByText('This sends your code to Anthropic.')).toBeVisible();
+    await page.getByRole('button', { name: 'Propose changes' }).click();
+  }
+
+  test('adds confirmed names and descriptions to the rules', async ({ page }) => {
+    await propose(page, source);
+    await expect(page.getByText('Claude suggested the names')).toBeVisible();
+    await expect(page.getByText('Give a variable a clearer name')).toBeVisible();
+    await page.getByRole('button', { name: 'Accept changes' }).click();
+    expect(await download(page, 'Download file')).toBe(`def total(prices):
+    """Add up the prices."""
+    amount = sum(prices)
+    if amount is None:
+        return 0
+    return amount
+`);
+  });
+
+  test('uses the rules alone when the provider fails, and says so', async ({ page }) => {
+    await propose(page, `# provider is down\n${source}`);
+    await expect(page.getByText('Claude did not give a usable answer')).toBeVisible();
+    await page.getByRole('button', { name: 'Accept changes' }).click();
+    const output = await download(page, 'Download file');
+    expect(output).toContain('if x is None:');
+  });
+});
+
 test('works with the keyboard alone', async ({ page }) => {
   await page.goto('/analyze');
   await page.keyboard.press('Tab');

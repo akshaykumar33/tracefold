@@ -85,12 +85,19 @@ export default function MethodologyPage() {
             submissions, so type checks and tests are shown as not run. Code that inspects its own
             source or bytecode can still tell the versions apart.
           </p>
+          <p>
+            Where it is offered, the mode with AI asks Claude for clearer variable names and short
+            descriptions. Claude never edits your code. Our program applies the words it can use,
+            and the same check confirms the result. Descriptions are marked for your review, because
+            no check can tell whether a sentence is true.
+          </p>
         </Topic>
         <Topic title="What happens to your code">
           <p>
             It is encrypted before it is stored and erased when it expires, or when you ask. Reports
             hold line numbers and counts, never text from your files, not even a function name. We
-            do not train on submissions.
+            do not train on submissions. It stays on our servers unless you choose the refactoring
+            mode with AI, which sends it to Anthropic. Erasing it here does not erase it there.
           </p>
         </Topic>
         <p>

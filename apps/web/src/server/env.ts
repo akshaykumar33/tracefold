@@ -17,6 +17,11 @@ const schema = z
     SOURCE_TTL_MINUTES: z.coerce.number().int().min(1).max(1440).default(60),
     SUBMISSIONS_PER_HOUR: z.coerce.number().int().min(1).default(60),
     /**
+     * Offers the refactoring mode that sends source to Anthropic. The worker
+     * needs the same setting, and the API key, which this server never sees.
+     */
+    AI_ASSIST_ENABLED: z.stringbool().default(false),
+    /**
      * Header in which the trusted proxy reports the client address. Without it
      * all visitors share one rate limit, because any address a client sends
      * itself could be forged.

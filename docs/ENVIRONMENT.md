@@ -15,6 +15,7 @@ Both services validate these when they start and name any that are wrong, withou
 | `SOURCE_TTL_MINUTES`       | no                         | 60             | 1 to 1440                                                                       |
 | `SUBMISSIONS_PER_HOUR`     | no                         | 60             | Per client address                                                              |
 | `CLIENT_IP_HEADER`         | production                 |                | Header in which the trusted proxy puts the client address                       |
+| `AI_ASSIST_ENABLED`        | no                         | `false`        | Offers the mode described under [AI assistance](#ai-assistance)                 |
 | `SMTP_URL`                 | outside `local` and `test` |                | Mail server, such as `smtps://user:password@host:465`                           |
 | `EMAIL_FROM`               | no                         | Local sender   | Sender of every message                                                         |
 | `EMAIL_OUTBOX`             | no                         | `.data/outbox` | Folder for messages when there is no `SMTP_URL`                                 |
@@ -31,6 +32,20 @@ Without `CLIENT_IP_HEADER`, all visitors share one rate limit, including the one
 | `JOB_TIMEOUT_SECONDS`          | no       | 20      | Deadline for one job                  |
 | `POLL_INTERVAL_SECONDS`        | no       | 0.5     | Wait between checks of an empty queue |
 | `MAINTENANCE_INTERVAL_SECONDS` | no       | 30      | Wait between maintenance runs         |
+
+## AI assistance
+
+Off by default. When it is on, people can choose a refactoring mode that sends their code to Anthropic.
+Each request is billed to the owner of the API key. See [DATA_RETENTION](DATA_RETENTION.md).
+
+| Variable            | Read by        | Default           | Meaning                                       |
+| ------------------- | -------------- | ----------------- | --------------------------------------------- |
+| `AI_ASSIST_ENABLED` | web and worker | `false`           | Turns the mode on. Set it to the same in both |
+| `ANTHROPIC_API_KEY` | worker         |                   | Required when the mode is on                  |
+| `AI_ASSIST_MODEL`   | worker         | `claude-opus-5-6` | The Claude model to ask                       |
+
+Give the key to the worker only. If the mode is on in the web server but not in the worker, refactorings
+fall back to the rules and say so.
 
 ## Migrations and tests
 

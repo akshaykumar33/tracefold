@@ -16,6 +16,7 @@ const statuses: Record<ErrorCode, number> = {
   payload_too_large: 413,
   unsupported_language: 422,
   refactoring_unsupported: 422,
+  assistance_unavailable: 422,
   rate_limited: 429,
   internal_error: 500,
   service_unavailable: 503,

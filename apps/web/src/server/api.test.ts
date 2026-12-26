@@ -329,6 +329,14 @@ describe('refactoring', () => {
     expect(await errorCode(response)).toBe('refactoring_unsupported');
   });
 
+  it('refuses to send code to a language model unless the operator allows it', async () => {
+    const { id } = await visitor.submitted();
+    const options = { method: 'POST', id, body: { mode: 'assisted' } };
+    const response = await visitor.call(postRefactoring, options);
+    expect(response.status).toBe(422);
+    expect(await errorCode(response)).toBe('assistance_unavailable');
+  });
+
   it('records one decision, which cannot be changed', async () => {
     const refactoring = await requestRefactoring(visitor, (await visitor.submitted()).id);
     expect(await errorCode(await decide(refactoring.id, 'accepted'))).toBe('conflict');

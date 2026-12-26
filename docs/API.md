@@ -37,6 +37,9 @@ The reference is generated from `packages/contracts`: run the app and open
 Signing up and in happens at `/api/auth/*`, which [Better Auth](https://better-auth.com/docs) defines.
 Its errors have a different shape: `{ "code", "message" }`.
 
+Refactoring modes are `minimal`, `idiomatic` and `assisted`. The last one sends the source to Anthropic,
+and answers `422` where the operator has not turned it on.
+
 `GET /api/health/live` says the process is up. `GET /api/health/ready` also checks the database.
 
 ## Example with a key
@@ -97,17 +100,17 @@ Then poll `GET /api/v1/analyses/{id}` with `-b cookies.txt` until `status` is `S
 
 Branch on `code`, never on `message`.
 
-| Status | Codes                                             |
-| ------ | ------------------------------------------------- |
-| 400    | `invalid_request`                                 |
-| 401    | `sign_in_required`, `invalid_api_key`             |
-| 402    | `plan_limit_reached`                              |
-| 403    | `cross_origin_request`, `forbidden`               |
-| 404    | `not_found`                                       |
-| 409    | `conflict`, `idempotency_key_reused`              |
-| 410    | `source_unavailable`                              |
-| 413    | `payload_too_large`                               |
-| 422    | `unsupported_language`, `refactoring_unsupported` |
-| 429    | `rate_limited`                                    |
-| 500    | `internal_error`                                  |
-| 503    | `service_unavailable`                             |
+| Status | Codes                                                                       |
+| ------ | --------------------------------------------------------------------------- |
+| 400    | `invalid_request`                                                           |
+| 401    | `sign_in_required`, `invalid_api_key`                                       |
+| 402    | `plan_limit_reached`                                                        |
+| 403    | `cross_origin_request`, `forbidden`                                         |
+| 404    | `not_found`                                                                 |
+| 409    | `conflict`, `idempotency_key_reused`                                        |
+| 410    | `source_unavailable`                                                        |
+| 413    | `payload_too_large`                                                         |
+| 422    | `unsupported_language`, `refactoring_unsupported`, `assistance_unavailable` |
+| 429    | `rate_limited`                                                              |
+| 500    | `internal_error`                                                            |
+| 503    | `service_unavailable`                                                       |

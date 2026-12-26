@@ -132,7 +132,7 @@ function CodeAndFindings({ analysis, source }: { analysis: Analysis; source: str
   );
 }
 
-function FinishedReport({ analysis }: { analysis: Analysis }) {
+function FinishedReport({ analysis, canAssist }: { analysis: Analysis; canAssist: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const isAvailable = analysis.source.status === 'available';
   const may = (action: Permission) => analysis.allowed_actions.includes(action);
@@ -184,7 +184,7 @@ function FinishedReport({ analysis }: { analysis: Analysis }) {
         )}
         <Structure report={report} />
         {language?.refactoring && canRead && source.data !== undefined && (
-          <RefactorSection analysis={analysis} source={source.data} />
+          <RefactorSection analysis={analysis} source={source.data} canAssist={canAssist} />
         )}
         {language && !language.refactoring && (
           <p className="text-sm text-muted">
@@ -199,7 +199,7 @@ function FinishedReport({ analysis }: { analysis: Analysis }) {
   );
 }
 
-export function ReportView({ id }: { id: string }) {
+export function ReportView({ id, canAssist }: { id: string; canAssist: boolean }) {
   const { data: analysis, error } = useAnalysis(id);
   if (!analysis) {
     if (error instanceof RequestError && error.code === 'not_found') {
@@ -227,7 +227,8 @@ export function ReportView({ id }: { id: string }) {
     );
   }
   if (!isFinished(analysis.status)) return <Waiting id={id} />;
-  if (analysis.status === 'SUCCEEDED') return <FinishedReport analysis={analysis} />;
+  if (analysis.status === 'SUCCEEDED')
+    return <FinishedReport analysis={analysis} canAssist={canAssist} />;
   if (analysis.status === 'CANCELLED') {
     return <Failure title="Analysis cancelled">No report was made for this code.</Failure>;
   }
