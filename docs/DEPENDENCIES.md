@@ -14,6 +14,7 @@ Versions are pinned in `package.json`, `pyproject.toml` and the lockfiles.
 | `uqr`                                 | QR code for setting up two-factor sign-in, drawn in the browser                                  |
 | `@tanstack/react-query`               | Polling, retries and shared state for server data                                                |
 | `monaco-editor`                       | Code editing and side-by-side diffs                                                              |
+| `diff`                                | The unified diff behind "Download patch"                                                         |
 | `@base-ui/react`                      | Unstyled select and menu with the keyboard, typing ahead and focus handled                       |
 | `@phosphor-icons/react`               | Icons, imported one file at a time                                                               |
 | `three`                               | The folding sheets on the landing page, loaded after the page                                    |

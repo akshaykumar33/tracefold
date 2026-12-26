@@ -13,6 +13,7 @@ import { DiffViewer } from '@/components/editors';
 import { Notice } from '@/components/notice';
 import { api } from '@/lib/api-client';
 import { checkLabels } from './check-labels';
+import { createPatch } from './patch';
 
 const outcomes = {
   passed: { icon: CheckIcon, label: 'Passed', color: 'text-success' },
@@ -72,7 +73,7 @@ function Changes({ result }: { result: RefactoringResult }) {
   );
 }
 
-function TakeOutput({ output }: { output: string }) {
+function TakeOutput({ source, output }: { source: string; output: string }) {
   const [message, setMessage] = useState('');
   async function copy() {
     try {
@@ -82,9 +83,9 @@ function TakeOutput({ output }: { output: string }) {
       setMessage('Your browser blocked copying. Download the file instead.');
     }
   }
-  function download() {
-    const url = URL.createObjectURL(new Blob([output], { type: 'text/x-python' }));
-    Object.assign(document.createElement('a'), { href: url, download: 'refactored.py' }).click();
+  function download(content: string, name: string, type: string) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    Object.assign(document.createElement('a'), { href: url, download: name }).click();
     URL.revokeObjectURL(url);
   }
   return (
@@ -93,9 +94,15 @@ function TakeOutput({ output }: { output: string }) {
         <CopyIcon weight="bold" aria-hidden className="size-4" />
         Copy code
       </Button>
-      <Button onClick={download}>
+      <Button onClick={() => download(output, 'refactored.py', 'text/x-python')}>
         <DownloadSimpleIcon weight="bold" aria-hidden className="size-4" />
-        Download
+        Download file
+      </Button>
+      <Button
+        onClick={() => download(createPatch(source, output), 'changes.patch', 'text/x-patch')}
+      >
+        <DownloadSimpleIcon weight="bold" aria-hidden className="size-4" />
+        Download patch
       </Button>
       <p role="status" className="text-sm text-muted">
         {message}
@@ -106,11 +113,12 @@ function TakeOutput({ output }: { output: string }) {
 
 interface DecisionProps {
   refactoring: Refactoring;
+  source: string;
   output: string;
   canDecide: boolean;
 }
 
-function Decision({ refactoring, output, canDecide }: DecisionProps) {
+function Decision({ refactoring, source, output, canDecide }: DecisionProps) {
   const queryClient = useQueryClient();
   const decide = useMutation({
     mutationFn: (decision: 'accepted' | 'rejected') => api.decide(refactoring.id, decision),
@@ -136,7 +144,7 @@ function Decision({ refactoring, output, canDecide }: DecisionProps) {
         {refactoring.decision === 'accepted' && 'Accepted. Take the code from here.'}
         {refactoring.decision === 'rejected' && 'Rejected. Your code is as you submitted it.'}
       </div>
-      {refactoring.decision === 'accepted' && <TakeOutput output={output} />}
+      {refactoring.decision === 'accepted' && <TakeOutput source={source} output={output} />}
       {decide.isError && (
         <Notice tone="error" title="Your decision was not saved">
           {decide.error.message}
@@ -188,7 +196,12 @@ export function Proposal({
             <div className="h-[55vh] min-h-80">
               <DiffViewer original={source} modified={refactoring.output} />
             </div>
-            <Decision refactoring={refactoring} output={refactoring.output} canDecide={canDecide} />
+            <Decision
+              refactoring={refactoring}
+              source={source}
+              output={refactoring.output}
+              canDecide={canDecide}
+            />
           </div>
           <div className="grid gap-8">
             <Changes result={result} />

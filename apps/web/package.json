@@ -21,6 +21,7 @@
     "@tracefold/contracts": "workspace:*",
     "@tracefold/database": "workspace:*",
     "better-auth": "1.7.32",
+    "diff": "10.0.1",
     "drizzle-orm": "0.45.4",
     "monaco-editor": "0.58.0",
     "motion": "15.0.3",
