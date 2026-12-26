@@ -14,7 +14,7 @@ async function openReport(page: Page) {
   await page.getByLabel('Lines AI helped with').fill('13-16');
   await page.getByRole('button', { name: 'Analyze code' }).click();
   await expect(page.getByRole('heading', { name: 'Python report' })).toBeVisible();
-  await page.getByText('Idiomatic').click();
+  await page.getByText('Idiomatic', { exact: true }).click();
   await page.getByRole('button', { name: 'Propose changes' }).click();
   await expect(page.getByRole('button', { name: 'Accept changes' })).toBeVisible();
 }
