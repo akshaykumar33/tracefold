@@ -354,6 +354,7 @@ BROKEN: list[Handler] = [
     _timeout,
     lambda _: httpx2.Response(401, json={"error": {"message": "canary"}}),
     lambda _: httpx2.Response(503, json={"error": {"message": "canary"}}),
+    lambda _: httpx2.Response(429, json={"error": {"code": "a canary", "type": "a canary"}}),
     lambda _: httpx2.Response(200, text="canary"),
     lambda _: httpx2.Response(200, json={"canary": 1}),
 ]
@@ -384,6 +385,23 @@ def test_a_failure_gives_no_suggestions_and_logs_no_source(
     lines = [JsonFormatter().format(r) for r in caplog.records if r.name == "tracefold.worker"]
     assert json.loads(lines[-1])["event"] == "assistance_unavailable"
     assert "canary" not in "".join(lines)
+
+
+@pytest.mark.parametrize(
+    ("provider", "error", "code"),
+    [
+        ("openai", {"code": "credit_balance_exhausted"}, "credit_balance_exhausted"),
+        ("anthropic", {"type": "rate_limit_error"}, "rate_limit_error"),
+    ],
+)
+def test_logs_the_code_that_the_provider_gives(
+    provider: str, error: dict[str, str], code: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    body = {"error": {**error, "message": "canary"}}
+    assistant(provider, lambda _: httpx2.Response(429, json=body)).suggest(SOURCE)
+    [record] = [r for r in caplog.records if r.name == "tracefold.worker"]
+    logged = json.loads(JsonFormatter().format(record))
+    assert (logged["reason"], logged["code"]) == ("RateLimitError", code)
 
 
 @pytest.mark.parametrize("provider", REPLIES)
