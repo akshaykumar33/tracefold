@@ -10,9 +10,10 @@ from datetime import UTC, datetime
 from typing import Any
 
 import anthropic
+import openai
 import psycopg
 
-from .assist import Assistant
+from .assist import Assistant, ask_anthropic, ask_openai
 from .crypto import SourceCipher
 from .isolation import IsolatedRunner, TaskCrashed, TaskTimedOut
 from .queue import Job, JobQueue, Work
@@ -119,10 +120,15 @@ def _drain(
 
 
 def _assistant(settings: Settings) -> Assistant | None:
-    if not (settings.ai_assist_enabled and settings.anthropic_api_key):
-        return None
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
-    return Assistant(client, settings.ai_assist_model)
+    model = settings.ai_assist_model
+    if settings.ai_assist_provider == "openai" and settings.openai_api_key:
+        key = settings.openai_api_key.get_secret_value()
+        return Assistant(ask_openai(openai.OpenAI(api_key=key), model or "gpt-6.2-sol"))
+    if settings.ai_assist_provider == "anthropic" and settings.anthropic_api_key:
+        key = settings.anthropic_api_key.get_secret_value()
+        client = anthropic.Anthropic(api_key=key)
+        return Assistant(ask_anthropic(client, model or "claude-opus-5-6"))
+    return None
 
 
 def run(settings: Settings, stop: threading.Event) -> None:

@@ -37,7 +37,7 @@ The reference is generated from `packages/contracts`: run the app and open
 Signing up and in happens at `/api/auth/*`, which [Better Auth](https://better-auth.com/docs) defines.
 Its errors have a different shape: `{ "code", "message" }`.
 
-Refactoring modes are `minimal`, `idiomatic` and `assisted`. The last one sends the source to Anthropic,
+Refactoring modes are `minimal`, `idiomatic` and `assisted`. The last one sends the source to the operator's AI provider,
 and answers `422` where the operator has not turned it on.
 
 `GET /api/health/live` says the process is up. `GET /api/health/ready` also checks the database.

@@ -25,14 +25,14 @@ Versions are pinned in `package.json`, `pyproject.toml` and the lockfiles.
 
 ## Worker
 
-| Package                    | Why it is needed                                           |
-| -------------------------- | ---------------------------------------------------------- |
-| `libcst`                   | Edits Python while keeping formatting and comments         |
-| `tree-sitter` and grammars | Error-tolerant parsing of JavaScript and TypeScript        |
-| `psycopg`                  | PostgreSQL driver                                          |
-| `cryptography`             | AES-256-GCM                                                |
-| `anthropic`                | Suggestions from Claude in the `assisted` refactoring mode |
-| `pydantic-settings`        | Validated configuration                                    |
+| Package                    | Why it is needed                                    |
+| -------------------------- | --------------------------------------------------- |
+| `libcst`                   | Edits Python while keeping formatting and comments  |
+| `tree-sitter` and grammars | Error-tolerant parsing of JavaScript and TypeScript |
+| `psycopg`                  | PostgreSQL driver                                   |
+| `cryptography`             | AES-256-GCM                                         |
+| `openai`, `anthropic`      | Suggestions in the `assisted` refactoring mode      |
+| `pydantic-settings`        | Validated configuration                             |
 
 ## Development
 

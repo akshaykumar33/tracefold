@@ -61,7 +61,7 @@ export function createRefactoring(
       const label = language?.label ?? analysis.language;
       throw new ApiError('refactoring_unsupported', `Refactoring ${label} is not supported yet.`);
     }
-    if (mode === 'assisted' && !env().AI_ASSIST_ENABLED) {
+    if (mode === 'assisted' && !env().AI_ASSIST_PROVIDER) {
       throw new ApiError('assistance_unavailable', 'AI assistance is turned off on this server.');
     }
     const id = randomUUID();

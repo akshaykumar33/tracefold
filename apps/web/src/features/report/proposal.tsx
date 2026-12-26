@@ -76,10 +76,10 @@ function Changes({ result }: { result: RefactoringResult }) {
 
 const assistanceMessages: Record<Assistance['status'], string> = {
   applied:
-    'Claude suggested the names and descriptions. Our checks confirmed that nothing else changed.',
-  nothing_to_add: 'Claude had nothing to add that we could use. Only our own rules were applied.',
-  withheld: 'Claude’s suggestions did not pass our checks, so only our own rules were applied.',
-  unavailable: 'Claude did not give a usable answer, so only our own rules were applied.',
+    'The AI suggested the names and descriptions. Our checks confirmed that nothing else changed.',
+  nothing_to_add: 'The AI had nothing to add that we could use. Only our own rules were applied.',
+  withheld: 'The AI’s suggestions did not pass our checks, so only our own rules were applied.',
+  unavailable: 'The AI did not give a usable answer, so only our own rules were applied.',
 };
 
 function TakeOutput({ source, output }: { source: string; output: string }) {

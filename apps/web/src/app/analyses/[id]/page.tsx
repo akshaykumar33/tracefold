@@ -9,5 +9,5 @@ export const metadata: Metadata = { title: 'Report', robots: { index: false, fol
 export default async function ReportPage({ params }: PageProps<'/analyses/[id]'>) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  return <ReportView id={id} canAssist={env().AI_ASSIST_ENABLED} />;
+  return <ReportView id={id} aiProvider={env().AI_ASSIST_PROVIDER} />;
 }

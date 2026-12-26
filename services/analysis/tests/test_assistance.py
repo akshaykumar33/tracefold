@@ -15,10 +15,11 @@ from typing import Any
 import anthropic
 import httpx2
 import jsonschema
+import openai
 import pytest
 from conftest import SCHEMAS
 
-from tracefold_analysis.assist import MAX_SOURCE_LENGTH, Assistant
+from tracefold_analysis.assist import MAX_SOURCE_LENGTH, Assistant, ask_anthropic, ask_openai
 from tracefold_analysis.refactoring import refactor, suggest
 from tracefold_analysis.refactoring.suggest import (
     Assistance,
@@ -31,7 +32,7 @@ from tracefold_analysis.worker import JsonFormatter
 
 RESULT_SCHEMA = json.loads((SCHEMAS / "refactoring-result.json").read_text())
 SAFETY = json.loads((SCHEMAS / "rules.json").read_text())["transformations"]
-MODEL = "claude-test"
+MODEL = "test-model"
 
 
 def assisted(source: str, *functions: FunctionSuggestion) -> tuple[dict[str, Any], str | None]:
@@ -275,17 +276,33 @@ def test_real_modules_compile_to_the_same_instructions(path: Path) -> None:
 
 
 SOURCE = "def canary(a):\n    x = a\n    return x\n"
-ANSWER = {"functions": [{"line": 1, "docstring": None, "renames": [{"old": "x", "new": "y"}]}]}
+NUMBERED = "1: def canary(a):\n2:     x = a\n3:     return x\n4: "
+ANSWER = json.dumps(
+    {"functions": [{"line": 1, "docstring": None, "renames": [{"old": "x", "new": "y"}]}]}
+)
 
 type Handler = Callable[[httpx2.Request], httpx2.Response]
 
 
-def assistant(handler: Handler) -> Assistant:
+def assistant(provider: str, handler: Handler) -> Assistant:
     http_client = httpx2.Client(transport=httpx2.MockTransport(handler))
-    return Assistant(anthropic.Anthropic(api_key="k", http_client=http_client), MODEL)
+    if provider == "openai":
+        return Assistant(ask_openai(openai.OpenAI(api_key="k", http_client=http_client), MODEL))
+    client = anthropic.Anthropic(api_key="k", http_client=http_client)
+    return Assistant(ask_anthropic(client, MODEL))
 
 
-def reply(text: str, stop_reason: str = "end_turn") -> Handler:
+def from_openai(text: str, status: str = "completed", kind: str = "output_text") -> Handler:
+    part = {"type": kind, "refusal" if kind == "refusal" else "text": text, "annotations": []}
+    message = {"id": "m", "type": "message", "role": "assistant", "status": status}
+    body = {
+        **{"id": "resp_1", "object": "response", "created_at": 0, "model": MODEL},
+        **{"status": status, "output": [{**message, "content": [part]}] if text else []},
+    }
+    return lambda _: httpx2.Response(200, json=body)
+
+
+def from_anthropic(text: str, stop_reason: str = "end_turn") -> Handler:
     content = [{"type": "text", "text": text}] if text else []
     message = {
         **{"id": "msg_1", "type": "message", "role": "assistant", "model": MODEL},
@@ -295,20 +312,37 @@ def reply(text: str, stop_reason: str = "end_turn") -> Handler:
     return lambda _: httpx2.Response(200, json=message)
 
 
-def test_asks_for_structured_suggestions() -> None:
+REPLIES: dict[str, Callable[[str], Handler]] = {
+    "openai": from_openai,
+    "anthropic": from_anthropic,
+}
+
+
+def request_to(provider: str) -> dict[str, Any]:
     requests: list[httpx2.Request] = []
 
     def handler(request: httpx2.Request) -> httpx2.Response:
         requests.append(request)
-        return reply(json.dumps(ANSWER))(request)
+        return REPLIES[provider](ANSWER)(request)
 
-    assistance = assistant(handler).suggest(SOURCE)
+    assistance = assistant(provider, handler).suggest(SOURCE)
     assert assistance == Assistance(MODEL, (FunctionSuggestion(1, None, (("x", "y"),)),))
     [request] = requests
-    body = json.loads(request.content)
-    assert body["messages"] == [
-        {"role": "user", "content": "1: def canary(a):\n2:     x = a\n3:     return x\n4: "}
-    ]
+    body: dict[str, Any] = json.loads(request.content)
+    return body
+
+
+def test_asks_openai_for_structured_suggestions_and_not_to_store_them() -> None:
+    body = request_to("openai")
+    assert body["input"] == NUMBERED
+    assert body["text"]["format"]["type"] == "json_schema"
+    assert body["text"]["format"]["strict"] is True
+    assert body["store"] is False
+
+
+def test_asks_anthropic_for_structured_suggestions() -> None:
+    body = request_to("anthropic")
+    assert body["messages"] == [{"role": "user", "content": NUMBERED}]
     assert body["output_config"]["format"]["type"] == "json_schema"
 
 
@@ -316,38 +350,51 @@ def _timeout(_: httpx2.Request) -> httpx2.Response:
     raise httpx2.ReadTimeout("canary")
 
 
+BROKEN: list[Handler] = [
+    _timeout,
+    lambda _: httpx2.Response(401, json={"error": {"message": "canary"}}),
+    lambda _: httpx2.Response(503, json={"error": {"message": "canary"}}),
+    lambda _: httpx2.Response(200, text="canary"),
+    lambda _: httpx2.Response(200, json={"canary": 1}),
+]
+
+
 @pytest.mark.parametrize(
-    "handler",
+    ("provider", "handler"),
     [
-        _timeout,
-        lambda _: httpx2.Response(401, json={"error": {"message": "canary"}}),
-        lambda _: httpx2.Response(529, json={"error": {"message": "canary"}}),
-        lambda _: httpx2.Response(200, text="canary"),
-        reply("", "refusal"),
-        reply("", "schema_enforcement_failed"),
-        reply('{"functions": [{"canary', "max_tokens"),
-        reply('{"canary": 1}'),
-        reply(json.dumps(ANSWER), "max_tokens"),
+        *(("openai", handler) for handler in BROKEN),
+        ("openai", from_openai("canary", kind="refusal")),
+        ("openai", from_openai('{"functions": [{"canary', "incomplete")),
+        ("openai", from_openai(ANSWER, "incomplete")),
+        ("openai", from_openai('{"canary": 1}')),
+        ("openai", from_openai("")),
+        *(("anthropic", handler) for handler in BROKEN),
+        ("anthropic", from_anthropic("", "refusal")),
+        ("anthropic", from_anthropic("", "schema_enforcement_failed")),
+        ("anthropic", from_anthropic('{"functions": [{"canary', "max_tokens")),
+        ("anthropic", from_anthropic(ANSWER, "max_tokens")),
+        ("anthropic", from_anthropic('{"canary": 1}')),
     ],
 )
 def test_a_failure_gives_no_suggestions_and_logs_no_source(
-    handler: Handler, caplog: pytest.LogCaptureFixture
+    provider: str, handler: Handler, caplog: pytest.LogCaptureFixture
 ) -> None:
     caplog.set_level(logging.INFO, "tracefold.worker")
-    assert assistant(handler).suggest(SOURCE) == Assistance()
+    assert assistant(provider, handler).suggest(SOURCE) == Assistance()
     lines = [JsonFormatter().format(r) for r in caplog.records if r.name == "tracefold.worker"]
     assert json.loads(lines[-1])["event"] == "assistance_unavailable"
     assert "canary" not in "".join(lines)
 
 
-def test_a_failure_is_not_retried() -> None:
+@pytest.mark.parametrize("provider", REPLIES)
+def test_a_failure_is_not_retried(provider: str) -> None:
     calls: list[int] = []
 
     def handler(_: httpx2.Request) -> httpx2.Response:
         calls.append(1)
-        return httpx2.Response(529)
+        return httpx2.Response(503)
 
-    assistant(handler).suggest(SOURCE)
+    assistant(provider, handler).suggest(SOURCE)
     assert len(calls) == 1
 
 
@@ -355,4 +402,5 @@ def test_long_source_is_not_sent() -> None:
     def handler(_: httpx2.Request) -> httpx2.Response:
         raise AssertionError("sent")
 
-    assert assistant(handler).suggest("#" * (MAX_SOURCE_LENGTH + 1)) == Assistance()
+    long = "#" * (MAX_SOURCE_LENGTH + 1)
+    assert assistant("openai", handler).suggest(long) == Assistance()

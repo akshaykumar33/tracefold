@@ -18,6 +18,9 @@ import { jobErrors } from './job-errors';
 import { Proposal } from './proposal';
 import { useRefactoring } from './queries';
 
+const providerNames = { openai: 'OpenAI', anthropic: 'Anthropic' };
+export type AiProvider = keyof typeof providerNames;
+
 const modes: { value: RefactoringMode; label: string; help: string }[] = [
   {
     value: 'minimal',
@@ -32,7 +35,7 @@ const modes: { value: RefactoringMode; label: string; help: string }[] = [
   {
     value: 'assisted',
     label: 'Idiomatic with AI',
-    help: 'Also asks Claude for clearer variable names and missing docstrings. This sends your code to Anthropic.',
+    help: 'Also asks a language model for clearer variable names and missing docstrings.',
   },
 ];
 
@@ -68,11 +71,11 @@ function Outcome({ refactoring, source, canDecide }: OutcomeProps) {
 interface RefactorSectionProps {
   analysis: Analysis;
   source: string;
-  /** Whether the server offers the mode that uses a language model. */
-  canAssist: boolean;
+  /** Who receives the code in the mode with AI. Without one, the mode is not offered. */
+  aiProvider: AiProvider | undefined;
 }
 
-export function RefactorSection({ analysis, source, canAssist }: RefactorSectionProps) {
+export function RefactorSection({ analysis, source, aiProvider }: RefactorSectionProps) {
   const canStart = analysis.allowed_actions.includes('refactoring:create');
   const canDecide = analysis.allowed_actions.includes('refactoring:decide');
   const router = useRouter();
@@ -89,7 +92,7 @@ export function RefactorSection({ analysis, source, canAssist }: RefactorSection
       router.replace(`${pathname}?refactoring=${created.id}`, { scroll: false });
     },
   });
-  const offered = modes.filter(({ value }) => value !== 'assisted' || canAssist);
+  const offered = modes.filter(({ value }) => value !== 'assisted' || aiProvider);
   const isWorking =
     start.isPending || (refactoring.data !== undefined && !isFinished(refactoring.data.status));
   const error = start.error ?? refactoring.error;
@@ -116,7 +119,12 @@ export function RefactorSection({ analysis, source, canAssist }: RefactorSection
                 />
                 <span>
                   <span className="font-medium">{label}</span>
-                  <span className="block text-muted">{help}</span>
+                  <span className="block text-muted">
+                    {help}
+                    {value === 'assisted' &&
+                      aiProvider &&
+                      ` This sends your code to ${providerNames[aiProvider]}.`}
+                  </span>
                 </span>
               </label>
             ))}

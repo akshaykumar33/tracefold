@@ -28,10 +28,10 @@ Types, tests and differential execution are reported as `not_run`.
 
 ### With a language model
 
-`assisted` is `idiomatic` plus names and descriptions suggested by Claude. It is off unless the
+`assisted` is `idiomatic` plus names and descriptions suggested by a language model. It is off unless the
 operator [turns it on](ENVIRONMENT.md#ai-assistance), and nothing is sent in the other modes.
 
-1. The worker sends the source to Anthropic and asks for clearer names for local variables, and for
+1. The worker sends the source to OpenAI or Anthropic and asks for clearer names for local variables, and for
    docstrings where there are none. The model never returns code.
 2. `suggest.py` drops every suggestion that is not certain to be harmless: parameters, globals, names
    already in use, names that appear in a string or comment, and functions that use `locals` or `eval`.
@@ -46,7 +46,7 @@ See [ADR 0011](adr/0011-a-model-suggests-words-not-code.md).
 
 Tests execute the original and refactored forms of generated programs and compare the results. They
 run only programs that the tests themselves generate. For names, tests rename every variable they can in
-standard library modules and compare the compiled instructions. No test contacts Anthropic.
+standard library modules and compare the compiled instructions. No test contacts a provider.
 
 ## Adding a transformation
 

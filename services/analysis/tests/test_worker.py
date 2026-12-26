@@ -312,15 +312,17 @@ def test_refuses_to_start_with_a_weak_key(key: str) -> None:
     assert "32 bytes" in str(failure.value)
 
 
-def test_assistance_needs_a_key() -> None:
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+def test_assistance_needs_the_key_of_its_provider(provider: str) -> None:
     key = base64.b64encode(bytes(32)).decode()
-    with pytest.raises(ValidationError, match="ANTHROPIC_API_KEY"):
+    other = "anthropic_api_key" if provider == "openai" else "openai_api_key"
+    with pytest.raises(ValidationError, match=f"{provider.upper()}_API_KEY"):
         Settings(
             database_worker_url="postgres://x",  # type: ignore[arg-type]
             source_encryption_key=key,  # type: ignore[arg-type]
             source_encryption_key_id="k",
-            ai_assist_enabled=True,
-            anthropic_api_key=None,
+            ai_assist_provider=provider,  # type: ignore[arg-type]
+            **{f"{provider}_api_key": None, other: "k"},  # type: ignore[arg-type]
         )
 
 

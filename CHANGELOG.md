@@ -9,8 +9,9 @@ While the version starts with 0, any release may change the API or the database.
 
 - An accepted refactoring can be downloaded as a patch.
 - A third refactoring mode, `assisted`, adds clearer variable names and missing docstrings suggested by
-  Claude. The same checks confirm them, and the rules are used alone if they fail. It sends source to
-  Anthropic, so it is off until you set `AI_ASSIST_ENABLED` and, for the worker, `ANTHROPIC_API_KEY`.
+  a language model from OpenAI or Anthropic. The same checks confirm them, and the rules are used alone if
+  they fail. It sends source to that company, so it is off until you set `AI_ASSIST_PROVIDER` and give the
+  worker an API key.
 
 ## 0.2.0 - 2026-12-26
 

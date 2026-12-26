@@ -20,7 +20,7 @@ const env = {
   SUBMISSIONS_PER_HOUR: '10000',
   CLIENT_IP_HEADER: ADDRESS_HEADER,
   EMAIL_OUTBOX: OUTBOX,
-  AI_ASSIST_ENABLED: 'true',
+  AI_ASSIST_PROVIDER: 'openai',
 };
 const providerUrl = `http://127.0.0.1:${providerPort}`;
 
@@ -36,7 +36,7 @@ export default defineConfig({
   use: { baseURL, trace: 'retain-on-failure' },
   webServer: [
     {
-      command: 'node e2e/fake-anthropic.mjs',
+      command: 'node e2e/fake-openai.mjs',
       url: providerUrl,
       env: { PORT: String(providerPort) },
     },
@@ -49,7 +49,7 @@ export default defineConfig({
       command: 'uv run python -m tracefold_analysis.worker',
       cwd: '../../services/analysis',
       wait: { stdout: /worker_connected/ },
-      env: { ...env, ANTHROPIC_API_KEY: 'test', ANTHROPIC_BASE_URL: providerUrl },
+      env: { ...env, OPENAI_API_KEY: 'test', OPENAI_BASE_URL: providerUrl },
     },
   ],
 });
