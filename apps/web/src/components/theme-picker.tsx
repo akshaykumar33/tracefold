@@ -19,7 +19,7 @@ const swatches = {
     ink: '#0e172d',
     line: '#8d93a5',
   },
-  dark: { bar: '#2e3238', page: '#0d0f13', sheet: '#17191e', ink: '#eff0f3', line: '#82858e' },
+  dark: { bar: '#2e3238', page: '#0d0e12', sheet: '#191c21', ink: '#eff0f3', line: '#82858e' },
 };
 
 /** A sheet in miniature, in the colours the choice would give. */

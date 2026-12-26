@@ -30,9 +30,9 @@
  * brand, canary is declared AI and pink is a finding.
  */
 :root {
-  --sheet-page: light-dark(oklch(0.966 0.006 264), oklch(0.168 0.008 264));
-  --sheet-surface: light-dark(oklch(0.994 0.002 264), oklch(0.214 0.01 264));
-  --sheet-sunken: light-dark(oklch(0.935 0.01 264), oklch(0.14 0.008 264));
+  --sheet-page: light-dark(oklch(0.966 0.006 264), oklch(0.165 0.008 264));
+  --sheet-surface: light-dark(oklch(0.994 0.002 264), oklch(0.225 0.01 264));
+  --sheet-sunken: light-dark(oklch(0.935 0.01 264), oklch(0.195 0.009 264));
   --sheet-line: light-dark(oklch(0.87 0.014 264), oklch(0.315 0.013 264));
   --sheet-line-strong: light-dark(oklch(0.57 0.03 264), oklch(0.6 0.018 264));
   --sheet-ink: light-dark(oklch(0.21 0.045 266), oklch(0.955 0.004 264));
@@ -71,7 +71,7 @@
 
   /* Authorship. Unknown is drawn as hatching, never as a solid claim. */
   --color-declared: var(--color-canary);
-  --color-declared-wash: light-dark(oklch(0.955 0.085 100), oklch(0.36 0.07 95));
+  --color-declared-wash: light-dark(oklch(0.955 0.085 100), oklch(0.3 0.045 95));
   --color-danger: light-dark(oklch(0.48 0.2 8), oklch(0.84 0.1 5));
   --color-danger-wash: light-dark(oklch(0.94 0.04 5), oklch(0.32 0.09 2));
   --color-success: light-dark(oklch(0.43 0.11 158), oklch(0.86 0.14 158));
@@ -179,7 +179,7 @@
   --color-fill-hover: var(--color-canary);
   --color-on-fill: oklch(0.36 0.2 264);
 }
-/* The header and footer: cobalt by day, and as quiet as the page at night. */
+/* The header, footer and hero: cobalt by day, and as quiet as the page at night. */
 .chrome {
   --color-page: light-dark(var(--color-cobalt), var(--sheet-page));
   --color-surface: var(--color-page);
@@ -191,9 +191,9 @@
   --color-accent: oklch(0.985 0.003 268);
   --color-accent-hover: var(--color-canary);
   --color-accent-wash: light-dark(oklch(0.38 0.205 264), oklch(0.3 0.013 264));
-  --color-fill: oklch(0.985 0.003 268);
-  --color-fill-hover: var(--color-canary);
-  --color-on-fill: light-dark(oklch(0.36 0.2 264), oklch(0.21 0.01 264));
+  --color-fill: light-dark(oklch(0.985 0.003 268), var(--sheet-fill));
+  --color-fill-hover: light-dark(var(--color-canary), var(--sheet-fill-hover));
+  --color-on-fill: light-dark(oklch(0.36 0.2 264), oklch(0.99 0.003 268));
   box-shadow: 0 0 0 1px light-dark(transparent, var(--sheet-line));
 }
 .on-canary,
@@ -433,29 +433,16 @@ mark {
  * Tied to scrolling, off the main thread. Without support, or with reduced
  * motion, both show their final state.
  */
-.settle {
-  transform-origin: 50% 100%;
-}
 .erase {
   transform-origin: 0 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .settle {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 42%;
-    }
     .erase {
       animation: erase linear both;
       animation-timeline: view();
       animation-range: cover 38% cover 52%;
     }
-  }
-}
-@keyframes settle {
-  from {
-    transform: perspective(1600px) rotateX(16deg) scale(0.93);
   }
 }
 @keyframes erase {

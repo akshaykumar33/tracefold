@@ -39,7 +39,7 @@ const palettes = {
     removed: '#d02a5c',
   },
   dark: {
-    background: '#17191e',
+    background: '#191c21',
     foreground: '#eff0f3',
     gutter: '#adb1b9',
     edge: '#2e3238',

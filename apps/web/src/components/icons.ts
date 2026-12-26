@@ -1,6 +1,7 @@
 /** The product’s icons, one file each, so no page loads the thousands of others. */
 export { ArrowElbowDownLeftIcon } from '@phosphor-icons/react/dist/ssr/ArrowElbowDownLeft';
 export { ArrowRightIcon } from '@phosphor-icons/react/dist/ssr/ArrowRight';
+export { ArrowUpRightIcon } from '@phosphor-icons/react/dist/ssr/ArrowUpRight';
 export { ArticleIcon } from '@phosphor-icons/react/dist/ssr/Article';
 export { BracketsCurlyIcon } from '@phosphor-icons/react/dist/ssr/BracketsCurly';
 export { BuildingsIcon } from '@phosphor-icons/react/dist/ssr/Buildings';
@@ -22,6 +23,7 @@ export { HighlighterIcon } from '@phosphor-icons/react/dist/ssr/Highlighter';
 export { IdentificationBadgeIcon } from '@phosphor-icons/react/dist/ssr/IdentificationBadge';
 export { InfoIcon } from '@phosphor-icons/react/dist/ssr/Info';
 export { KeyIcon } from '@phosphor-icons/react/dist/ssr/Key';
+export { ListIcon } from '@phosphor-icons/react/dist/ssr/List';
 export { LockIcon } from '@phosphor-icons/react/dist/ssr/Lock';
 export { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass';
 export { MinusIcon } from '@phosphor-icons/react/dist/ssr/Minus';

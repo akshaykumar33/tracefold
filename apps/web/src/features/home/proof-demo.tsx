@@ -58,7 +58,10 @@ export function ProofDemo() {
           </AnimatePresence>
         </div>
         <div className="flex flex-wrap items-center gap-4 border-t border-line bg-sunken p-4">
-          <Button onClick={() => setProposed(!isProposed)}>
+          <Button
+            variant={isProposed ? 'secondary' : 'primary'}
+            onClick={() => setProposed(!isProposed)}
+          >
             {isProposed ? 'Show the original' : 'Simplify this'}
           </Button>
           <p role="status" className="text-sm text-muted">

@@ -181,7 +181,7 @@ export async function createPaperScene(
   Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 24 });
   const wall = new Mesh(
     new PlaneGeometry(30, 30),
-    new ShadowMaterial({ color: '#0a1466', opacity: 0.38 }),
+    new ShadowMaterial({ color: '#03050d', opacity: 0.32 }),
   );
   wall.position.z = -1.7;
   wall.receiveShadow = true;

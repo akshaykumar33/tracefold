@@ -9,7 +9,8 @@ holding one kind of evidence. Tokens are in `apps/web/src/app/globals.css`.
 - **Evidence.** Canary is declared AI, carnation is findings, green is a check that passed, and
   hatching is unknown. Unknown is never a solid colour, because that would look like an answer.
   Always add text. Do not use canary or carnation for anything else.
-- **Header and footer.** `chrome` is cobalt in the light theme and the page colour in the dark one.
+- **Header, footer and landing page.** `chrome` is cobalt in the light theme and the page colour in the
+  dark one, where a large blue area glares.
 - **Coloured areas.** `on-cobalt`, `on-canary` and `on-carnation` set the background and every token
   inside it. A native dialog or popover inside one needs `own-paper` to go back to the theme.
 - **Type.** Mona Sans, wide and heavy for headings, and Geist Mono for code. Use only the scale's
