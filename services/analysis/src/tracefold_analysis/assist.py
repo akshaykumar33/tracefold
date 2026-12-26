@@ -6,6 +6,7 @@ use the network. Any failure means the rules are used alone.
 """
 
 import logging
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -129,6 +130,18 @@ def ask_anthropic(client: anthropic.Anthropic, model: str) -> Ask:
     return ask
 
 
+def _provider_code(error: Exception) -> str | None:
+    """The provider's own short code, such as one for an account without credits."""
+    code: object = None
+    if isinstance(error, openai.APIError):
+        code = error.code
+    elif isinstance(error, anthropic.APIStatusError):
+        code = error.type
+    # It comes from outside, so anything that could be a sentence or source is dropped.
+    is_code = isinstance(code, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,63}", code)
+    return str(code) if is_code else None
+
+
 def _numbered(source: str) -> str:
     # Only "\n" ends a line, as it does for the parser that reads these numbers.
     lines = source.split("\n")
@@ -147,8 +160,8 @@ class Assistant:
         except Exception as error:
             # Everything, because the rules can always take over, and a reply from
             # a proxy can break the client in ways it does not document. Only the
-            # type is logged: a message can quote the source.
-            return self._unavailable(type(error).__name__)
+            # type and code are logged: a message can quote the source.
+            return self._unavailable(type(error).__name__, _provider_code(error))
         if reply.suggestions is None:
             return self._unavailable(reply.stopped)
         logger.info(
@@ -172,6 +185,7 @@ class Assistant:
         return Assistance(reply.model, functions)
 
     @staticmethod
-    def _unavailable(reason: str) -> Assistance:
-        logger.warning("assistance_unavailable", extra={"fields": {"reason": reason}})
+    def _unavailable(reason: str, code: str | None = None) -> Assistance:
+        fields = {"reason": reason} | ({"code": code} if code else {})
+        logger.warning("assistance_unavailable", extra={"fields": fields})
         return Assistance()
