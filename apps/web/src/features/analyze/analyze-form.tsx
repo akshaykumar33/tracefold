@@ -120,6 +120,7 @@ export function AnalyzeForm() {
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={(event: SubmitEvent) => {
         event.preventDefault();

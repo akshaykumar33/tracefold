@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import type { ReactNode, SubmitEvent } from 'react';
 import { Button } from '@/components/button';
 import { Notice } from '@/components/notice';
+import { useIsHydrated } from '@/lib/browser-state';
 
 interface FormProps {
   submit: string;
@@ -30,8 +31,11 @@ export function Form(props: FormProps) {
     },
     onSuccess: () => props.onDone?.(),
   });
+  const isHydrated = useIsHydrated();
   return (
     <form
+      // Should the browser ever send it, a password must not end up in the address.
+      method="post"
       onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!send.isPending) send.mutate(event.currentTarget);
@@ -45,7 +49,11 @@ export function Form(props: FormProps) {
         </Notice>
       )}
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" variant={props.variant ?? 'primary'} disabled={send.isPending}>
+        <Button
+          type="submit"
+          variant={props.variant ?? 'primary'}
+          disabled={!isHydrated || send.isPending}
+        >
           {send.isPending ? 'Working' : props.submit}
         </Button>
         {props.success && (

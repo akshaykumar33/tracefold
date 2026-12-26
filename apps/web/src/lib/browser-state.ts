@@ -54,6 +54,14 @@ export const useThemeChoice = (initial: ThemeChoice): ThemeChoice =>
 
 const never = () => () => {};
 
+/** False until the page's script is running, when a form would be sent by the browser itself. */
+export const useIsHydrated = (): boolean =>
+  useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
+
 export const useIsMac = (): boolean =>
   useSyncExternalStore(
     never,
