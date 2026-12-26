@@ -15,7 +15,7 @@ verified, Blocked.
 | Structure report for JavaScript, JSX and TSX     | Locally tested             |
 | Declared, unknown and unavailable authorship     | Integration tested         |
 | Python refactoring, `idiomatic` and `minimal`    | Integration tested         |
-| Refactoring with Claude, only against a stand-in | Locally tested             |
+| Refactoring with AI, only against a stand-in     | Locally tested             |
 | Diff, accept, download as a file or patch        | Integration tested         |
 | Reject, copy                                     | Implemented                |
 | Erase source                                     | Integration tested         |

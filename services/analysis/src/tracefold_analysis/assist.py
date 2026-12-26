@@ -1,4 +1,4 @@
-"""Asks Claude for clearer names and missing docstrings.
+"""Asks a language model for clearer names and missing docstrings.
 
 This is the only place where source leaves the system. It runs in the worker
 itself, because the isolated process has neither credentials nor a reason to
@@ -6,8 +6,11 @@ use the network. Any failure means the rules are used alone.
 """
 
 import logging
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import anthropic
+import openai
 from pydantic import BaseModel, ConfigDict
 
 from .refactoring.suggest import Assistance, FunctionSuggestion
@@ -19,6 +22,7 @@ logger = logging.getLogger("tracefold.worker")
 TIMEOUT_SECONDS = 30
 CONNECT_TIMEOUT_SECONDS = 5
 MAX_SOURCE_LENGTH = 60_000
+_MAX_OUTPUT_TOKENS = 16_000
 
 _INSTRUCTIONS = """\
 You improve the readability of one Python file without changing what it does.
@@ -55,6 +59,76 @@ class _Suggestions(BaseModel):
     functions: list[_Function]
 
 
+@dataclass(frozen=True, slots=True)
+class _Reply:
+    model: str
+    stopped: str
+    """Why the model stopped, for the log."""
+    suggestions: _Suggestions | None
+    """None if the model declined, or was cut off."""
+    input_tokens: int
+    output_tokens: int
+
+
+type Ask = Callable[[str], _Reply]
+
+
+def ask_openai(client: openai.OpenAI, model: str) -> Ask:
+    # A retry would outlive the lease. The rules are the fallback instead.
+    timeout = openai.Timeout(TIMEOUT_SECONDS, connect=CONNECT_TIMEOUT_SECONDS)
+    client = client.with_options(timeout=timeout, max_retries=0)
+
+    def ask(text: str) -> _Reply:
+        response = client.responses.parse(
+            model=model,
+            instructions=_INSTRUCTIONS,
+            input=text,
+            text_format=_Suggestions,
+            reasoning={"effort": "low"},
+            max_output_tokens=_MAX_OUTPUT_TOKENS,
+            # Otherwise OpenAI keeps the source so that it can be asked about again.
+            store=False,
+        )
+        is_complete = response.status == "completed"
+        return _Reply(
+            model=response.model,
+            stopped="declined" if is_complete else str(response.status),
+            suggestions=response.output_parsed if is_complete else None,
+            input_tokens=response.usage.input_tokens if response.usage else 0,
+            output_tokens=response.usage.output_tokens if response.usage else 0,
+        )
+
+    return ask
+
+
+def ask_anthropic(client: anthropic.Anthropic, model: str) -> Ask:
+    timeout = anthropic.Timeout(TIMEOUT_SECONDS, connect=CONNECT_TIMEOUT_SECONDS)
+    client = client.with_options(timeout=timeout, max_retries=0)
+
+    def ask(text: str) -> _Reply:
+        response = client.beta.messages.parse(
+            model=model,
+            max_tokens=_MAX_OUTPUT_TOKENS,
+            system=_INSTRUCTIONS,
+            messages=[{"role": "user", "content": text}],
+            output_config={"effort": "low"},
+            output_format=_Suggestions,
+            # If a safety filter declines, another model answers instead.
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+        )
+        is_complete = response.stop_reason == "end_turn"
+        return _Reply(
+            model=str(response.model),
+            stopped=str(response.stop_reason),
+            suggestions=response.parsed_output if is_complete else None,
+            input_tokens=response.usage.input_tokens,
+            output_tokens=response.usage.output_tokens,
+        )
+
+    return ask
+
+
 def _numbered(source: str) -> str:
     # Only "\n" ends a line, as it does for the parser that reads these numbers.
     lines = source.split("\n")
@@ -62,41 +136,28 @@ def _numbered(source: str) -> str:
 
 
 class Assistant:
-    def __init__(self, client: anthropic.Anthropic, model: str) -> None:
-        # A retry would outlive the lease. The rules are the fallback instead.
-        timeout = anthropic.Timeout(TIMEOUT_SECONDS, connect=CONNECT_TIMEOUT_SECONDS)
-        self._client = client.with_options(timeout=timeout, max_retries=0)
-        self._model = model
+    def __init__(self, ask: Ask) -> None:
+        self._ask = ask
 
     def suggest(self, source: str) -> Assistance:
         if len(source) > MAX_SOURCE_LENGTH:
             return self._unavailable("too_long")
         try:
-            response = self._client.beta.messages.parse(
-                model=self._model,
-                max_tokens=16_000,
-                system=_INSTRUCTIONS,
-                messages=[{"role": "user", "content": _numbered(source)}],
-                output_config={"effort": "low"},
-                output_format=_Suggestions,
-                # If a safety filter declines, another model answers instead.
-                betas=["server-side-fallback-2026-07-01"],
-                fallbacks="default",
-            )
+            reply = self._ask(_numbered(source))
         except Exception as error:
             # Everything, because the rules can always take over, and a reply from
             # a proxy can break the client in ways it does not document. Only the
             # type is logged: a message can quote the source.
             return self._unavailable(type(error).__name__)
-        if response.stop_reason != "end_turn" or response.parsed_output is None:
-            return self._unavailable(str(response.stop_reason))
+        if reply.suggestions is None:
+            return self._unavailable(reply.stopped)
         logger.info(
             "assistance_received",
             extra={
                 "fields": {
-                    "model": response.model,
-                    "input_tokens": response.usage.input_tokens,
-                    "output_tokens": response.usage.output_tokens,
+                    "model": reply.model,
+                    "input_tokens": reply.input_tokens,
+                    "output_tokens": reply.output_tokens,
                 }
             },
         )
@@ -106,9 +167,9 @@ class Assistant:
                 function.docstring,
                 tuple((rename.old, rename.new) for rename in function.renames),
             )
-            for function in response.parsed_output.functions
+            for function in reply.suggestions.functions
         )
-        return Assistance(str(response.model), functions)
+        return Assistance(reply.model, functions)
 
     @staticmethod
     def _unavailable(reason: str) -> Assistance:

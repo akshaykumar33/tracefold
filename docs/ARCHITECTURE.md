@@ -11,7 +11,7 @@ flowchart LR
   web -->|SMTP| mail[Mail server]
   worker[Python worker] -->|tracefold_worker role| db
   worker -->|pipe, no credentials| child[Isolated parser process]
-  worker -.->|assisted mode only| claude[Anthropic API]
+  worker -.->|assisted mode only| model[OpenAI or Anthropic]
 ```
 
 | Part                 | Responsibility                                                                 |
@@ -51,7 +51,7 @@ outbox is needed.
 ```mermaid
 flowchart LR
   source --> propose[LibCST transformer<br/>lists every edit]
-  source -.->|assisted mode| model[Claude suggests<br/>names, descriptions] -.-> propose
+  source -.->|assisted mode| model[Language model suggests<br/>names, descriptions] -.-> propose
   propose --> verify[Independent ast verifier]
   verify -->|normal forms match,<br/>comments kept| proposed
   verify -->|anything else differs| withheld

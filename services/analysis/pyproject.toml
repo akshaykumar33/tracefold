@@ -7,6 +7,7 @@ dependencies = [
     "anthropic==2.25.0",
     "cryptography==51.0.1",
     "libcst==1.10.0",
+    "openai==3.76.1",
     "psycopg[binary]==3.3.11",
     "pydantic-settings==2.16.4",
     "tree-sitter==0.27.0",

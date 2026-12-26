@@ -22,10 +22,16 @@ Deleting an account removes the personal workspace and every membership at once.
 organization stays with it.
 
 **Leaving the system.** In the `assisted` refactoring mode, which the operator turns on and a person
-chooses each time, the source is sent to Anthropic. Erasing it here does not erase it there. The default
-model, Claude Opus 5.6, requires Anthropic to keep requests for 30 days. Organizations that need zero
-retention can set `AI_ASSIST_MODEL=claude-opus-5-5` and arrange it with Anthropic. If a safety filter
-declines a request, Anthropic passes it to another of its models.
+chooses each time, the source is sent to the provider that the interface names. Erasing it here does not
+erase it there.
+
+- **OpenAI** keeps requests for up to 30 days to monitor abuse. We ask it not to store them for any other
+  purpose, and it does not train on them unless the account owner opts in.
+- **Anthropic** has to keep requests for 30 days for the default model, Claude Opus 5.6. If a safety filter
+  declines a request, another Claude model answers it.
+
+Both offer zero retention by agreement. With Anthropic, that also needs
+`AI_ASSIST_MODEL=claude-opus-5-5`.
 
 We do not use submissions for training. Doing so would need separate, explicit consent.
 

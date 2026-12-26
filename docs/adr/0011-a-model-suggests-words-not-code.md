@@ -32,11 +32,12 @@ Option 3, as a third mode called `assisted`.
 - If the model cannot be reached, declines, or suggests something that fails the checks, the rules are
   used alone, and the result says so.
 - The mode is off until the operator turns it on. A person chooses it for each refactoring, next to a
-  sentence saying that the code goes to Anthropic.
+  sentence naming the company that receives the code.
 - The worker makes the request. The isolated process still has no credentials, and the web server never
   has the API key.
 
-Claude is the only provider. An interface for others can wait until there is a second one.
+The operator picks the provider, OpenAI or Anthropic. Each is one function that takes the text and returns
+suggestions, using the company's own client, so nothing else depends on the choice.
 
 ## Consequences
 

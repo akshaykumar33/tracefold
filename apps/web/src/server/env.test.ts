@@ -16,9 +16,9 @@ it('applies defaults', () => {
 });
 
 it('keeps AI assistance off unless it is turned on', () => {
-  expect(parseEnv(valid).AI_ASSIST_ENABLED).toBe(false);
-  expect(parseEnv({ ...valid, AI_ASSIST_ENABLED: 'false' }).AI_ASSIST_ENABLED).toBe(false);
-  expect(parseEnv({ ...valid, AI_ASSIST_ENABLED: 'true' }).AI_ASSIST_ENABLED).toBe(true);
+  expect(parseEnv(valid).AI_ASSIST_PROVIDER).toBeUndefined();
+  expect(parseEnv({ ...valid, AI_ASSIST_PROVIDER: 'openai' }).AI_ASSIST_PROVIDER).toBe('openai');
+  expect(() => parseEnv({ ...valid, AI_ASSIST_PROVIDER: 'other' })).toThrow(/AI_ASSIST_PROVIDER/);
 });
 
 it('names every bad variable without printing its value', () => {

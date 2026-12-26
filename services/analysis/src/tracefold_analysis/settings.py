@@ -2,7 +2,7 @@
 
 import base64
 import binascii
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, PlainValidator, SecretBytes, SecretStr, model_validator
 from pydantic_settings import BaseSettings
@@ -25,12 +25,16 @@ class Settings(BaseSettings):
     job_timeout_seconds: float = Field(default=20, gt=0, le=300)
     poll_interval_seconds: float = Field(default=0.5, gt=0)
     maintenance_interval_seconds: float = Field(default=30, gt=0)
-    ai_assist_enabled: bool = False
-    ai_assist_model: str = "claude-opus-5-6"
+    ai_assist_provider: Literal["openai", "anthropic"] | None = None
+    ai_assist_model: str | None = None
+    """The provider's default model if not set."""
+    openai_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
 
     @model_validator(mode="after")
     def _has_key(self) -> Self:
-        if self.ai_assist_enabled and not self.anthropic_api_key:
-            raise ValueError("ANTHROPIC_API_KEY is required when AI_ASSIST_ENABLED is true")
+        keys = {"openai": self.openai_api_key, "anthropic": self.anthropic_api_key}
+        provider = self.ai_assist_provider
+        if provider and not keys[provider]:
+            raise ValueError(f"{provider.upper()}_API_KEY is required for AI_ASSIST_PROVIDER")
         return self

@@ -22,7 +22,7 @@ import { EraseSource } from './erase-source';
 import { Findings } from './findings';
 import { jobErrors } from './job-errors';
 import { useAnalysis, useSource } from './queries';
-import { RefactorSection } from './refactor-section';
+import { type AiProvider, RefactorSection } from './refactor-section';
 import { Structure } from './structure';
 
 const languageOf = (analysis: Analysis) => languages.find(({ id }) => id === analysis.language);
@@ -132,7 +132,13 @@ function CodeAndFindings({ analysis, source }: { analysis: Analysis; source: str
   );
 }
 
-function FinishedReport({ analysis, canAssist }: { analysis: Analysis; canAssist: boolean }) {
+function FinishedReport({
+  analysis,
+  aiProvider,
+}: {
+  analysis: Analysis;
+  aiProvider: AiProvider | undefined;
+}) {
   const heading = useRef<HTMLHeadingElement>(null);
   const isAvailable = analysis.source.status === 'available';
   const may = (action: Permission) => analysis.allowed_actions.includes(action);
@@ -184,7 +190,7 @@ function FinishedReport({ analysis, canAssist }: { analysis: Analysis; canAssist
         )}
         <Structure report={report} />
         {language?.refactoring && canRead && source.data !== undefined && (
-          <RefactorSection analysis={analysis} source={source.data} canAssist={canAssist} />
+          <RefactorSection analysis={analysis} source={source.data} aiProvider={aiProvider} />
         )}
         {language && !language.refactoring && (
           <p className="text-sm text-muted">
@@ -199,7 +205,7 @@ function FinishedReport({ analysis, canAssist }: { analysis: Analysis; canAssist
   );
 }
 
-export function ReportView({ id, canAssist }: { id: string; canAssist: boolean }) {
+export function ReportView({ id, aiProvider }: { id: string; aiProvider: AiProvider | undefined }) {
   const { data: analysis, error } = useAnalysis(id);
   if (!analysis) {
     if (error instanceof RequestError && error.code === 'not_found') {
@@ -228,7 +234,7 @@ export function ReportView({ id, canAssist }: { id: string; canAssist: boolean }
   }
   if (!isFinished(analysis.status)) return <Waiting id={id} />;
   if (analysis.status === 'SUCCEEDED')
-    return <FinishedReport analysis={analysis} canAssist={canAssist} />;
+    return <FinishedReport analysis={analysis} aiProvider={aiProvider} />;
   if (analysis.status === 'CANCELLED') {
     return <Failure title="Analysis cancelled">No report was made for this code.</Failure>;
   }
