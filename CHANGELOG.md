@@ -5,6 +5,11 @@ While the version starts with 0, any release may change the API or the database.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-26
+
+A new look for the whole product, and a security fix for forms. There are no changes to the API or the
+database.
+
 ### Added
 
 - Three sheets that fold open on the landing page, one for each kind of evidence.
