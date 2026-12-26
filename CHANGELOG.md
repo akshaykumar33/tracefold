@@ -1,9 +1,14 @@
 # Changelog
 
 All notable changes are listed here, following [Keep a Changelog](https://keepachangelog.com/).
-Nothing has been released yet.
+While the version starts with 0, any release may change the API or the database.
 
 ## Unreleased
+
+## 0.1.0 - 2026-12-26
+
+The first preview, to run on your own computer. Nothing is hosted. Payments, OAuth sign-in and any
+estimate of whether AI wrote the code are not included.
 
 ### Added
 
