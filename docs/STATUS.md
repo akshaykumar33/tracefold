@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-25. Everything runs locally only. There is no staging or production.
+Last updated 2026-12-26. Everything runs locally and in CI only. There is no staging or production.
 
 **Levels:** Planned, Implemented, Locally tested (automated tests of the part), Integration tested
 (automated tests with a real browser, API, worker and database), Staging verified, Production
@@ -26,8 +26,8 @@ verified, Blocked.
 | Landing page demos                               | Integration tested         |
 | Light and dark themes, keyboard use, 320 px      | Integration tested         |
 | Public pages, sitemap, OpenAPI document          | Implemented                |
-| CI workflow                                      | Implemented, never run     |
-| Docker Compose database                          | Implemented, never run     |
+| CI workflow                                      | Integration tested         |
+| Docker Compose database                          | Integration tested, in CI  |
 | AI likelihood                                    | Planned                    |
 | Recorded provenance from editors or repositories | Planned                    |
 | Sign up, confirm email, sign in, reset password  | Integration tested         |
@@ -51,13 +51,14 @@ verified, Blocked.
 
 ## Latest results
 
-Run on Windows 11, Node 24.14, Python 3.13 and PostgreSQL 18.
+Run on Windows 11, Node 24.14, Python 3.13 and PostgreSQL 18. The same checks pass in GitHub Actions on
+Linux, with the Docker Compose database.
 
 | Check                              | Result                                       |
 | ---------------------------------- | -------------------------------------------- |
 | Contracts, database and API suites | 34, 48 and 105 passed                        |
 | Worker: ruff, mypy, pytest         | Passed                                       |
-| End to end in Chromium             | 74 passed, including axe in two themes       |
+| End to end in Chromium             | 78 passed, including axe in two themes       |
 | Production build                   | Passed                                       |
 | Dependency audit                   | No known vulnerabilities after two overrides |
 
