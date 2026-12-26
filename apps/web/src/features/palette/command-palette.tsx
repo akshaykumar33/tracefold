@@ -227,10 +227,11 @@ function Palette({ close }: { close: () => void }) {
 
 export function CommandPalette() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [isOpen, setOpen] = useState(false);
+  /** Counted, so that each opening starts afresh and the last one can fade out with its content. */
+  const [opening, setOpening] = useState(0);
   const isMac = useIsMac();
   function open() {
-    setOpen(true);
+    setOpening((count) => count + 1);
     dialog.current?.showModal();
   }
   useEffect(() => {
@@ -267,11 +268,10 @@ export function CommandPalette() {
       <dialog
         ref={dialog}
         aria-label="Go to a page or action"
-        onClose={() => setOpen(false)}
         onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
         className="menu pop mx-auto mt-[12vh] w-[min(40rem,calc(100vw-2rem))] overflow-hidden p-0"
       >
-        {isOpen && <Palette close={() => dialog.current?.close()} />}
+        {opening > 0 && <Palette key={opening} close={() => dialog.current?.close()} />}
       </dialog>
     </>
   );

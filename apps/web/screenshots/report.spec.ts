@@ -19,6 +19,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     // The analyzer shows the same code, so wait for the report first.
     await expect(page.getByRole('heading', { name: 'Python report' })).toBeVisible();
     await expect(page.locator('.view-lines')).toContainText('can_publish');
+    await page.mouse.move(0, 0);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `public/screenshots/report-${colorScheme}.png` });
     await page.close();

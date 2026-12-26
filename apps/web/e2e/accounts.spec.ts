@@ -68,7 +68,7 @@ test('resets a forgotten password', async ({ browser }) => {
   await page.getByRole('button', { name: 'Change password' }).click();
   await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
   await signIn(page, email, 'a different long password');
-  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
 
   await page.goto('/reset-password');
   await expect(page.getByText('This link is incomplete')).toBeVisible();
@@ -109,7 +109,7 @@ test('signs in with a second factor', async ({ browser }) => {
   await page.getByRole('button', { name: 'Use a backup code' }).click();
   await page.getByLabel('Backup code').fill(backup);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
 });
 
 test('shares reports with a team according to roles', async ({ browser }) => {
@@ -221,7 +221,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('a form cannot put a password in the address before the page is ready', async ({
   browser,
 }) => {
-  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  const page = await (await newContext(browser)).newPage();
+  // As on a connection that drops the scripts but not the page.
+  await page.route('**/_next/static/**/*.js', (route) => route.abort());
   for (const path of ['/sign-up', '/sign-in']) {
     await page.goto(path);
     await page.getByLabel('Email').fill('someone@example.test');

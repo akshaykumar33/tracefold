@@ -68,6 +68,10 @@ for (const [name, color] of Object.entries(palettes)) {
       rule('tag', color.type),
     ],
     colors: {
+      'scrollbar.shadow': '#00000000',
+      'scrollbarSlider.background': `${color.gutter}1f`,
+      'scrollbarSlider.hoverBackground': `${color.gutter}3d`,
+      'scrollbarSlider.activeBackground': `${color.gutter}52`,
       'editor.background': color.background,
       'editor.foreground': color.foreground,
       'editorLineNumber.foreground': color.gutter,

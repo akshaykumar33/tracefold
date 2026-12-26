@@ -4,7 +4,7 @@ import { Select as Base } from '@base-ui/react/select';
 import type { ReactNode } from 'react';
 import { CaretUpDownIcon, CheckIcon } from './icons';
 
-export interface Option<Value extends string> {
+interface Option<Value extends string> {
   value: Value;
   label: string;
   /** A second line in the list. It is not repeated in the closed control. */
