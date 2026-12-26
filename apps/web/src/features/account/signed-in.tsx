@@ -58,6 +58,9 @@ export function SignedIn({
   );
 }
 
+/** Where the command palette sends people for one setting. */
+export const sectionId = (title: string) => title.toLowerCase().replaceAll(' ', '-');
+
 export function Section({
   title,
   description,
@@ -68,7 +71,10 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-x-10 gap-y-5 py-5 md:grid-cols-[16rem_minmax(0,1fr)]">
+    <section
+      id={sectionId(title)}
+      className="grid scroll-mt-20 gap-x-10 gap-y-5 py-5 md:grid-cols-[16rem_minmax(0,1fr)]"
+    >
       <div>
         <h2 className="text-lg">{title}</h2>
         {description && <p className="mt-2 text-sm text-muted">{description}</p>}

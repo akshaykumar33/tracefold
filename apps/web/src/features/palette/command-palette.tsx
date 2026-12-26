@@ -1,86 +1,205 @@
 'use client';
 
-import type { Me } from '@tracefold/contracts';
+import { useQuery } from '@tanstack/react-query';
+import type { AnalysisSummary, Me, Workspace } from '@tracefold/contracts';
 import {
   ArrowElbowDownLeftIcon,
   ArticleIcon,
   BracketsCurlyIcon,
   BuildingsIcon,
+  CheckIcon,
   CircleHalfIcon,
+  ClockCounterClockwiseIcon,
   CodeIcon,
   CurrencyInrIcon,
+  DevicesIcon,
+  FileCodeIcon,
   FilesIcon,
+  GaugeIcon,
+  IdentificationBadgeIcon,
+  KeyIcon,
+  LockIcon,
   MagnifyingGlassIcon,
   MoonIcon,
   PlusIcon,
+  ShieldCheckIcon,
   SignInIcon,
   SignOutIcon,
   SunIcon,
   TranslateIcon,
   UserIcon,
   UserPlusIcon,
+  UsersThreeIcon,
 } from '@/components/icons';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
-import { useMe } from '@/features/account/queries';
+import { can, useMe } from '@/features/account/queries';
+import { sectionId } from '@/features/account/signed-in';
+import { labelOf, outcome, plural } from '@/features/history/summary';
 import { api } from '@/lib/api-client';
 import { authApi } from '@/lib/auth-client';
-import { chooseTheme, useIsMac } from '@/lib/browser-state';
+import { chooseTheme, type ThemeChoice, useIsMac, useThemeChoice } from '@/lib/browser-state';
 import { leaveTo } from '@/lib/next-path';
-import { type Command, matchCommands } from './commands';
+import { type Command, markTyped, matchCommands, readRecent, rememberCommand } from './commands';
 
 const pages = [
-  { label: 'Analyze code', href: '/analyze', icon: CodeIcon },
-  { label: 'Reports', href: '/analyses', icon: FilesIcon },
-  { label: 'Languages', href: '/languages', icon: TranslateIcon },
-  { label: 'Methodology', href: '/methodology', icon: ArticleIcon },
-  { label: 'Pricing', href: '/pricing', icon: CurrencyInrIcon },
-  { label: 'API guide', href: '/docs/api', icon: BracketsCurlyIcon },
+  { label: 'Analyze code', href: '/analyze', icon: CodeIcon, keywords: 'new submit upload paste' },
+  { label: 'Reports', href: '/analyses', icon: FilesIcon, keywords: 'history results' },
+  { label: 'Languages', href: '/languages', icon: TranslateIcon, keywords: 'python typescript' },
+  { label: 'Methodology', href: '/methodology', icon: ArticleIcon, keywords: 'how privacy ai' },
+  { label: 'Pricing', href: '/pricing', icon: CurrencyInrIcon, keywords: 'plans cost limits' },
+  { label: 'API guide', href: '/docs/api', icon: BracketsCurlyIcon, keywords: 'docs help rest' },
 ] as const;
 const signedInPages = [
-  { label: 'Workspace settings', href: '/workspace', icon: BuildingsIcon },
-  { label: 'Account settings', href: '/account', icon: UserIcon },
-  { label: 'New organization', href: '/workspace/new', icon: PlusIcon },
+  { label: 'Workspace settings', href: '/workspace', icon: BuildingsIcon, keywords: 'team' },
+  { label: 'Account settings', href: '/account', icon: UserIcon, keywords: 'profile name' },
+  { label: 'New organization', href: '/workspace/new', icon: PlusIcon, keywords: 'create team' },
 ] as const;
 const signedOutPages = [
-  { label: 'Sign in', href: '/sign-in', icon: SignInIcon },
-  { label: 'Create an account', href: '/sign-up', icon: UserPlusIcon },
+  { label: 'Sign in', href: '/sign-in', icon: SignInIcon, keywords: 'login' },
+  { label: 'Create an account', href: '/sign-up', icon: UserPlusIcon, keywords: 'register join' },
 ] as const;
 const themes = [
   { theme: 'light', icon: SunIcon },
   { theme: 'dark', icon: MoonIcon },
   { theme: 'system', icon: CircleHalfIcon },
 ] as const;
+const accountSections = [
+  { label: 'Password', icon: LockIcon, keywords: 'change security' },
+  {
+    label: 'Two-factor sign-in',
+    icon: ShieldCheckIcon,
+    keywords: '2fa code authenticator security',
+  },
+  { label: 'Signed-in browsers', icon: DevicesIcon, keywords: 'sessions devices security' },
+] as const;
 
-function commandsFor(me: Me | undefined, open: (href: string) => void): Command[] {
-  const goTo = ({ label, href, icon }: Pick<Command, 'label' | 'icon'> & { href: string }) => ({
-    label,
-    icon,
+/** The sections of the workspace page that this person will find there. */
+function workspaceSections(workspace: Workspace) {
+  const isOrganization = workspace.kind === 'organization';
+  return [
+    { label: 'Plan', icon: GaugeIcon, keywords: 'usage limits billing seats', isThere: true },
+    { label: 'Members', icon: UsersThreeIcon, keywords: 'people team roles', isThere: true },
+    {
+      label: 'Invite someone',
+      icon: UserPlusIcon,
+      keywords: 'add member people',
+      isThere: isOrganization && can(workspace, 'member:manage'),
+    },
+    {
+      label: 'Custom roles',
+      icon: IdentificationBadgeIcon,
+      keywords: 'permissions',
+      isThere: isOrganization && can(workspace, 'role:manage'),
+    },
+    {
+      label: 'API keys',
+      icon: KeyIcon,
+      keywords: 'token secret',
+      isThere: can(workspace, 'api_key:create'),
+    },
+    {
+      label: 'Activity',
+      icon: ClockCounterClockwiseIcon,
+      keywords: 'audit log',
+      isThere: can(workspace, 'audit:read'),
+    },
+  ].filter(({ isThere }) => isThere);
+}
+
+interface Here {
+  me: Me | undefined;
+  reports: AnalysisSummary[];
+  path: string;
+  theme: ThemeChoice;
+  open: (href: string) => void;
+}
+
+function commandsFor({ me, reports, path, theme: chosen, open }: Here): Command[] {
+  const goTo = ({
+    href,
+    ...page
+  }: Pick<Command, 'label' | 'icon'> & { href: string; keywords: string }): Command => ({
+    ...page,
+    id: href,
     kind: 'Pages',
+    isCurrent: href === path,
     run: () => open(href),
   });
-  const others = me?.workspaces.filter(({ id }) => id !== me.active_workspace_id) ?? [];
+  const goToSection =
+    (page: string, hint: string) =>
+    ({
+      label,
+      icon,
+      keywords,
+    }: Pick<Command, 'label' | 'icon'> & { keywords: string }): Command => {
+      const href = `${page}#${sectionId(label)}`;
+      return {
+        id: href,
+        label,
+        icon,
+        keywords,
+        hint,
+        kind: 'Settings',
+        isDeep: true,
+        run: () => open(href),
+      };
+    };
+  const workspace = me?.workspaces.find(({ id }) => id === me.active_workspace_id);
+  const others = me?.workspaces.filter((other) => other !== workspace) ?? [];
   return [
     ...pages.map(goTo),
-    ...(me?.user ? signedInPages : signedOutPages).map(goTo),
+    ...(me?.user ? [] : signedOutPages.map(goTo)),
+    ...reports.map((report, index) => ({
+      id: report.id,
+      label: `${labelOf(report.language)} report`,
+      icon: FileCodeIcon,
+      kind: 'Latest reports',
+      hint: [
+        outcome(report),
+        report.findings ? plural(report.findings, 'finding') : '',
+        new Date(report.created_at).toLocaleDateString(undefined, {
+          day: 'numeric',
+          month: 'short',
+        }),
+      ]
+        .filter(Boolean)
+        .join(', '),
+      isCurrent: path === `/analyses/${report.id}`,
+      isDeep: index >= 3,
+      run: () => open(`/analyses/${report.id}`),
+    })),
+    ...(me?.user ? signedInPages.map((page) => ({ ...goTo(page), kind: 'Settings' })) : []),
+    ...(me?.user && workspace
+      ? [
+          ...workspaceSections(workspace).map(goToSection('/workspace', 'Workspace')),
+          ...accountSections.map(goToSection('/account', 'Account')),
+        ]
+      : []),
     ...others.map(({ id, name }) => ({
+      id,
       label: `Switch to ${name}`,
       icon: BuildingsIcon,
       kind: 'Workspaces',
       run: () => api.selectWorkspace(id).then(() => leaveTo('/analyses')),
     })),
     ...themes.map(({ theme, icon }) => ({
+      id: `theme:${theme}`,
       icon,
       label: `Use the ${theme} theme`,
       kind: 'Theme',
+      keywords: 'appearance colors mode',
+      isCurrent: theme === chosen,
       run: () => chooseTheme(theme),
     })),
     ...(me?.user
       ? [
           {
+            id: 'sign-out',
             label: 'Sign out',
             icon: SignOutIcon,
             kind: 'Account',
+            keywords: 'log out logout leave',
             run: () => authApi.signOut().then(() => leaveTo('/')),
           },
         ]
@@ -92,14 +211,38 @@ function commandsFor(me: Me | undefined, open: (href: string) => void): Command[
 function Palette({ close }: { close: () => void }) {
   const router = useRouter();
   const { data: me } = useMe();
+  const path = usePathname();
+  const theme = useThemeChoice('system');
+  const latest = useQuery({
+    queryKey: ['analyses', 'latest'],
+    queryFn: () => api.analyses(null),
+    enabled: !!me?.active_workspace_id,
+    staleTime: 0,
+  });
+  const [recent] = useState(readRecent);
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState(0);
+  /** By id, because reports arrive after the list is open and move what is below them. */
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const listId = useId();
   const selectedOption = useRef<HTMLLIElement>(null);
-  const matches = matchCommands(
-    commandsFor(me, (href) => router.push(href as '/')),
+  const found = matchCommands(
+    commandsFor({
+      me,
+      reports: latest.data?.data ?? [],
+      path,
+      theme,
+      open: (href) => router.push(href as '/'),
+    }),
     query,
+    recent,
+  );
+  const groups = Object.entries(Object.groupBy(found, ({ kind }) => kind));
+  /** In the order they are shown, which the arrow keys follow. */
+  const matches = groups.flatMap(([, group = []]) => group);
+  const selected = Math.max(
+    0,
+    matches.findIndex(({ id }) => id === selectedId),
   );
   useEffect(() => {
     // Not returned: newer browsers answer with a promise, which is no clean-up.
@@ -110,6 +253,8 @@ function Palette({ close }: { close: () => void }) {
     if (!command) return;
     try {
       await command.run();
+      // Reports have a list of their own.
+      if (command.kind !== 'Latest reports') rememberCommand(command.id);
       close();
     } catch (error) {
       setProblem(error instanceof Error ? error.message : 'That did not work. Try again.');
@@ -120,14 +265,12 @@ function Palette({ close }: { close: () => void }) {
     if (event.nativeEvent.isComposing) return;
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     if (step && matches.length > 0) {
-      setSelected((selected + step + matches.length) % matches.length);
+      setSelectedId(matches[(selected + step + matches.length) % matches.length]?.id ?? null);
     } else if (event.key === 'Enter') {
       void run(matches[selected]);
     } else return;
     event.preventDefault();
   }
-  const numbered = matches.map((command, index) => ({ command, index }));
-  const groups = Object.entries(Object.groupBy(numbered, ({ command }) => command.kind));
   return (
     <>
       <div className="flex items-center gap-3 border-b border-line px-4.5">
@@ -142,11 +285,11 @@ function Palette({ close }: { close: () => void }) {
           aria-autocomplete="list"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search pages and actions"
+          placeholder="Search pages, reports and settings"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
-            setSelected(0);
+            setSelectedId(null);
             setProblem(null);
           }}
           onKeyDown={onKeyDown}
@@ -157,7 +300,7 @@ function Palette({ close }: { close: () => void }) {
         id={listId}
         role="listbox"
         aria-label="Pages and actions"
-        className="max-h-[min(26rem,55dvh)] scroll-py-2 overflow-y-auto p-2 empty:hidden"
+        className="max-h-[min(31rem,58dvh)] scroll-py-2 overflow-y-auto p-2 empty:hidden"
       >
         {groups.map(([kind, group = []]) => (
           <li key={kind} role="group" aria-label={kind} className="not-first:mt-1">
@@ -165,29 +308,40 @@ function Palette({ close }: { close: () => void }) {
               {kind}
             </p>
             <ul role="presentation">
-              {group.map(({ command, index }) => {
-                const { label, icon: Icon } = command;
+              {group.map((command) => {
+                const { id, label, hint, isCurrent, icon: Icon } = command;
+                const index = matches.indexOf(command);
                 const isSelected = index === selected;
                 return (
                   <li
-                    key={label}
+                    key={id}
                     ref={isSelected ? selectedOption : undefined}
                     id={`${listId}-${index}`}
                     role="option"
                     data-command
                     aria-selected={isSelected}
-                    onPointerMove={() => setSelected(index)}
+                    onPointerMove={() => setSelectedId(id)}
                     onClick={() => void run(command)}
                     className="group menu-item flex min-h-11 items-center gap-3"
                   >
-                    <span className="grid size-7 shrink-0 place-items-center rounded-[7px] bg-accent-wash text-ink group-aria-selected:bg-transparent group-aria-selected:text-on-accent">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-[7px] bg-accent-wash text-ink group-aria-selected:bg-transparent group-aria-selected:text-on-fill">
                       <Icon weight="duotone" aria-hidden className="size-4.5" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{label}</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      {markTyped(label, query).map(({ text, isTyped }, part) =>
+                        isTyped ? <mark key={part}>{text}</mark> : text,
+                      )}
+                    </span>
+                    {(isCurrent || hint) && (
+                      <span className="menu-hint flex min-w-0 shrink items-center gap-1.5 truncate text-xs font-normal">
+                        {isCurrent && <CheckIcon weight="bold" aria-hidden className="size-3.5" />}
+                        {isCurrent ? 'Current' : hint}
+                      </span>
+                    )}
                     <ArrowElbowDownLeftIcon
                       weight="bold"
                       aria-hidden
-                      className="size-4 shrink-0 opacity-0 group-aria-selected:opacity-100"
+                      className="hidden size-4 shrink-0 group-aria-selected:block"
                     />
                   </li>
                 );
