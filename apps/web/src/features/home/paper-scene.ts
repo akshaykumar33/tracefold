@@ -268,7 +268,7 @@ export async function createPaperScene(
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     // Keep the whole fan in view, whichever side is the tighter one.
-    const reach = Math.max(5.7, 5.4 / camera.aspect);
+    const reach = Math.max(6.4, 6.2 / camera.aspect);
     camera.position.z = reach / (2 * Math.tan((camera.fov * Math.PI) / 360)) + 0.6;
     camera.updateProjectionMatrix();
     wake();

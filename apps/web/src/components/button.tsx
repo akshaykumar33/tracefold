@@ -5,7 +5,7 @@ const base =
 
 const variants = {
   primary:
-    'bg-accent text-on-accent shadow-raised enabled:hover:bg-accent-hover enabled:hover:shadow-float',
+    'bg-fill text-on-fill shadow-raised enabled:hover:bg-fill-hover enabled:hover:shadow-float',
   secondary:
     'border border-line-strong bg-surface text-ink enabled:hover:border-ink enabled:hover:bg-sunken',
   danger: 'border border-danger bg-surface text-danger enabled:hover:bg-danger-wash',

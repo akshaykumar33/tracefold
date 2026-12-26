@@ -1,7 +1,6 @@
 'use client';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { type AnalysisSummary, isFinished, languages } from '@tracefold/contracts';
 import { ArrowRightIcon } from '@/components/icons';
 import Link from 'next/link';
 import { Button, buttonClass } from '@/components/button';
@@ -10,20 +9,9 @@ import { Notice } from '@/components/notice';
 import { Skeleton } from '@/components/skeleton';
 import { useActiveWorkspace } from '@/features/account/queries';
 import { api } from '@/lib/api-client';
-
-const labelOf = (id: string) => languages.find((language) => language.id === id)?.label ?? id;
-const extensionOf = (id: string) =>
-  languages.find((language) => language.id === id)?.extensions[0]?.slice(1);
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+import { extensionOf, labelOf, outcome, plural } from './summary';
 
 const sources = { available: 'Source kept', deleted: 'Source erased', expired: 'Source expired' };
-
-function outcome({ status, total_lines, findings }: AnalysisSummary): string {
-  if (!isFinished(status)) return 'In progress';
-  if (status === 'CANCELLED') return 'Cancelled';
-  if (status !== 'SUCCEEDED') return 'Did not finish';
-  return `${plural(total_lines ?? 0, 'line')}${findings ? '' : ', no findings'}`;
-}
 
 export function History() {
   const workspace = useActiveWorkspace();

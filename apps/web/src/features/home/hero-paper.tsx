@@ -71,7 +71,7 @@ export function HeroPaper() {
         aria-hidden
         onPointerMove={follow}
         onPointerLeave={() => scene.current?.point(0, 0)}
-        className="relative -mx-4 h-[24rem] sm:mx-0 sm:h-[30rem] lg:-mr-10 lg:h-[34rem]"
+        className="relative -mx-4 h-[24rem] sm:mx-0 sm:h-[30rem] lg:h-[34rem]"
       >
         {status !== 'ready' && (
           <Image

@@ -58,7 +58,7 @@ export function Select<Value extends string>(props: SelectProps<Value>) {
         className={`control flex min-h-11 items-center justify-between gap-3 pr-2.5 pl-3.5 text-left text-sm font-medium select-none ${props.className ?? 'w-full'}`}
       >
         <Base.Value className="truncate" />
-        <Base.Icon className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-accent text-on-accent">
+        <Base.Icon className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-fill text-on-fill">
           <CaretUpDownIcon weight="bold" aria-hidden className="size-3.5" />
         </Base.Icon>
       </Base.Trigger>

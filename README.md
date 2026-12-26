@@ -25,6 +25,13 @@ which parts its author says AI helped with, and how it could be simplified safel
   withheld.
 - **Teams.** Organizations with invitations, roles and an activity log. An account is optional.
 
+Press Ctrl+K, or ⌘K on a Mac, to open a page, a recent report or a single setting.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/screenshots/palette-dark.png">
+  <img src="apps/web/public/screenshots/palette-light.png" alt="The command palette over the reports page, listing pages, the latest report with its findings, and settings.">
+</picture>
+
 It does **not** detect AI-written code. No detection model has been trained or validated, so reports
 say the likelihood is unavailable. [Model evaluation](docs/MODEL_EVALUATION.md) sets the conditions a
 model must meet first.

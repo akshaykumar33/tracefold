@@ -85,7 +85,7 @@ export function PlanUsage({ workspaceId }: { workspaceId: string }) {
               <span className="figure text-xl">{usage[key].used}</span> of {usage[key].limit}
               <span aria-hidden className="mt-2 block h-1.5 overflow-clip rounded-full bg-sunken">
                 <span
-                  className="block h-full rounded-full bg-accent"
+                  className="block h-full rounded-full bg-fill"
                   style={{
                     width: `${Math.min(1, usage[key].used / Math.max(1, usage[key].limit)) * 100}%`,
                   }}

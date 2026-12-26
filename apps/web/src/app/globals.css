@@ -30,17 +30,18 @@
  * brand, canary is declared AI and pink is a finding.
  */
 :root {
-  --sheet-page: light-dark(oklch(0.945 0.014 268), oklch(0.2 0.065 268));
-  --sheet-surface: light-dark(oklch(0.99 0.003 268), oklch(0.245 0.075 268));
-  --sheet-sunken: light-dark(oklch(0.915 0.022 268), oklch(0.17 0.058 268));
-  --sheet-line: light-dark(oklch(0.83 0.035 268), oklch(0.37 0.085 268));
-  --sheet-line-strong: light-dark(oklch(0.56 0.07 268), oklch(0.62 0.085 268));
-  --sheet-ink: light-dark(oklch(0.23 0.1 268), oklch(0.96 0.012 268));
-  --sheet-muted: light-dark(oklch(0.44 0.07 268), oklch(0.79 0.045 268));
-  --sheet-accent: light-dark(oklch(0.47 0.245 264), oklch(0.82 0.095 262));
-  --sheet-accent-hover: light-dark(oklch(0.39 0.21 264), oklch(0.89 0.06 262));
-  --sheet-accent-wash: light-dark(oklch(0.92 0.045 264), oklch(0.33 0.12 266));
-  --sheet-on-accent: light-dark(oklch(0.99 0.003 268), oklch(0.2 0.065 268));
+  --sheet-page: light-dark(oklch(0.966 0.006 264), oklch(0.168 0.008 264));
+  --sheet-surface: light-dark(oklch(0.994 0.002 264), oklch(0.214 0.01 264));
+  --sheet-sunken: light-dark(oklch(0.935 0.01 264), oklch(0.14 0.008 264));
+  --sheet-line: light-dark(oklch(0.87 0.014 264), oklch(0.315 0.013 264));
+  --sheet-line-strong: light-dark(oklch(0.57 0.03 264), oklch(0.6 0.018 264));
+  --sheet-ink: light-dark(oklch(0.21 0.045 266), oklch(0.955 0.004 264));
+  --sheet-muted: light-dark(oklch(0.45 0.032 266), oklch(0.76 0.012 264));
+  --sheet-accent: light-dark(oklch(0.47 0.245 264), oklch(0.77 0.115 262));
+  --sheet-accent-hover: light-dark(oklch(0.39 0.21 264), oklch(0.85 0.075 262));
+  --sheet-accent-wash: light-dark(oklch(0.935 0.032 264), oklch(0.3 0.06 264));
+  --sheet-fill: light-dark(oklch(0.47 0.245 264), oklch(0.53 0.22 263));
+  --sheet-fill-hover: light-dark(oklch(0.39 0.21 264), oklch(0.47 0.21 263));
 }
 
 @theme {
@@ -58,7 +59,10 @@
   --color-accent: var(--sheet-accent);
   --color-accent-hover: var(--sheet-accent-hover);
   --color-accent-wash: var(--sheet-accent-wash);
-  --color-on-accent: var(--sheet-on-accent);
+  /* Behind white text. The accent itself is for text and lines, so it is lighter in the dark theme. */
+  --color-fill: var(--sheet-fill);
+  --color-fill-hover: var(--sheet-fill-hover);
+  --color-on-fill: oklch(0.99 0.003 268);
 
   /* The papers themselves. They are the same in both themes. */
   --color-cobalt: oklch(0.47 0.245 264);
@@ -76,7 +80,7 @@
   --color-code-keyword: light-dark(#1b3bd6, #a9c1ff);
   --color-code-string: light-dark(#6b4a00, #ffe27a);
   --color-code-number: light-dark(#a3123f, #ffb0c4);
-  --color-code-comment: light-dark(#525c86, #aab3da);
+  --color-code-comment: light-dark(#525c86, #a9adb9);
 
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
@@ -102,10 +106,10 @@
   --radius-lg: 0px;
   --radius-float: 14px;
 
-  --shadow-raised: 0 1px 2px light-dark(oklch(0.3 0.12 268 / 0.1), oklch(0.08 0.04 268 / 0.5));
+  --shadow-raised: 0 1px 2px light-dark(oklch(0.3 0.05 266 / 0.1), oklch(0.06 0.01 264 / 0.5));
   --shadow-float:
-    0 2px 4px light-dark(oklch(0.3 0.12 268 / 0.08), oklch(0.08 0.04 268 / 0.5)),
-    0 24px 48px -24px light-dark(oklch(0.3 0.15 268 / 0.35), oklch(0.06 0.04 268 / 0.9));
+    0 2px 4px light-dark(oklch(0.3 0.05 266 / 0.08), oklch(0.06 0.01 264 / 0.5)),
+    0 24px 48px -24px light-dark(oklch(0.3 0.06 266 / 0.35), oklch(0.05 0.01 264 / 0.9));
 }
 
 @layer base {
@@ -151,7 +155,7 @@
     cursor: pointer;
   }
   dialog::backdrop {
-    background: oklch(0.15 0.08 268 / 0.5);
+    background: oklch(0.13 0.01 264 / 0.45);
     backdrop-filter: blur(3px);
   }
 }
@@ -171,7 +175,26 @@
   --color-accent: oklch(0.99 0.003 268);
   --color-accent-hover: var(--color-canary);
   --color-accent-wash: oklch(0.38 0.205 264);
-  --color-on-accent: oklch(0.36 0.2 264);
+  --color-fill: oklch(0.99 0.003 268);
+  --color-fill-hover: var(--color-canary);
+  --color-on-fill: oklch(0.36 0.2 264);
+}
+/* The header and footer: cobalt by day, and as quiet as the page at night. */
+.chrome {
+  --color-page: light-dark(var(--color-cobalt), var(--sheet-page));
+  --color-surface: var(--color-page);
+  --color-sunken: light-dark(oklch(0.4 0.215 264), oklch(0.255 0.012 264));
+  --color-line: light-dark(oklch(0.6 0.19 264), var(--sheet-line));
+  --color-line-strong: light-dark(oklch(0.8 0.1 264), var(--sheet-line-strong));
+  --color-ink: oklch(0.985 0.003 268);
+  --color-muted: light-dark(oklch(0.91 0.045 268), var(--sheet-muted));
+  --color-accent: oklch(0.985 0.003 268);
+  --color-accent-hover: var(--color-canary);
+  --color-accent-wash: light-dark(oklch(0.38 0.205 264), oklch(0.3 0.013 264));
+  --color-fill: oklch(0.985 0.003 268);
+  --color-fill-hover: var(--color-canary);
+  --color-on-fill: light-dark(oklch(0.36 0.2 264), oklch(0.21 0.01 264));
+  box-shadow: 0 0 0 1px light-dark(transparent, var(--sheet-line));
 }
 .on-canary,
 .on-carnation {
@@ -186,6 +209,7 @@
 .on-carnation {
   --color-page: var(--color-carnation);
 }
+.chrome,
 .on-cobalt,
 .on-canary,
 .on-carnation {
@@ -193,7 +217,7 @@
   color: var(--color-ink);
 }
 .own-paper,
-:is(.on-cobalt, .on-canary, .on-carnation) :is(dialog, [popover]) {
+:is(.chrome, .on-cobalt, .on-canary, .on-carnation) :is(dialog, [popover]) {
   --color-page: var(--sheet-page);
   --color-surface: var(--sheet-surface);
   --color-sunken: var(--sheet-sunken);
@@ -204,7 +228,9 @@
   --color-accent: var(--sheet-accent);
   --color-accent-hover: var(--sheet-accent-hover);
   --color-accent-wash: var(--sheet-accent-wash);
-  --color-on-accent: var(--sheet-on-accent);
+  --color-fill: var(--sheet-fill);
+  --color-fill-hover: var(--sheet-fill-hover);
+  --color-on-fill: oklch(0.99 0.003 268);
   color: var(--color-ink);
 }
 
@@ -220,7 +246,7 @@
     right: 0;
     width: var(--fold);
     height: var(--fold);
-    background: linear-gradient(to top right, var(--color-accent) 50%, transparent 51%);
+    background: linear-gradient(to top right, var(--color-fill) 50%, transparent 51%);
     pointer-events: none;
   }
 }
@@ -266,7 +292,7 @@
   box-shadow:
     inset 0 1px 0 light-dark(oklch(1 0 0 / 0.8), oklch(1 0 0 / 0.09)),
     0 4px 12px -2px oklch(0.2 0.1 268 / 0.16),
-    0 28px 64px -16px light-dark(oklch(0.2 0.12 268 / 0.4), oklch(0.05 0.03 268 / 0.9));
+    0 28px 64px -16px light-dark(oklch(0.2 0.12 268 / 0.4), oklch(0.05 0.01 264 / 0.9));
   transform-origin: var(--transform-origin);
   transition:
     scale 160ms cubic-bezier(0.32, 0.72, 0, 1),
@@ -298,8 +324,8 @@
   user-select: none;
   &[data-highlighted],
   &[aria-selected='true'][data-command] {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--color-fill);
+    color: var(--color-on-fill);
   }
   &[data-disabled] {
     opacity: 0.55;
@@ -311,6 +337,17 @@
   font-size: var(--text-xs);
   font-weight: 600;
 }
+/* The typed part of a name. Weight alone would shift the letters. */
+mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline 2px var(--color-line-strong);
+  text-underline-offset: 3px;
+}
+[aria-selected='true'] mark {
+  text-decoration-color: currentColor;
+}
+
 .menu-hint {
   color: var(--color-muted);
 }

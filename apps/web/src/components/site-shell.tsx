@@ -31,11 +31,11 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only z-20 rounded-md bg-accent px-4 py-3 text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-20 rounded-md bg-fill px-4 py-3 text-on-fill focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content
       </a>
-      <header className="on-cobalt top-0 z-10 sm:sticky">
+      <header className="chrome top-0 z-10 sm:sticky">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 px-4 sm:h-16 sm:px-6">
           <Link href="/" className="flex min-h-11 items-center gap-2.5 figure text-lg">
             <Mark />
@@ -53,7 +53,7 @@ export function SiteShell({ theme, children }: { theme: ThemeChoice; children: R
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
-      <footer className="on-cobalt">
+      <footer className="chrome">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-16 gap-y-10 px-4 py-14 sm:px-6">
           <div className="max-w-xs">
             <Mark className="size-12" />
