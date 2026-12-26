@@ -216,3 +216,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('button', { name: /^Account and workspace/ })).toBeFocused();
   });
 }
+
+test('a form cannot put a password in the address before the page is ready', async ({
+  browser,
+}) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  for (const path of ['/sign-up', '/sign-in']) {
+    await page.goto(path);
+    await page.getByLabel('Email').fill('someone@example.test');
+    await page.getByLabel('Password').fill('correct horse battery');
+    await page.getByLabel('Password').press('Enter');
+    await expect(page.locator('main form button[type=submit]')).toBeDisabled();
+    await expect(page.locator('main form')).toHaveAttribute('method', 'post');
+    expect(new URL(page.url()).search).toBe('');
+  }
+});

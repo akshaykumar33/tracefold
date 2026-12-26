@@ -5,6 +5,11 @@ While the version starts with 0, any release may change the API or the database.
 
 ## Unreleased
 
+### Fixed
+
+- A form sent before the page had finished loading could put a password in the address. Forms now
+  wait until the page is ready, and never send their fields in the address.
+
 ## 0.1.0 - 2026-12-26
 
 The first preview, to run on your own computer. Nothing is hosted. Payments, OAuth sign-in and any
