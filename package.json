@@ -29,7 +29,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@next/eslint-plugin-next": "16.5.3",
-    "@types/node": "24",
+    "@types/node": "26",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "knip": "6.58.0",
